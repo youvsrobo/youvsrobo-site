@@ -1,0 +1,16 @@
+{
+  "name": "طاولتك ضد روبو",
+  "short_name": "ROBO Table",
+  "description": "لعبة طاولة قصيرة: بينغو، تحدي روبو، تقييم وعجلة الحظ.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050510",
+  "theme_color": "#09091a",
+  "icons": [
+    {"src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
