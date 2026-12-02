@@ -1,5 +1,5 @@
 window.ROBO_TABLE_CONFIG = {
-  appName: "طاولتك ضد روبو",
+  appName: "نلعب في المطعم",
   demoMode: true,
   prizes: [
     "حلى مجاني",

@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#09091a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="ROBO Table">
-  <meta name="description" content="العب مع روبو على طاولتك: بينغو، تحدي عشوائي، تقييم وعجلة الحظ.">
+  <meta name="apple-mobile-web-app-title" content="نلعب في المطعم">
+  <meta name="description" content="لعبة خفيفة في المطعم: كوّن صفًا كاملًا، تحدٍ عشوائي، تقييم وعجلة الحظ.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <title>طاولتك ضد روبو</title>
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>نلعب في المطعم</title>
   <style>
     :root{
       --bg:#050510;--panel:#0d0d20;--panel2:#13132c;--text:#f8f7ff;--muted:#aaa9c5;
@@ -93,23 +93,17 @@
     .wheel-area{display:flex;flex-direction:column;align-items:center;text-align:center}
     .wheel-shell{width:min(78vw,330px);aspect-ratio:1;position:relative;margin:16px auto 21px;filter:drop-shadow(0 0 26px rgba(110,67,255,.36))}
     .pointer{position:absolute;z-index:3;top:-11px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:35px solid #fff;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
-    .wheel{position:absolute;inset:0;border-radius:50%;border:8px solid #e9eaff;background:conic-gradient(#1ed7ff 0 60deg,#4e75ff 60deg 120deg,#8b49ff 120deg 180deg,#e82cff 180deg 240deg,#ff4d8d 240deg 300deg,#3ef5be 300deg 360deg);box-shadow:inset 0 0 0 6px #080817,inset 0 0 28px rgba(0,0,0,.35);transition:transform 4.6s cubic-bezier(.12,.78,.08,1)}
-    .wheel:after{content:"ROBO";position:absolute;inset:36%;display:grid;place-items:center;border-radius:50%;background:#070714;border:5px solid white;color:white;font-weight:900;font-size:.9rem;box-shadow:0 0 22px rgba(0,0,0,.5)}
+    .wheel{position:absolute;inset:0;border-radius:50%;border:8px solid #e9eaff;background:conic-gradient(#1ed7ff 0 60deg,#4e75ff 60deg 120deg,#8b49ff 120deg 180deg,#e82cff 180deg 240deg,#ff4d8d 240deg 300deg,#3ef5be 300deg 360deg);box-shadow:inset 0 0 0 6px #080817,inset 0 0 28px rgba(0,0,0,.35);transition:transform 4.2s cubic-bezier(.12,.78,.08,1);will-change:transform}
+    .wheel-center{position:absolute;z-index:3;inset:36%;display:grid;place-items:center;border-radius:50%;background:#070714;border:5px solid white;color:white;font-weight:900;font-size:.9rem;box-shadow:0 0 22px rgba(0,0,0,.5)}
     .wheel-label{position:absolute;z-index:2;inset:0;pointer-events:none}
-    .wheel-label span{position:absolute;right:50%;top:50%;width:43%;transform-origin:right center;text-align:center;padding-left:28px}
-    .wheel-label b{display:block;width:max-content;max-width:70px;margin:auto;font-size:.72rem;line-height:1.15;font-weight:900;color:#050510;text-shadow:0 1px rgba(255,255,255,.24)}
-    .wheel-label span:nth-child(1){transform:rotate(30deg) translateY(-50%)}
-    .wheel-label span:nth-child(2){transform:rotate(90deg) translateY(-50%)}
-    .wheel-label span:nth-child(3){transform:rotate(150deg) translateY(-50%)}
-    .wheel-label span:nth-child(4){transform:rotate(210deg) translateY(-50%)}
-    .wheel-label span:nth-child(5){transform:rotate(270deg) translateY(-50%)}
-    .wheel-label span:nth-child(6){transform:rotate(330deg) translateY(-50%)}
-    .wheel-label span:nth-child(1) b{transform:rotate(-30deg)}
-    .wheel-label span:nth-child(2) b{transform:rotate(-90deg)}
-    .wheel-label span:nth-child(3) b{transform:rotate(-150deg)}
-    .wheel-label span:nth-child(4) b{transform:rotate(-210deg)}
-    .wheel-label span:nth-child(5) b{transform:rotate(-270deg)}
-    .wheel-label span:nth-child(6) b{transform:rotate(-330deg)}
+    .wheel-label span{position:absolute;width:78px;text-align:center;transform:translate(-50%,-50%)}
+    .wheel-label b{display:block;font-size:.69rem;line-height:1.15;font-weight:900;color:#050510;text-shadow:0 1px rgba(255,255,255,.28)}
+    .wheel-label span:nth-child(1){left:64%;top:26%}
+    .wheel-label span:nth-child(2){left:78%;top:50%}
+    .wheel-label span:nth-child(3){left:64%;top:74%}
+    .wheel-label span:nth-child(4){left:36%;top:74%}
+    .wheel-label span:nth-child(5){left:22%;top:50%}
+    .wheel-label span:nth-child(6){left:36%;top:26%}
     .prize{display:none;width:100%;padding:18px;border-radius:20px;border:1px solid var(--cyan);background:linear-gradient(145deg,rgba(30,215,255,.12),rgba(232,44,255,.12));margin-bottom:12px}
     .prize.show{display:block;animation:pop .45s ease both}
     .prize strong{display:block;font-size:1.35rem;margin:6px 0;color:white}
@@ -125,10 +119,10 @@
 <body>
   <main class="app" id="app">
     <section class="screen hero active" data-screen="cover">
-      <img class="hero-logo" src="./assets/robo-full-logo.webp" alt="شعار روبو">
-      <span class="kicker">لعبة طاولة سريعة</span>
-      <h1>طاولتك<br><span class="gradient">ضد روبو</span></h1>
-      <p class="lead">بينغو، تحدٍ عشوائي، تقييم سريع… وفي النهاية روبو يختبر حظك.</p>
+      <img class="hero-logo" src="../assets/robo-full-logo.webp" alt="شعار اللعبة">
+      <span class="kicker">لعبة خفيفة في المطعم</span>
+      <h1>نلعب<br><span class="gradient">في المطعم</span></h1>
+      <p class="lead">كوّنوا صفًا كاملًا، خوضوا تحديًا عشوائيًا، وفي النهاية اختبروا حظكم.</p>
       <div class="badges" aria-label="مميزات اللعبة">
         <span class="badge">بدون تحميل</span><span class="badge">دقيقتان</span><span class="badge">مناسبة للجميع</span>
       </div>
@@ -139,36 +133,36 @@
     </section>
 
     <section class="screen" data-screen="identity">
-      <header class="brandbar"><img src="./assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">البداية</span></header>
+      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">البداية</span></header>
       <div class="progress"><i style="width:12%"></i></div>
-      <span class="kicker">عرّف روبو عليك</span>
+      <span class="kicker">خلّنا نتعرف عليك</span>
       <h2>مين يلعب اليوم؟</h2>
       <p class="lead">اكتب اسمك فقط. حساب السوشال اختياري ولن يُنشر تلقائيًا.</p>
       <div class="card">
-        <label class="field"><span>الاسم أو اللقب</span><input id="playerName" maxlength="24" autocomplete="name" placeholder="مثال: مها"></label>
+        <label class="field"><span>الاسم أو اللقب</span><input id="playerName" maxlength="24" autocomplete="name" placeholder="مثال: خالد"></label>
         <label class="field"><span>حساب السوشال <em>— اختياري</em></span><input id="socialHandle" maxlength="35" autocomplete="off" placeholder="@username" inputmode="text"></label>
       </div>
-      <div class="actions"><button class="primary" id="identityNext" disabled>جاهز يا روبو</button><button class="secondary" data-go="cover">رجوع</button></div>
+      <div class="actions"><button class="primary" id="identityNext" disabled>ابدأ اللعب</button><button class="secondary" data-go="cover">رجوع</button></div>
     </section>
 
     <section class="screen" data-screen="bingo">
-      <header class="brandbar"><img src="./assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">1 من 4</span></header>
+      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">1 من 4</span></header>
       <div class="progress"><i style="width:32%"></i></div>
-      <span class="kicker">إيش صار على طاولتكم؟</span>
-      <h2>اضغطوا على المواقف التي حدثت فعلًا</h2>
-      <p class="hint">ثلاثة مربعات متجاورة أفقيًا أو عموديًا أو قطريًا تكمل اللعبة.</p>
+      <span class="kicker">من واقع زيارتكم</span>
+      <h2>كوّنوا صفًا كاملًا</h2>
+      <p class="hint">حددوا ما ينطبق على زيارتكم، وأكملوا ٣ مربعات متجاورة أفقيًا أو عموديًا أو بشكل مائل.</p>
       <div class="bingo" id="bingoGrid" aria-label="مواقف الطاولة"></div>
       <div class="result-note" id="bingoResult" role="status"></div>
       <div class="actions"><button class="primary" id="checkBingo" disabled>اعرض النتيجة</button></div>
     </section>
 
     <section class="screen" data-screen="challenge">
-      <header class="brandbar"><img src="./assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">2 من 4</span></header>
+      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">2 من 4</span></header>
       <div class="progress"><i style="width:54%"></i></div>
       <div class="challenge-stage">
         <span class="kicker">قرار روبو</span>
         <h2>دع روبو يختار تحديكم</h2>
-        <div class="robo-wrap"><img src="./assets/robo-character.webp" alt="شخصية روبو"></div>
+        <div class="robo-wrap"><img src="../assets/robo-character.webp" alt="شخصية روبو"></div>
         <div class="speech"><div class="challenge-copy" id="challengeCopy"><small>في انتظار القرار</small>اضغط الزر… إذا عندك الجرأة.</div></div>
         <button class="primary random-btn" id="randomChallenge">اختر التحدي عشوائيًا 🎲</button>
       </div>
@@ -176,10 +170,10 @@
     </section>
 
     <section class="screen" data-screen="rating">
-      <header class="brandbar"><img src="./assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">3 من 4</span></header>
+      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">3 من 4</span></header>
       <div class="progress"><i style="width:76%"></i></div>
       <span class="kicker">تقييم سريع</span>
-      <h2>بدون كلام كثير… كيف كانت التجربة؟</h2>
+      <h2>كيف كانت تجربتكم اليوم؟</h2>
       <div class="card">
         <div class="rating-block"><h3>تقييمك العام</h3><div class="stars" id="stars" aria-label="التقييم بالنجوم"></div></div>
         <div class="rating-block"><h3>مزاجك الآن</h3><div class="faces" id="faces"><button aria-label="لم تعجبني">😕</button><button aria-label="عادية">😐</button><button aria-label="جيدة">🙂</button><button aria-label="رائعة">😍</button><button aria-label="مبهرة">🤩</button></div></div>
@@ -189,21 +183,21 @@
     </section>
 
     <section class="screen" data-screen="wheel">
-      <header class="brandbar"><img src="./assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">4 من 4</span></header>
+      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">4 من 4</span></header>
       <div class="progress"><i style="width:100%"></i></div>
       <div class="wheel-area">
         <span class="kicker">حظك… هديتك</span>
         <h2><span id="wheelName">يا بطل</span>، خلّ روبو يختبر حظك</h2>
         <div class="wheel-shell">
           <div class="pointer" aria-hidden="true"></div>
-          <div class="wheel" id="wheel"></div>
-          <div class="wheel-label" id="wheelLabels" aria-hidden="true"></div>
+          <div class="wheel" id="wheel"><div class="wheel-label" id="wheelLabels" aria-hidden="true"></div></div>
+          <div class="wheel-center" aria-hidden="true">ROBO</div>
         </div>
         <div class="prize" id="prize" role="status"><span>🎉 النتيجة التجريبية</span><strong id="prizeText"></strong><span>اعرض هذه الشاشة للمطعم إذا كانت النسخة مفعّلة لديه.</span></div>
         <button class="primary" id="spinWheel" style="width:100%">لف عجلة الحظ</button>
         <p class="demo-note" id="demoNote">هذه نسخة مجانية تجريبية. الجوائز لا تصبح قسائم فعلية إلا بعد تفعيلها من المطعم.</p>
         <button class="secondary" id="playAgain" style="width:100%;margin-top:10px;display:none">العب مرة ثانية</button>
-        <img class="footer-logo" src="./assets/robo-wordmark.webp" alt="ROBO">
+        <img class="footer-logo" src="../assets/robo-wordmark.webp" alt="ROBO">
       </div>
     </section>
   </main>
@@ -214,7 +208,7 @@
     const state = {name:"",social:"",bingo:new Set(),challenge:"",stars:0,face:"",returnChoice:"",spun:false};
     const screens = [...document.querySelectorAll(".screen")];
     const toast = document.getElementById("toast");
-    const bingoItems = ["صورنا قبل الأكل","أحدهم تأخر","طلبنا زيادة","أخذنا من طلب بعض","ضحكنا بصوت مرتفع","غيّرنا الطلب","نسينا الوقت","الدايت يبدأ بكرة","اتفقنا نرجع"];
+    const bingoItems = ["عددنا ٣ أو أكثر 👥","في المنيو صنف يبدأ بأول حرف من اسم أحدنا 🔤","الساعة الآن رقمها فردي ⏰","اخترنا صنفًا للمشاركة 🍽️","أحدنا جرّب صنفًا جديدًا ✨","شخصان اختارا الصنف نفسه 👯","أحدنا غيّر اختياره بعد ما قرر 🔄","وجدنا صنفًا خارج منطقة راحتنا 🌶️","طلبنا من أكثر من قسم في المنيو 📖"];
     const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
     const challenges = [
       "اطلبوا طبقًا يبدأ بأول حرف من اسمك.",
@@ -236,19 +230,18 @@
     function say(msg){toast.textContent=msg;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2200)}
 
     const nameInput=document.getElementById("playerName"), socialInput=document.getElementById("socialHandle"), identityNext=document.getElementById("identityNext");
-    const saved=JSON.parse(localStorage.getItem("roboTablePlayer")||"{}");
-    nameInput.value=saved.name||"";socialInput.value=saved.social||"";identityNext.disabled=!nameInput.value.trim();
+    nameInput.value="";socialInput.value="";identityNext.disabled=true;
     nameInput.addEventListener("input",()=>identityNext.disabled=!nameInput.value.trim());
     identityNext.addEventListener("click",()=>{
       state.name=nameInput.value.trim();state.social=socialInput.value.trim();
-      localStorage.setItem("roboTablePlayer",JSON.stringify({name:state.name,social:state.social}));go("bingo");
+      go("bingo");
     });
 
     const bingoGrid=document.getElementById("bingoGrid"), checkBingo=document.getElementById("checkBingo"), bingoResult=document.getElementById("bingoResult");
     bingoItems.forEach((item,i)=>{const b=document.createElement("button");b.type="button";b.textContent=item;b.addEventListener("click",()=>{state.bingo.has(i)?state.bingo.delete(i):state.bingo.add(i);b.classList.toggle("selected");checkBingo.disabled=state.bingo.size<3;bingoResult.classList.remove("show")});bingoGrid.appendChild(b)});
     checkBingo.addEventListener("click",()=>{
       const won=wins.some(line=>line.every(i=>state.bingo.has(i)));
-      bingoResult.innerHTML=won?"🎉 <strong>يا حظك! أكملت 3 مربعات متجاورة</strong><br>واضح أن طاولتكم فيها أحداث 😂":"😄 <strong>قريبة! هالمرة ما اكتملت</strong><br>المرة الجاية تضبط معك 🍀";
+      bingoResult.innerHTML=won?"🎉 <strong>رائع! أكملتم ٣ مربعات متجاورة</strong><br>حظكم اليوم مضبوط.":"😄 <strong>قريبون! لم يكتمل الصف هذه المرة</strong><br>المرة الجاية تضبط معكم 🍀";
       bingoResult.classList.add("show");checkBingo.textContent="التالي: تحدي روبو";checkBingo.onclick=()=>go("challenge");
     });
 
@@ -272,10 +265,21 @@
     document.getElementById("wheelLabels").innerHTML=shortPrizes.map(p=>`<span><b>${p}</b></span>`).join("");
     const wheel=document.getElementById("wheel"),spin=document.getElementById("spinWheel"),prize=document.getElementById("prize"),prizeText=document.getElementById("prizeText"),playAgain=document.getElementById("playAgain");
     spin.addEventListener("click",()=>{
-      if(state.spun)return;state.spun=true;spin.disabled=true;
-      const index=Math.floor(Math.random()*6), turns=6+Math.floor(Math.random()*3), landing=360-(index*60+30), rotation=turns*360+landing;
-      wheel.style.transform=`rotate(${rotation}deg)`;
-      setTimeout(()=>{prizeText.textContent=prizes[index];prize.classList.add("show");spin.style.display="none";playAgain.style.display="block";confetti()},4700);
+      if(state.spun)return;
+      state.spun=true;spin.disabled=true;prize.classList.remove("show");
+      const index=Math.floor(Math.random()*6);
+      const turns=6+Math.floor(Math.random()*3);
+      const segmentCenter=index*60+30;
+      const rotation=turns*360+(360-segmentCenter);
+      let finished=false;
+      const finish=()=>{
+        if(finished)return;finished=true;
+        prizeText.textContent=prizes[index];prize.classList.add("show");
+        spin.style.display="none";playAgain.style.display="block";confetti();
+      };
+      wheel.addEventListener("transitionend",finish,{once:true});
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{wheel.style.transform=`rotate(${rotation}deg)`}));
+      setTimeout(finish,4500);
     });
     playAgain.addEventListener("click",()=>location.reload());
     function confetti(){

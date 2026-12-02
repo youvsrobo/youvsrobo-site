@@ -1,15 +1,15 @@
-const CACHE = "robo-table-v2";
+const CACHE = "restaurant-game-v6";
 const ASSETS = [
   "./",
   "./index.html",
   "./config.js",
   "./manifest.webmanifest",
-  "./assets/robo-character.webp",
-  "./assets/robo-full-logo.webp",
-  "./assets/robo-wordmark.webp",
-  "./assets/you-vs-robo.webp",
-  "./assets/icon-192.png",
-  "./assets/icon-512.png"
+  "../assets/robo-character.webp",
+  "../assets/robo-full-logo.webp",
+  "../assets/robo-wordmark.webp",
+  "../assets/you-vs-robo.webp",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", event => {
