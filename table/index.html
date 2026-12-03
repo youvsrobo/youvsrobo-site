@@ -7,7 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="نلعب في المطعم">
-  <meta name="description" content="لعبة خفيفة في المطعم: كوّن صفًا كاملًا، تحدٍ عشوائي، تقييم وعجلة الحظ.">
+  <meta name="description" content="لعبة تفاعلية في المطعم: صف كامل، اختراق النظام، تحدٍ بالمؤقت، كشط، تقييم وعجلة الحظ.">
+  <meta name="app-version" content="2026.12.03-full-v9">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <title>نلعب في المطعم</title>
@@ -57,9 +58,10 @@
     .primary:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.4)}
     .secondary{color:white;background:rgba(255,255,255,.06);border:1px solid var(--line)}
     .actions{display:grid;gap:10px;margin-top:auto;padding-top:18px}
-    .hero{align-items:center;text-align:center;justify-content:center;padding:18px 4px}
+    .hero{align-items:center;text-align:center;justify-content:flex-start;padding:14px 4px 24px}
     .hero-logo{width:min(86%,390px);height:auto;filter:drop-shadow(0 0 32px rgba(111,62,255,.44));margin:-10px auto 4px}
     .hero .lead{max-width:420px}
+    .hero .actions{margin-top:0;padding-top:0}
     .badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:25px}
     .badge{font-size:.78rem;color:#dcdaf0;border:1px solid var(--line);background:rgba(255,255,255,.04);padding:7px 10px;border-radius:999px}
     .install{display:none;margin-top:10px;width:100%}
@@ -72,6 +74,8 @@
     .result-note.show{display:block;animation:pop .35s ease both}
     @keyframes pop{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:none}}
     .challenge-stage{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1}
+    .challenge-stage.glitching{animation:systemGlitch .11s steps(2,end) 7}
+    @keyframes systemGlitch{0%{transform:translate(0);filter:none}25%{transform:translate(3px,-1px);filter:hue-rotate(70deg)}50%{transform:translate(-4px,2px);filter:contrast(1.7)}75%{transform:translate(2px,1px);filter:hue-rotate(-55deg)}100%{transform:translate(0);filter:none}}
     .robo-wrap{width:190px;height:205px;position:relative;overflow:hidden;margin:2px auto 0;filter:drop-shadow(0 0 22px rgba(64,115,255,.42))}
     .robo-wrap img{width:100%;height:auto;display:block;transform:translateY(-2px)}
     .speech{width:100%;min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;padding:26px 22px;margin-top:-12px;border:1px solid rgba(105,118,255,.36);border-radius:26px;background:linear-gradient(155deg,rgba(17,17,43,.96),rgba(8,8,23,.96));box-shadow:var(--shadow);position:relative}
@@ -81,6 +85,24 @@
     .random-btn{width:100%;margin-top:14px;position:relative;overflow:hidden}
     .random-btn.rolling{animation:pulse .35s linear infinite alternate}
     @keyframes pulse{to{filter:hue-rotate(35deg) brightness(1.25)}}
+    .system-status{width:100%;padding:11px 14px;margin:7px 0 3px;border:1px solid rgba(30,215,255,.28);border-radius:14px;background:rgba(30,215,255,.055);color:var(--cyan);font-family:monospace;font-size:.82rem;letter-spacing:.03em;display:none}
+    .system-status.show{display:block}.system-status.scanning{animation:statusBlink .25s steps(2,end) infinite}
+    @keyframes statusBlink{50%{opacity:.45}}
+    .mission-tools{width:100%;display:none;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+    .mission-tools.show{display:grid}
+    .timer-box{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:13px;border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.04)}
+    .timer-value{font-size:1.7rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--cyan);min-width:74px}
+    .timer-value.urgent{color:#ff5f91;animation:pulse .3s linear infinite alternate}
+    .timer-box button,.mission-tools>button{min-height:47px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:white;padding:10px;font-weight:800}
+    .timer-box button{width:100%}.mission-tools>button:disabled{opacity:.42}
+    .scratch-list{display:grid;gap:12px;margin-top:17px}
+    .scratch-card{height:132px;position:relative;border:1px solid rgba(112,125,255,.34);border-radius:20px;overflow:hidden;background:linear-gradient(145deg,rgba(30,215,255,.12),rgba(232,44,255,.13));box-shadow:0 12px 30px rgba(0,0,0,.28)}
+    .scratch-question{position:absolute;inset:0;display:grid;place-items:center;padding:20px;font-size:1.02rem;line-height:1.65;font-weight:800;text-align:center}
+    .scratch-card canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .35s ease}
+    .scratch-card.locked{opacity:.35;filter:grayscale(.7)}
+    .scratch-card.locked:after{content:"تم اختيار بطاقة أخرى";position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,5,16,.8);font-size:.84rem;font-weight:800}
+    .scratch-card.revealed canvas{opacity:0;pointer-events:none}
+    .scratch-note{margin-top:13px;color:var(--muted);font-size:.86rem;line-height:1.6;text-align:center}
     .rating-block{padding:17px 0;border-bottom:1px solid rgba(255,255,255,.08)}
     .rating-block:last-child{border-bottom:0}
     .rating-block h3{font-size:1rem;margin-bottom:13px}
@@ -107,8 +129,21 @@
     .prize{display:none;width:100%;padding:18px;border-radius:20px;border:1px solid var(--cyan);background:linear-gradient(145deg,rgba(30,215,255,.12),rgba(232,44,255,.12));margin-bottom:12px}
     .prize.show{display:block;animation:pop .45s ease both}
     .prize strong{display:block;font-size:1.35rem;margin:6px 0;color:white}
-    .demo-note{color:#a9a8c2;font-size:.78rem;line-height:1.55;margin-top:9px}
+    .prize-comment{display:block;color:#d7d5e9;line-height:1.65}
     .footer-logo{width:150px;margin:25px auto 0;opacity:.62}
+    .visit-card{width:100%;background:linear-gradient(150deg,rgba(22,23,58,.97),rgba(8,8,24,.98));border:1px solid rgba(88,205,255,.4);border-radius:28px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+    .visit-card:before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:var(--magenta);filter:blur(105px);opacity:.14;left:-75px;bottom:-80px}
+    .visit-name{font-size:1.45rem;font-weight:900;margin:0 0 17px;color:white}
+    .visit-summary{display:grid;gap:10px;margin-bottom:22px}
+    .visit-row{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08);text-align:right}
+    .visit-row:last-child{border-bottom:0}
+    .visit-row span{color:var(--muted);font-size:.85rem}.visit-row strong{font-size:.91rem;line-height:1.55}
+    .group-title{font-size:1.05rem;margin:3px 0 15px;text-align:right}
+    .score-list{display:grid;gap:13px}
+    .score-line{display:grid;grid-template-columns:1fr auto;gap:7px;text-align:right;font-size:.88rem}
+    .score-line b{color:white}.score-line em{font-style:normal;color:var(--cyan);font-weight:900}
+    .score-bar{grid-column:1/-1;height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+    .score-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--cyan),var(--magenta));transition:width .7s ease}
     .toast{position:fixed;z-index:20;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);width:min(calc(100% - 36px),480px);padding:14px 16px;border-radius:15px;background:#f4f3ff;color:#080817;text-align:center;font-weight:800;opacity:0;pointer-events:none;transition:.25s}
     .toast.show{opacity:1;transform:translate(-50%,0)}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -122,9 +157,9 @@
       <img class="hero-logo" src="../assets/robo-full-logo.webp" alt="شعار اللعبة">
       <span class="kicker">لعبة خفيفة في المطعم</span>
       <h1>نلعب<br><span class="gradient">في المطعم</span></h1>
-      <p class="lead">كوّنوا صفًا كاملًا، خوضوا تحديًا عشوائيًا، وفي النهاية اختبروا حظكم.</p>
+      <p class="lead">كوّنوا صفًا، اخترقوا النظام، نفّذوا تحديًا بالمؤقت، اكشطوا سؤالًا، واختبروا حظكم.</p>
       <div class="badges" aria-label="مميزات اللعبة">
-        <span class="badge">بدون تحميل</span><span class="badge">دقيقتان</span><span class="badge">مناسبة للجميع</span>
+        <span class="badge">بدون تحميل</span><span class="badge">٣ دقائق</span><span class="badge">مناسبة للجميع</span>
       </div>
       <div class="actions" style="width:100%">
         <button class="primary" data-go="identity">ابدأ اللعبة</button>
@@ -146,8 +181,8 @@
     </section>
 
     <section class="screen" data-screen="bingo">
-      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">1 من 4</span></header>
-      <div class="progress"><i style="width:32%"></i></div>
+      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">1 من 6</span></header>
+      <div class="progress"><i style="width:20%"></i></div>
       <span class="kicker">من واقع زيارتكم</span>
       <h2>كوّنوا صفًا كاملًا</h2>
       <p class="hint">حددوا ما ينطبق على زيارتكم، وأكملوا ٣ مربعات متجاورة أفقيًا أو عموديًا أو بشكل مائل.</p>
@@ -157,21 +192,38 @@
     </section>
 
     <section class="screen" data-screen="challenge">
-      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">2 من 4</span></header>
-      <div class="progress"><i style="width:54%"></i></div>
-      <div class="challenge-stage">
-        <span class="kicker">قرار روبو</span>
-        <h2>دع روبو يختار تحديكم</h2>
+      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">2 من 6</span></header>
+      <div class="progress"><i style="width:38%"></i></div>
+      <div class="challenge-stage" id="challengeStage">
+        <span class="kicker">اختراق النظام</span>
+        <h2 id="challengeTitle">دع روبو يختار تحديكم</h2>
         <div class="robo-wrap"><img src="../assets/robo-character.webp" alt="شخصية روبو"></div>
-        <div class="speech"><div class="challenge-copy" id="challengeCopy"><small>في انتظار القرار</small>اضغط الزر… إذا عندك الجرأة.</div></div>
-        <button class="primary random-btn" id="randomChallenge">اختر التحدي عشوائيًا 🎲</button>
+        <div class="system-status" id="systemStatus" role="status"></div>
+        <div class="speech"><div class="challenge-copy" id="challengeCopy"><small>النظام جاهز</small>اضغط لاختراق النظام واكتشاف مهمتكم.</div></div>
+        <button class="primary random-btn" id="randomChallenge">اختراق النظام ⚡</button>
+        <div class="mission-tools" id="missionTools">
+          <div class="timer-box"><span class="timer-value" id="timerValue">01:00</span><button type="button" id="startTimer">ابدأوا المؤقت عندما تكونون جاهزين</button></div>
+          <button type="button" id="shareMission">شاركوا المهمة</button>
+          <button type="button" id="anotherChallenge">تخطي المهمة — مرة واحدة</button>
+        </div>
       </div>
-      <div class="actions"><button class="primary" id="challengeNext" disabled>قبلنا التحدي</button><button class="secondary" id="anotherChallenge" hidden>تحدٍ آخر</button></div>
+      <div class="actions"><button class="primary" id="challengeNext" disabled>تم التنفيذ</button></div>
+    </section>
+
+    <section class="screen" data-screen="scratch">
+      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">3 من 6</span></header>
+      <div class="progress"><i style="width:55%"></i></div>
+      <span class="kicker">سؤال مخفي</span>
+      <h2>اكشطوا سؤال الطاولة</h2>
+      <p class="hint">اختاروا بطاقة واحدة فقط واكشطوها. بمجرد البدء تُقفل البطاقتان الأخريان.</p>
+      <div class="scratch-list" id="scratchList"></div>
+      <p class="scratch-note" id="scratchNote">مرّروا إصبعكم على البطاقة للكشف عن السؤال.</p>
+      <div class="actions"><button class="primary" id="scratchNext" disabled>التالي: التقييم</button></div>
     </section>
 
     <section class="screen" data-screen="rating">
-      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">3 من 4</span></header>
-      <div class="progress"><i style="width:76%"></i></div>
+      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">4 من 6</span></header>
+      <div class="progress"><i style="width:70%"></i></div>
       <span class="kicker">تقييم سريع</span>
       <h2>كيف كانت تجربتكم اليوم؟</h2>
       <div class="card">
@@ -183,8 +235,8 @@
     </section>
 
     <section class="screen" data-screen="wheel">
-      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">4 من 4</span></header>
-      <div class="progress"><i style="width:100%"></i></div>
+      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">5 من 6</span></header>
+      <div class="progress"><i style="width:86%"></i></div>
       <div class="wheel-area">
         <span class="kicker">حظك… هديتك</span>
         <h2><span id="wheelName">يا بطل</span>، خلّ روبو يختبر حظك</h2>
@@ -193,19 +245,41 @@
           <div class="wheel" id="wheel"><div class="wheel-label" id="wheelLabels" aria-hidden="true"></div></div>
           <div class="wheel-center" aria-hidden="true">ROBO</div>
         </div>
-        <div class="prize" id="prize" role="status"><span>🎉 النتيجة التجريبية</span><strong id="prizeText"></strong><span>اعرض هذه الشاشة للمطعم إذا كانت النسخة مفعّلة لديه.</span></div>
+        <div class="prize" id="prize" role="status"><strong id="prizeText"></strong><span class="prize-comment" id="prizeComment"></span></div>
         <button class="primary" id="spinWheel" style="width:100%">لف عجلة الحظ</button>
-        <p class="demo-note" id="demoNote">هذه نسخة مجانية تجريبية. الجوائز لا تصبح قسائم فعلية إلا بعد تفعيلها من المطعم.</p>
-        <button class="secondary" id="playAgain" style="width:100%;margin-top:10px;display:none">العب مرة ثانية</button>
+        <button class="primary" id="viewVisitCard" style="width:100%;margin-top:10px;display:none">شاهدوا بطاقة زيارتكم</button>
         <img class="footer-logo" src="../assets/robo-wordmark.webp" alt="ROBO">
       </div>
+    </section>
+
+    <section class="screen" data-screen="final">
+      <header class="brandbar"><img src="../assets/you-vs-robo.webp" alt="You vs Robo"><span class="step">6 من 6</span></header>
+      <div class="progress"><i style="width:100%"></i></div>
+      <span class="kicker">اكتملت اللعبة</span>
+      <h2>بطاقة زيارتكم</h2>
+      <div class="visit-card" id="visitCard">
+        <p class="visit-name" id="visitPlayer"></p>
+        <div class="visit-summary">
+          <div class="visit-row"><span>التقييم</span><strong id="visitStars"></strong></div>
+          <div class="visit-row"><span>مزاج الزيارة</span><strong id="visitMood"></strong></div>
+          <div class="visit-row"><span>التحدي</span><strong id="visitChallenge"></strong></div>
+          <div class="visit-row"><span>نتيجة الحظ</span><strong id="visitPrize"></strong></div>
+        </div>
+        <h3 class="group-title">النتيجة الجماعية</h3>
+        <div class="score-list">
+          <div class="score-line"><b>ضحك 😂</b><em id="funScoreText"></em><div class="score-bar"><i id="funScoreBar"></i></div></div>
+          <div class="score-line"><b>مغامرة 🌶️</b><em id="adventureScoreText"></em><div class="score-bar"><i id="adventureScoreBar"></i></div></div>
+          <div class="score-line"><b>قرارات عشوائية 👀</b><em id="randomScoreText"></em><div class="score-bar"><i id="randomScoreBar"></i></div></div>
+        </div>
+      </div>
+      <div class="actions"><button class="primary" id="shareVisit">شاركوا بطاقة الزيارة</button><button class="secondary" id="playAgain">العبوا مرة ثانية</button></div>
     </section>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="./config.js"></script>
   <script>
     const CONFIG = window.ROBO_TABLE_CONFIG || {};
-    const state = {name:"",social:"",bingo:new Set(),challenge:"",stars:0,face:"",returnChoice:"",spun:false};
+    const state = {name:"",social:"",bingo:new Set(),challenge:"",scratchQuestion:"",stars:0,face:"",returnChoice:"",spun:false,prize:"",prizeComment:""};
     const screens = [...document.querySelectorAll(".screen")];
     const toast = document.getElementById("toast");
     const bingoItems = ["عددنا ٣ أو أكثر 👥","في المنيو صنف يبدأ بأول حرف من اسم أحدنا 🔤","الساعة الآن رقمها فردي ⏰","اخترنا صنفًا للمشاركة 🍽️","أحدنا جرّب صنفًا جديدًا ✨","شخصان اختارا الصنف نفسه 👯","أحدنا غيّر اختياره بعد ما قرر 🔄","وجدنا صنفًا خارج منطقة راحتنا 🌶️","طلبنا من أكثر من قسم في المنيو 📖"];
@@ -213,8 +287,8 @@
     const challenges = [
       "اطلبوا طبقًا يبدأ بأول حرف من اسمك.",
       "غمّض عينيك، افتح المنيو وأشر إلى طبق… هذا طلبك!",
-      "اطلبوا بلطف من شخص يمر بجانبكم أن يختار لكم طبقًا.",
-      "أخبر الجرسون بما لا تأكله، واترك له اختيار الطلب كمفاجأة.",
+      "كل شخص يرشّح صنفًا خلال 10 ثوانٍ، والتصويت يحسم الاختيار.",
+      "اختاروا صنفًا لم يسبق لأي شخص على الطاولة تجربته.",
       "اختاروا طبقًا خارج منطقة راحتكم… يمكن يصير المفضل الجديد.",
       "اختاروا طبقًا يحتوي سعره على الرقم 4.",
       "صفوا الطبق بثلاثة إيموجي فقط، والبقية يخمّنون رأيكم.",
@@ -245,13 +319,40 @@
       bingoResult.classList.add("show");checkBingo.textContent="التالي: تحدي روبو";checkBingo.onclick=()=>go("challenge");
     });
 
-    const randomBtn=document.getElementById("randomChallenge"), challengeCopy=document.getElementById("challengeCopy"), challengeNext=document.getElementById("challengeNext"), another=document.getElementById("anotherChallenge");
-    let lastChallenge=-1;
-    function rollChallenge(){
-      randomBtn.disabled=true;randomBtn.classList.add("rolling");challengeCopy.innerHTML="<small>روبو يفكر</small>جارٍ إصدار الحكم…";
-      setTimeout(()=>{let i;do{i=Math.floor(Math.random()*challenges.length)}while(i===lastChallenge);lastChallenge=i;state.challenge=challenges[i];challengeCopy.innerHTML=`<small>صدر حكم روبو</small>${state.challenge}`;randomBtn.classList.remove("rolling");randomBtn.style.display="none";another.hidden=false;challengeNext.disabled=false},850);
+    const randomBtn=document.getElementById("randomChallenge"),challengeStage=document.getElementById("challengeStage"),challengeTitle=document.getElementById("challengeTitle"),challengeCopy=document.getElementById("challengeCopy"),challengeNext=document.getElementById("challengeNext"),another=document.getElementById("anotherChallenge"),systemStatus=document.getElementById("systemStatus"),missionTools=document.getElementById("missionTools"),timerValue=document.getElementById("timerValue"),startTimer=document.getElementById("startTimer"),shareMission=document.getElementById("shareMission");
+    let lastChallenge=-1,skipUsed=false,timerRemaining=60,timerInterval=null;
+    function playGlitchSound(){
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+      try{const ctx=new AudioCtx(),gain=ctx.createGain(),osc=ctx.createOscillator();gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.075,ctx.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.62);osc.type="sawtooth";osc.frequency.setValueAtTime(180,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(48,ctx.currentTime+.62);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.64);setTimeout(()=>ctx.close().catch(()=>{}),800)}catch(e){}
     }
-    randomBtn.addEventListener("click",rollChallenge);another.addEventListener("click",()=>{another.hidden=true;randomBtn.style.display="block";randomBtn.disabled=false;rollChallenge()});challengeNext.addEventListener("click",()=>go("rating"));
+    function resetTimer(){clearInterval(timerInterval);timerInterval=null;timerRemaining=60;timerValue.textContent="01:00";timerValue.classList.remove("urgent");startTimer.disabled=false;startTimer.textContent="ابدأوا المؤقت عندما تكونون جاهزين"}
+    function launchProtocol(){
+      resetTimer();playGlitchSound();randomBtn.disabled=true;randomBtn.classList.add("rolling");challengeStage.classList.add("glitching");missionTools.classList.remove("show");challengeNext.disabled=true;challengeTitle.textContent="جارٍ اختراق النظام…";systemStatus.textContent="ROBO:// SCANNING MENU SIGNALS";systemStatus.className="system-status show scanning";challengeCopy.innerHTML="<small>اتصال بالنظام</small>جارٍ تحميل المهمة…";
+      setTimeout(()=>{let i;do{i=Math.floor(Math.random()*challenges.length)}while(i===lastChallenge);lastChallenge=i;state.challenge=challenges[i];challengeTitle.textContent="مهمتكم وصلت";challengeCopy.innerHTML=`<small>ROBO MISSION</small>${state.challenge}`;systemStatus.textContent="ACCESS GRANTED — MISSION READY";systemStatus.className="system-status show";challengeStage.classList.remove("glitching");randomBtn.classList.remove("rolling");randomBtn.style.display="none";missionTools.classList.add("show");another.disabled=skipUsed;another.textContent=skipUsed?"تم استخدام التخطي":"تخطي المهمة — مرة واحدة";challengeNext.disabled=false},850);
+    }
+    randomBtn.addEventListener("click",launchProtocol);
+    another.addEventListener("click",()=>{if(skipUsed)return;skipUsed=true;launchProtocol()});
+    startTimer.addEventListener("click",()=>{if(timerInterval)return;startTimer.disabled=true;startTimer.textContent="المؤقت يعمل";timerInterval=setInterval(()=>{timerRemaining--;const m=String(Math.floor(timerRemaining/60)).padStart(2,"0"),s=String(timerRemaining%60).padStart(2,"0");timerValue.textContent=`${m}:${s}`;timerValue.classList.toggle("urgent",timerRemaining<=10);if(timerRemaining<=0){clearInterval(timerInterval);timerInterval=null;timerValue.textContent="انتهى الوقت";startTimer.textContent="اتخذوا قراركم الآن"}},1000)});
+    shareMission.addEventListener("click",()=>shareStory("mission"));
+    challengeNext.addEventListener("click",()=>{clearInterval(timerInterval);go("scratch");setTimeout(initScratchCards,80)});
+
+    const scratchQuestions=["أكثر شيء فاجأكم في الزيارة اليوم؟","لو تعطون زيارتكم اسمًا، ايش بيكون؟","أي صنف في المنيو تتوقعون يطلبه أغلب الناس؟"];
+    const scratchList=document.getElementById("scratchList"),scratchNext=document.getElementById("scratchNext"),scratchNote=document.getElementById("scratchNote");
+    let scratchChosen=-1,scratchRevealed=false;
+    function initScratchCards(){
+      scratchChosen=-1;scratchRevealed=false;scratchNext.disabled=true;scratchNote.textContent="مرّروا إصبعكم على البطاقة للكشف عن السؤال.";scratchList.innerHTML="";
+      scratchQuestions.forEach((question,index)=>{const card=document.createElement("div");card.className="scratch-card";card.dataset.index=index;card.innerHTML=`<div class="scratch-question">${question}</div>`;const canvas=document.createElement("canvas");canvas.tabIndex=0;canvas.setAttribute("role","button");canvas.setAttribute("aria-label",`بطاقة مخفية رقم ${index+1}، اكشط للكشف`);card.appendChild(canvas);scratchList.appendChild(card);requestAnimationFrame(()=>setupScratchCanvas(card,canvas,index))});
+    }
+    function chooseScratch(index){if(scratchChosen!==-1&&scratchChosen!==index)return false;if(scratchChosen===-1){scratchChosen=index;[...scratchList.children].forEach((card,i)=>{if(i!==index)card.classList.add("locked")});scratchNote.textContent="أكملوا كشط البطاقة المختارة."}return true}
+    function revealScratch(card,canvas,index){if(scratchRevealed||!chooseScratch(index))return;scratchRevealed=true;state.scratchQuestion=scratchQuestions[index];card.classList.add("revealed");canvas.style.pointerEvents="none";scratchNext.disabled=false;scratchNote.textContent="ظهر سؤالكم… ناقشوه معًا ثم انتقلوا للتقييم."}
+    function setupScratchCanvas(card,canvas,index){
+      const rect=card.getBoundingClientRect();if(rect.width<20){setTimeout(()=>setupScratchCanvas(card,canvas,index),60);return}canvas.width=Math.round(rect.width);canvas.height=Math.round(rect.height);const ctx=canvas.getContext("2d"),grad=ctx.createLinearGradient(0,0,canvas.width,canvas.height);grad.addColorStop(0,"#1ed7ff");grad.addColorStop(.52,"#755dff");grad.addColorStop(1,"#e82cff");ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="rgba(4,4,15,.88)";ctx.font="700 18px Tahoma, Arial";ctx.textAlign="center";ctx.direction="rtl";ctx.fillText(`بطاقة ${index+1}`,canvas.width/2,canvas.height/2-9);ctx.font="700 14px Tahoma, Arial";ctx.fillText("اكشط هنا",canvas.width/2,canvas.height/2+21);ctx.globalCompositeOperation="destination-out";ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=34;let drawing=false,last=null,moves=0;
+      const point=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*(canvas.width/r.width),y:(e.clientY-r.top)*(canvas.height/r.height)}};
+      const scratch=e=>{if(!chooseScratch(index))return;const p=point(e);ctx.beginPath();if(last){ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y)}else{ctx.arc(p.x,p.y,18,0,Math.PI*2)}ctx.strokeStyle="rgba(0,0,0,1)";ctx.fillStyle="rgba(0,0,0,1)";last?ctx.stroke():ctx.fill();last=p;if(++moves%10===0)checkScratch(card,canvas,index)};
+      canvas.addEventListener("pointerdown",e=>{if(!chooseScratch(index))return;drawing=true;last=null;canvas.setPointerCapture?.(e.pointerId);scratch(e)});canvas.addEventListener("pointermove",e=>{if(drawing)scratch(e)});canvas.addEventListener("pointerup",()=>{drawing=false;last=null;checkScratch(card,canvas,index)});canvas.addEventListener("pointercancel",()=>{drawing=false;last=null});canvas.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();revealScratch(card,canvas,index)}});
+    }
+    function checkScratch(card,canvas,index){const data=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;let clear=0,total=0;for(let y=0;y<canvas.height;y+=10){for(let x=0;x<canvas.width;x+=10){total++;if(data[(y*canvas.width+x)*4+3]<40)clear++}}if(clear/total>.28)revealScratch(card,canvas,index)}
+    scratchNext.addEventListener("click",()=>go("rating"));
 
     const stars=document.getElementById("stars");
     for(let i=1;i<=5;i++){const b=document.createElement("button");b.type="button";b.textContent="★";b.setAttribute("aria-label",`${i} نجوم`);b.addEventListener("click",()=>{state.stars=i;[...stars.children].forEach((x,j)=>x.classList.toggle("active",j<i));checkRating()});stars.appendChild(b)}
@@ -260,10 +361,17 @@
     function checkRating(){document.getElementById("ratingNext").disabled=!(state.stars&&state.face&&state.returnChoice)}
     document.getElementById("ratingNext").addEventListener("click",()=>{document.getElementById("wheelName").textContent=state.name||"يا بطل";go("wheel")});
 
-    const prizes=(CONFIG.prizes&&CONFIG.prizes.length===6)?CONFIG.prizes:["حلى مجاني","مشروب مجاني","خصم 10%","مفاجأة المطعم","فرصة ثانية","هدية روبو"];
-    const shortPrizes=["حلى","مشروب","خصم","مفاجأة","مرة ثانية","هدية"];
-    document.getElementById("wheelLabels").innerHTML=shortPrizes.map(p=>`<span><b>${p}</b></span>`).join("");
-    const wheel=document.getElementById("wheel"),spin=document.getElementById("spinWheel"),prize=document.getElementById("prize"),prizeText=document.getElementById("prizeText"),playAgain=document.getElementById("playAgain");
+    const defaultPrizes=[
+      {label:"إضافة مجانية على الطلب ➕",short:"إضافة مجانية",comment:"طلبك اليوم أخذ ترقية صغيرة ولذيذة!"},
+      {label:"ترقية حجم المشروب 🥤",short:"ترقية المشروب",comment:"واضح أن حظك ما يرضى بالحجم العادي!"},
+      {label:"قسيمة للزيارة القادمة 🎫",short:"قسيمة قادمة",comment:"الزيارة انتهت، لكن الحظ حجز لك زيارة ثانية!"},
+      {label:"مفاجأة من الشيف 👨‍🍳",short:"مفاجأة الشيف",comment:"لا تسأل ايش هي… خلّ الشيف يفاجئك!"},
+      {label:"اختيار مجاني من قسم محدد 📋",short:"اختيار مجاني",comment:"اختَر صنفك من القسم الذي يحدده المطعم."},
+      {label:"لقب ضيف اليوم 👑",short:"لقب اليوم",comment:"اليوم أنت مو ضيف عادي!"}
+    ];
+    const prizes=(CONFIG.prizes&&CONFIG.prizes.length===6)?CONFIG.prizes:defaultPrizes;
+    document.getElementById("wheelLabels").innerHTML=prizes.map(p=>`<span><b>${p.short}</b></span>`).join("");
+    const wheel=document.getElementById("wheel"),spin=document.getElementById("spinWheel"),prize=document.getElementById("prize"),prizeText=document.getElementById("prizeText"),prizeComment=document.getElementById("prizeComment"),viewVisitCard=document.getElementById("viewVisitCard"),playAgain=document.getElementById("playAgain");
     spin.addEventListener("click",()=>{
       if(state.spun)return;
       state.spun=true;spin.disabled=true;prize.classList.remove("show");
@@ -274,14 +382,50 @@
       let finished=false;
       const finish=()=>{
         if(finished)return;finished=true;
-        prizeText.textContent=prizes[index];prize.classList.add("show");
-        spin.style.display="none";playAgain.style.display="block";confetti();
+        let selected={...prizes[index]};
+        if(index===5){const titles=["خبير المنيو","مغامر النكهات","صاحب الحظ","قائد الطلبات","نجم الزيارة"];const title=titles[Math.floor(Math.random()*titles.length)];selected.label=`لقبك: ${title} 👑`;selected.comment="اليوم أنت مو ضيف عادي!"}
+        state.prize=selected.label;state.prizeComment=selected.comment;
+        prizeText.textContent=selected.label;prizeComment.textContent=selected.comment;prize.classList.add("show");
+        spin.style.display="none";viewVisitCard.style.display="block";confetti();
       };
       wheel.addEventListener("transitionend",finish,{once:true});
       requestAnimationFrame(()=>requestAnimationFrame(()=>{wheel.style.transform=`rotate(${rotation}deg)`}));
       setTimeout(finish,4500);
     });
+    function buildVisitCard(){
+      const groupName=`${state.name||"ضيفنا"} ومجموعته`;
+      const moodNames={"😕":"لم تعجبهم 😕","😐":"عادية 😐","🙂":"جيدة 🙂","😍":"رائعة 😍","🤩":"مبهرة 🤩"};
+      const scoreMap={"😕":[40,25,35],"😐":[45,25,30],"🙂":[55,30,15],"😍":[60,25,15],"🤩":[65,25,10]};
+      const scores=scoreMap[state.face]||[55,30,15];
+      document.getElementById("visitPlayer").textContent=groupName;
+      document.getElementById("visitStars").textContent=`${"★".repeat(state.stars)} ${state.stars} من ٥`;
+      document.getElementById("visitMood").textContent=moodNames[state.face]||state.face;
+      document.getElementById("visitChallenge").textContent=state.challenge;
+      document.getElementById("visitPrize").textContent=state.prize;
+      const ids=[["funScoreText","funScoreBar"],["adventureScoreText","adventureScoreBar"],["randomScoreText","randomScoreBar"]];
+      ids.forEach((pair,i)=>{document.getElementById(pair[0]).textContent=`${scores[i]}%`;document.getElementById(pair[1]).style.width=`${scores[i]}%`});
+      return {groupName,scores};
+    }
+    const storyLogo=new Image();storyLogo.src="../assets/robo-full-logo.webp";
+    function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+    function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines=8){const words=String(text).split(/\s+/);let line="",lines=[];for(const word of words){const test=line?`${line} ${word}`:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]+="…"}lines.forEach((value,i)=>ctx.fillText(value,x,y+i*lineHeight));return y+lines.length*lineHeight}
+    function storyCanvas(type){
+      const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext("2d"),bg=ctx.createLinearGradient(0,0,1080,1920);bg.addColorStop(0,"#021321");bg.addColorStop(.52,"#080819");bg.addColorStop(1,"#25072d");ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1920);ctx.strokeStyle="rgba(83,213,255,.08)";ctx.lineWidth=2;for(let x=0;x<1080;x+=72){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,1920);ctx.stroke()}for(let y=0;y<1920;y+=72){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1080,y);ctx.stroke()}ctx.textAlign="center";ctx.direction="rtl";
+      if(storyLogo.complete&&storyLogo.naturalWidth){ctx.drawImage(storyLogo,180,90,720,440)}else{ctx.fillStyle="#fff";ctx.font="900 90px Arial";ctx.fillText("ROBO",540,270)}
+      if(type==="mission"){
+        ctx.fillStyle="#1ed7ff";ctx.font="700 38px Tahoma, Arial";ctx.fillText("تم اختراق النظام",540,610);ctx.fillStyle="#fff";ctx.font="900 68px Tahoma, Arial";ctx.fillText("ROBO MISSION",540,710);roundedRect(ctx,95,790,890,610,48);ctx.fillStyle="rgba(16,17,45,.92)";ctx.fill();ctx.strokeStyle="rgba(65,210,255,.65)";ctx.lineWidth=4;ctx.stroke();ctx.fillStyle="#8cecff";ctx.font="700 32px Tahoma, Arial";ctx.fillText("مهمة الطاولة",540,895);ctx.fillStyle="#fff";ctx.font="900 54px Tahoma, Arial";wrapCanvasText(ctx,state.challenge,540,1010,760,86,5);ctx.fillStyle="#d9d7eb";ctx.font="700 34px Tahoma, Arial";ctx.fillText("أمامكم 60 ثانية لاتخاذ القرار ⏱️",540,1310);ctx.fillStyle="#e82cff";ctx.font="900 52px Tahoma, Arial";ctx.fillText("هل تقدرون تنفذونها؟",540,1535)
+      }else{
+        const {groupName,scores}=buildVisitCard();ctx.fillStyle="#1ed7ff";ctx.font="700 38px Tahoma, Arial";ctx.fillText("اكتملت اللعبة",540,585);ctx.fillStyle="#fff";ctx.font="900 72px Tahoma, Arial";ctx.fillText("بطاقة زيارتكم",540,690);roundedRect(ctx,80,760,920,830,48);ctx.fillStyle="rgba(16,17,45,.94)";ctx.fill();ctx.strokeStyle="rgba(65,210,255,.62)";ctx.lineWidth=4;ctx.stroke();ctx.fillStyle="#fff";ctx.font="900 48px Tahoma, Arial";ctx.fillText(groupName,540,860);ctx.font="700 36px Tahoma, Arial";ctx.fillStyle="#ffe45e";ctx.fillText(`${"★".repeat(state.stars)}  ${state.stars} من ٥`,540,950);ctx.fillStyle="#fff";ctx.font="700 34px Tahoma, Arial";ctx.fillText(`مزاج الزيارة: ${state.face}`,540,1030);ctx.fillStyle="#aeeeff";ctx.font="700 30px Tahoma, Arial";ctx.fillText("التحدي",540,1120);ctx.fillStyle="#fff";ctx.font="700 38px Tahoma, Arial";let y=wrapCanvasText(ctx,state.challenge,540,1180,760,58,3);ctx.fillStyle="#aeeeff";ctx.font="700 30px Tahoma, Arial";ctx.fillText("نتيجة الحظ",540,y+50);ctx.fillStyle="#fff";ctx.font="800 39px Tahoma, Arial";wrapCanvasText(ctx,state.prize,540,y+110,760,58,2);ctx.fillStyle="#1ed7ff";ctx.font="900 35px Tahoma, Arial";ctx.fillText(`${scores[0]}% ضحك  •  ${scores[1]}% مغامرة  •  ${scores[2]}% عشوائية`,540,1500)
+      }
+      ctx.fillStyle="rgba(255,255,255,.72)";ctx.font="700 28px Arial";ctx.fillText("YOUVSROBO.COM/TABLE",540,1815);return canvas
+    }
+    function canvasFile(canvas,name){const data=canvas.toDataURL("image/png").split(",")[1],raw=atob(data),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new File([bytes],name,{type:"image/png"})}
+    function shareStory(type){
+      try{const canvas=storyCanvas(type),file=canvasFile(canvas,type==="mission"?"robo-mission.png":"visit-card.png"),title=type==="mission"?"مهمة ROBO":"بطاقة زيارتكم",text=type==="mission"?state.challenge:`${state.name} ومجموعته — ${state.prize}`;if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({title,text,files:[file]}).catch(()=>{})}else if(navigator.share){navigator.share({title,text}).catch(()=>{})}else{const link=document.createElement("a");link.href=canvas.toDataURL("image/png");link.download=file.name;link.click();say("تم تجهيز صورة المشاركة")}}catch(e){say("تعذرت المشاركة على هذا الجهاز")}
+    }
+    viewVisitCard.addEventListener("click",()=>{buildVisitCard();go("final")});
     playAgain.addEventListener("click",()=>location.reload());
+    document.getElementById("shareVisit").addEventListener("click",()=>shareStory("visit"));
     function confetti(){
       const colors=["#1ed7ff","#8b49ff","#e82cff","#3ef5be","#ffe35c"];
       for(let i=0;i<44;i++){const c=document.createElement("i");c.style.cssText=`position:fixed;z-index:40;top:-12px;left:${Math.random()*100}vw;width:${5+Math.random()*7}px;height:${8+Math.random()*12}px;background:${colors[i%colors.length]};border-radius:2px;pointer-events:none;animation:fall ${2+Math.random()*2}s linear forwards`;document.body.appendChild(c);setTimeout(()=>c.remove(),4200)}
@@ -291,7 +435,7 @@
     let deferredPrompt;const installBtn=document.getElementById("installBtn");
     window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;installBtn.style.display="block"});
     installBtn.addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installBtn.style.display="none"});
-    if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+    if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(registration=>registration.update()).catch(()=>{}));
   </script>
 </body>
 </html>

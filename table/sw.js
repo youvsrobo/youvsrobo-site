@@ -1,4 +1,4 @@
-const CACHE = "restaurant-game-v6";
+const CACHE = "restaurant-game-v9-full";
 const ASSETS = [
   "./",
   "./index.html",
@@ -26,11 +26,26 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
+  const request = event.request;
+  const isPage = request.mode === "navigate";
+  const isCode = /\.(?:html|js|webmanifest)(?:\?|$)/i.test(request.url);
+
+  if (isPage || isCode) {
+    event.respondWith(
+      fetch(request).then(response => {
+        const copy = response.clone();
+        caches.open(CACHE).then(cache => cache.put(request, copy));
+        return response;
+      }).catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+    caches.match(request).then(cached => cached || fetch(request).then(response => {
       const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(event.request, copy));
+      caches.open(CACHE).then(cache => cache.put(request, copy));
       return response;
-    }).catch(() => caches.match("./index.html")))
+    }))
   );
 });
