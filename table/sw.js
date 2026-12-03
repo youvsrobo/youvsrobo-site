@@ -1,4 +1,4 @@
-const CACHE = "restaurant-game-v9-full";
+const CACHE = "restaurant-game-v10-decision";
 const ASSETS = [
   "./",
   "./index.html",
