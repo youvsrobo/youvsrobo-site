@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="قرار الليلة">
-  <meta name="description" content="قرار الليلة: روبو يختار الطلب أو يتحداكم، مع مؤقت 20 ثانية وكشط وعجلة حظ.">
-  <meta name="app-version" content="2026.12.03-decision-v10">
+  <meta name="description" content="قرار الليلة: تحدٍ عشوائي من روبو، مع مؤقت 20 ثانية وكشط وعجلة حظ وبطاقة قابلة للمشاركة.">
+  <meta name="app-version" content="2026.12.03-decision-v11">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <title>قرار الليلة</title>
@@ -88,10 +88,6 @@
     .system-status{width:100%;padding:11px 14px;margin:7px 0 3px;border:1px solid rgba(30,215,255,.28);border-radius:14px;background:rgba(30,215,255,.055);color:var(--cyan);font-family:monospace;font-size:.82rem;letter-spacing:.03em;display:none}
     .system-status.show{display:block}.system-status.scanning{animation:statusBlink .25s steps(2,end) infinite}
     @keyframes statusBlink{50%{opacity:.45}}
-    .mode-picker{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
-    .mode-picker button{min-height:76px;border:1px solid var(--line);border-radius:17px;padding:12px 9px;background:linear-gradient(155deg,#141431,#0c0c1c);color:white;font-weight:900;line-height:1.45}
-    .mode-picker button.selected{border-color:var(--cyan);background:linear-gradient(155deg,rgba(30,215,255,.2),rgba(139,73,255,.24));box-shadow:0 0 18px rgba(30,215,255,.14);transform:translateY(-2px)}
-    .mode-picker button small{display:block;margin-top:4px;color:var(--muted);font-size:.7rem;font-weight:400}
     .mission-tools{width:100%;display:none;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
     .mission-tools.show{display:grid}
     .timer-box{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:13px;border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.04)}
@@ -152,7 +148,7 @@
       <img class="hero-logo" src="../assets/robo-full-logo.webp" alt="شعار اللعبة">
       <span class="kicker">لعبة خفيفة في المطعم</span>
       <h1>قرار<br><span class="gradient">الليلة</span></h1>
-      <p class="lead">كوّنوا صفًا، اختاروا دور روبو، اكشطوا سؤالًا، واختبروا حظكم.</p>
+      <p class="lead">كوّنوا صفًا، اخترقوا النظام، نفّذوا تحديًا، اكشطوا سؤالًا، واختبروا حظكم.</p>
       <div class="badges" aria-label="مميزات اللعبة">
         <span class="badge">بدون تحميل</span><span class="badge">٣ دقائق</span><span class="badge">مناسبة للجميع</span>
       </div>
@@ -191,15 +187,11 @@
       <div class="progress"><i style="width:50%"></i></div>
       <div class="challenge-stage" id="challengeStage">
         <span class="kicker">اختراق النظام</span>
-        <h2 id="challengeTitle">ايش دور روبو الليلة؟</h2>
+        <h2 id="challengeTitle">دع روبو يختار تحديكم</h2>
         <div class="robo-wrap"><img src="../assets/robo-character.webp" alt="شخصية روبو"></div>
-        <div class="mode-picker" id="modePicker" aria-label="اختيار نوع الجولة">
-          <button type="button" data-mode="order">روبو يختار الطلب<small>قرار مرتبط بالمنيو</small></button>
-          <button type="button" data-mode="dare">روبو يتحدانا<small>تحدٍ خفيف للمجموعة</small></button>
-        </div>
         <div class="system-status" id="systemStatus" role="status"></div>
-        <div class="speech"><div class="challenge-copy" id="challengeCopy"><small>اختاروا أولًا</small>هل يختار روبو طلبكم أم يتحداكم؟</div></div>
-        <button class="primary random-btn" id="randomChallenge" disabled>اختاروا دور روبو أولًا</button>
+        <div class="speech"><div class="challenge-copy" id="challengeCopy"><small>النظام جاهز</small>اضغطوا لاختراق النظام واكتشاف تحديكم.</div></div>
+        <button class="primary random-btn" id="randomChallenge">اختراق النظام ⚡</button>
         <div class="mission-tools" id="missionTools">
           <div class="timer-box"><span class="timer-value" id="timerValue">00:20</span><button type="button" id="startTimer">ابدأوا مؤقت 20 ثانية</button></div>
           <button type="button" id="shareMission">شاركوا المهمة</button>
@@ -246,33 +238,36 @@
       <div class="visit-card" id="visitCard">
         <p class="visit-name" id="visitPlayer"></p>
         <div class="visit-summary">
-          <div class="visit-row"><span>اختياركم</span><strong id="visitMode"></strong></div>
-          <div class="visit-row"><span>قرار روبو</span><strong id="visitChallenge"></strong></div>
+          <div class="visit-row"><span>تحدي روبو</span><strong id="visitChallenge"></strong></div>
           <div class="visit-row"><span>سؤال الكشط</span><strong id="visitScratch"></strong></div>
           <div class="visit-row"><span>نتيجة الحظ</span><strong id="visitPrize"></strong></div>
         </div>
+        <h3 class="group-title">النتيجة الجماعية</h3>
+        <div class="score-list">
+          <div class="score-line"><b>ضحك 😂</b><em id="funScoreText"></em><div class="score-bar"><i id="funScoreBar"></i></div></div>
+          <div class="score-line"><b>مغامرة 🌶️</b><em id="adventureScoreText"></em><div class="score-bar"><i id="adventureScoreBar"></i></div></div>
+          <div class="score-line"><b>عشوائية 👀</b><em id="randomScoreText"></em><div class="score-bar"><i id="randomScoreBar"></i></div></div>
+        </div>
       </div>
-      <div class="actions"><button class="primary" id="shareVisit">شاركوا بطاقة الزيارة</button><button class="secondary" id="playAgain">العبوا مرة ثانية</button></div>
+      <div class="actions"><button class="primary" id="shareVisit">شاركوا النتيجة في السوشال ميديا</button><button class="secondary" id="playAgain">العبوا مرة ثانية</button></div>
     </section>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="./config.js"></script>
   <script>
     const CONFIG = window.ROBO_TABLE_CONFIG || {};
-    const state = {name:"",social:"",bingo:new Set(),mode:"",challenge:"",scratchQuestion:"",spun:false,prize:"",prizeComment:""};
+    const state = {name:"",social:"",bingo:new Set(),challenge:"",scratchQuestion:"",spun:false,prize:"",prizeComment:""};
     const screens = [...document.querySelectorAll(".screen")];
     const toast = document.getElementById("toast");
     const bingoItems = ["عددنا ٣ أو أكثر 👥","في المنيو صنف يبدأ بأول حرف من اسم أحدنا 🔤","الساعة الآن رقمها فردي ⏰","اخترنا صنفًا للمشاركة 🍽️","أحدنا جرّب صنفًا جديدًا ✨","شخصان اختارا الصنف نفسه 👯","أحدنا غيّر اختياره بعد ما قرر 🔄","وجدنا صنفًا خارج منطقة راحتنا 🌶️","طلبنا من أكثر من قسم في المنيو 📖"];
     const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    const orderChallenges = [
+    const challenges = [
       "اطلبوا طبقًا يبدأ بأول حرف من اسمك.",
       "غمّض عينيك، افتح المنيو وأشر إلى طبق… هذا طلبك!",
       "كل شخص يرشّح صنفًا خلال 10 ثوانٍ، والتصويت يحسم الاختيار.",
       "اختاروا صنفًا لم يسبق لأي شخص على الطاولة تجربته.",
       "اختاروا طبقًا خارج منطقة راحتكم… يمكن يصير المفضل الجديد.",
-      "اختاروا طبقًا يحتوي سعره على الرقم 4."
-    ];
-    const dareChallenges = [
+      "اختاروا طبقًا يحتوي سعره على الرقم 4.",
       "صفوا الطبق بثلاثة إيموجي فقط، والبقية يخمّنون رأيكم.",
       "اوصفوا الطبق بثلاث كلمات، لكن كلمة «لذيذ» ممنوعة.",
       "كل شخص يختار لقمة لشخص آخر من الأطباق الموجودة.",
@@ -305,20 +300,16 @@
       bingoResult.classList.add("show");checkBingo.textContent="التالي: قرار روبو";checkBingo.onclick=()=>go("challenge");
     });
 
-    const randomBtn=document.getElementById("randomChallenge"),challengeStage=document.getElementById("challengeStage"),challengeTitle=document.getElementById("challengeTitle"),challengeCopy=document.getElementById("challengeCopy"),challengeNext=document.getElementById("challengeNext"),another=document.getElementById("anotherChallenge"),systemStatus=document.getElementById("systemStatus"),missionTools=document.getElementById("missionTools"),timerValue=document.getElementById("timerValue"),startTimer=document.getElementById("startTimer"),shareMission=document.getElementById("shareMission"),modePicker=document.getElementById("modePicker");
+    const randomBtn=document.getElementById("randomChallenge"),challengeStage=document.getElementById("challengeStage"),challengeTitle=document.getElementById("challengeTitle"),challengeCopy=document.getElementById("challengeCopy"),challengeNext=document.getElementById("challengeNext"),another=document.getElementById("anotherChallenge"),systemStatus=document.getElementById("systemStatus"),missionTools=document.getElementById("missionTools"),timerValue=document.getElementById("timerValue"),startTimer=document.getElementById("startTimer"),shareMission=document.getElementById("shareMission");
     let lastChallenge=-1,skipUsed=false,timerRemaining=20,timerInterval=null;
-    modePicker.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
-      modePicker.querySelectorAll("button").forEach(item=>item.classList.remove("selected"));button.classList.add("selected");state.mode=button.dataset.mode;randomBtn.disabled=false;randomBtn.textContent="اختراق النظام ⚡";challengeTitle.textContent=state.mode==="order"?"روبو يختار الطلب":"روبو يتحدانا";challengeCopy.innerHTML=`<small>النظام جاهز</small>${state.mode==="order"?"روبو سيحسم قرار الطلب.":"روبو سيختار تحدي مجموعتكم."}`;
-    }));
     function playGlitchSound(){
       const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
       try{const ctx=new AudioCtx(),gain=ctx.createGain(),osc=ctx.createOscillator();gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.075,ctx.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.62);osc.type="sawtooth";osc.frequency.setValueAtTime(180,ctx.currentTime);osc.frequency.exponentialRampToValueAtTime(48,ctx.currentTime+.62);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.64);setTimeout(()=>ctx.close().catch(()=>{}),800)}catch(e){}
     }
     function resetTimer(){clearInterval(timerInterval);timerInterval=null;timerRemaining=20;timerValue.textContent="00:20";timerValue.classList.remove("urgent");startTimer.disabled=false;startTimer.textContent="ابدأوا مؤقت 20 ثانية"}
     function launchProtocol(){
-      if(!state.mode)return;
       resetTimer();playGlitchSound();randomBtn.disabled=true;randomBtn.classList.add("rolling");challengeStage.classList.add("glitching");missionTools.classList.remove("show");challengeNext.disabled=true;challengeTitle.textContent="جارٍ اختراق النظام…";systemStatus.textContent="ROBO:// SCANNING MENU SIGNALS";systemStatus.className="system-status show scanning";challengeCopy.innerHTML="<small>اتصال بالنظام</small>جارٍ تحميل المهمة…";
-      setTimeout(()=>{const pool=state.mode==="order"?orderChallenges:dareChallenges;let i;do{i=Math.floor(Math.random()*pool.length)}while(i===lastChallenge&&pool.length>1);lastChallenge=i;state.challenge=pool[i];challengeTitle.textContent=state.mode==="order"?"قرار طلبكم وصل":"تحديكم وصل";challengeCopy.innerHTML=`<small>${state.mode==="order"?"ROBO ORDER":"ROBO CHALLENGE"}</small>${state.challenge}`;systemStatus.textContent="ACCESS GRANTED — MISSION READY";systemStatus.className="system-status show";challengeStage.classList.remove("glitching");randomBtn.classList.remove("rolling");randomBtn.style.display="none";modePicker.style.display="none";missionTools.classList.add("show");another.disabled=skipUsed;another.textContent=skipUsed?"تم استخدام التخطي":"تخطي المهمة — مرة واحدة";challengeNext.disabled=false},850);
+      setTimeout(()=>{let i;do{i=Math.floor(Math.random()*challenges.length)}while(i===lastChallenge&&challenges.length>1);lastChallenge=i;state.challenge=challenges[i];challengeTitle.textContent="تحديكم وصل";challengeCopy.innerHTML=`<small>ROBO CHALLENGE</small>${state.challenge}`;systemStatus.textContent="ACCESS GRANTED — MISSION READY";systemStatus.className="system-status show";challengeStage.classList.remove("glitching");randomBtn.classList.remove("rolling");randomBtn.style.display="none";missionTools.classList.add("show");another.disabled=skipUsed;another.textContent=skipUsed?"تم استخدام التخطي":"تخطي المهمة — مرة واحدة";challengeNext.disabled=false},850);
     }
     randomBtn.addEventListener("click",launchProtocol);
     another.addEventListener("click",()=>{if(skipUsed)return;skipUsed=true;launchProtocol()});
@@ -384,12 +375,14 @@
     });
     function buildVisitCard(){
       const groupName=`${state.name||"ضيفنا"} ومجموعته`;
+      const fun=Math.min(70,45+state.bingo.size*5),adventure=25,random=Math.max(5,100-fun-adventure),scores=[fun,adventure,random];
       document.getElementById("visitPlayer").textContent=groupName;
-      document.getElementById("visitMode").textContent=state.mode==="order"?"روبو يختار الطلب":"روبو يتحدانا";
       document.getElementById("visitChallenge").textContent=state.challenge;
       document.getElementById("visitScratch").textContent=state.scratchQuestion;
       document.getElementById("visitPrize").textContent=state.prize;
-      return {groupName};
+      const ids=[["funScoreText","funScoreBar"],["adventureScoreText","adventureScoreBar"],["randomScoreText","randomScoreBar"]];
+      ids.forEach((pair,i)=>{document.getElementById(pair[0]).textContent=`${scores[i]}%`;document.getElementById(pair[1]).style.width=`${scores[i]}%`});
+      return {groupName,scores};
     }
     const storyLogo=new Image();storyLogo.src="../assets/robo-full-logo.webp";
     function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
@@ -398,9 +391,9 @@
       const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext("2d"),bg=ctx.createLinearGradient(0,0,1080,1920);bg.addColorStop(0,"#021321");bg.addColorStop(.52,"#080819");bg.addColorStop(1,"#25072d");ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1920);ctx.strokeStyle="rgba(83,213,255,.08)";ctx.lineWidth=2;for(let x=0;x<1080;x+=72){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,1920);ctx.stroke()}for(let y=0;y<1920;y+=72){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1080,y);ctx.stroke()}ctx.textAlign="center";ctx.direction="rtl";
       if(storyLogo.complete&&storyLogo.naturalWidth){ctx.drawImage(storyLogo,180,90,720,440)}else{ctx.fillStyle="#fff";ctx.font="900 90px Arial";ctx.fillText("ROBO",540,270)}
       if(type==="mission"){
-        ctx.fillStyle="#1ed7ff";ctx.font="700 38px Tahoma, Arial";ctx.fillText("تم اختراق النظام",540,610);ctx.fillStyle="#fff";ctx.font="900 68px Tahoma, Arial";ctx.fillText("قرار الليلة",540,710);roundedRect(ctx,95,790,890,610,48);ctx.fillStyle="rgba(16,17,45,.92)";ctx.fill();ctx.strokeStyle="rgba(65,210,255,.65)";ctx.lineWidth=4;ctx.stroke();ctx.fillStyle="#8cecff";ctx.font="700 32px Tahoma, Arial";ctx.fillText(state.mode==="order"?"روبو يختار الطلب":"روبو يتحدانا",540,895);ctx.fillStyle="#fff";ctx.font="900 54px Tahoma, Arial";wrapCanvasText(ctx,state.challenge,540,1010,760,86,5);ctx.fillStyle="#d9d7eb";ctx.font="700 34px Tahoma, Arial";ctx.fillText("أمامكم 20 ثانية لاتخاذ القرار ⏱️",540,1310);ctx.fillStyle="#e82cff";ctx.font="900 52px Tahoma, Arial";ctx.fillText("هل تقدرون تنفذونها؟",540,1535)
+        ctx.fillStyle="#1ed7ff";ctx.font="700 38px Tahoma, Arial";ctx.fillText("تم اختراق النظام",540,610);ctx.fillStyle="#fff";ctx.font="900 68px Tahoma, Arial";ctx.fillText("قرار الليلة",540,710);roundedRect(ctx,95,790,890,610,48);ctx.fillStyle="rgba(16,17,45,.92)";ctx.fill();ctx.strokeStyle="rgba(65,210,255,.65)";ctx.lineWidth=4;ctx.stroke();ctx.fillStyle="#8cecff";ctx.font="700 32px Tahoma, Arial";ctx.fillText("تحدي روبو",540,895);ctx.fillStyle="#fff";ctx.font="900 54px Tahoma, Arial";wrapCanvasText(ctx,state.challenge,540,1010,760,86,5);ctx.fillStyle="#d9d7eb";ctx.font="700 34px Tahoma, Arial";ctx.fillText("أمامكم 20 ثانية لاتخاذ القرار ⏱️",540,1310);ctx.fillStyle="#e82cff";ctx.font="900 52px Tahoma, Arial";ctx.fillText("هل تقدرون تنفذونها؟",540,1535)
       }else{
-        const {groupName}=buildVisitCard();ctx.fillStyle="#1ed7ff";ctx.font="700 38px Tahoma, Arial";ctx.fillText("اكتملت الجولة",540,585);ctx.fillStyle="#fff";ctx.font="900 72px Tahoma, Arial";ctx.fillText("قرار الليلة",540,690);roundedRect(ctx,80,760,920,830,48);ctx.fillStyle="rgba(16,17,45,.94)";ctx.fill();ctx.strokeStyle="rgba(65,210,255,.62)";ctx.lineWidth=4;ctx.stroke();ctx.fillStyle="#fff";ctx.font="900 48px Tahoma, Arial";ctx.fillText(groupName,540,860);ctx.fillStyle="#aeeeff";ctx.font="700 30px Tahoma, Arial";ctx.fillText(state.mode==="order"?"روبو اختار الطلب":"روبو تحدانا",540,960);ctx.fillStyle="#fff";ctx.font="700 40px Tahoma, Arial";let y=wrapCanvasText(ctx,state.challenge,540,1030,760,62,4);ctx.fillStyle="#aeeeff";ctx.font="700 30px Tahoma, Arial";ctx.fillText("نتيجة الحظ",540,y+65);ctx.fillStyle="#fff";ctx.font="800 40px Tahoma, Arial";wrapCanvasText(ctx,state.prize,540,y+130,760,62,3);ctx.fillStyle="#e82cff";ctx.font="900 40px Tahoma, Arial";ctx.fillText("قرار الليلة محسوم ✨",540,1540)
+        const {groupName,scores}=buildVisitCard();ctx.fillStyle="#1ed7ff";ctx.font="700 38px Tahoma, Arial";ctx.fillText("اكتملت اللعبة",540,585);ctx.fillStyle="#fff";ctx.font="900 72px Tahoma, Arial";ctx.fillText("بطاقة زيارتكم",540,690);roundedRect(ctx,80,760,920,830,48);ctx.fillStyle="rgba(16,17,45,.94)";ctx.fill();ctx.strokeStyle="rgba(65,210,255,.62)";ctx.lineWidth=4;ctx.stroke();ctx.fillStyle="#fff";ctx.font="900 48px Tahoma, Arial";ctx.fillText(groupName,540,860);ctx.fillStyle="#aeeeff";ctx.font="700 30px Tahoma, Arial";ctx.fillText("تحدي روبو",540,950);ctx.fillStyle="#fff";ctx.font="700 39px Tahoma, Arial";let y=wrapCanvasText(ctx,state.challenge,540,1015,760,58,3);ctx.fillStyle="#aeeeff";ctx.font="700 30px Tahoma, Arial";ctx.fillText("نتيجة الحظ",540,y+55);ctx.fillStyle="#fff";ctx.font="800 39px Tahoma, Arial";wrapCanvasText(ctx,state.prize,540,y+115,760,58,2);ctx.fillStyle="#1ed7ff";ctx.font="900 35px Tahoma, Arial";ctx.fillText(`${scores[0]}% ضحك  •  ${scores[1]}% مغامرة  •  ${scores[2]}% عشوائية`,540,1500)
       }
       ctx.fillStyle="rgba(255,255,255,.72)";ctx.font="700 28px Arial";ctx.fillText("YOUVSROBO.COM/TABLE",540,1815);return canvas
     }
