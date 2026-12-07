@@ -200,10 +200,10 @@
   <!-- Main Notebook Viewport -->
   <main class="w-full max-w-4xl lg:max-w-5xl flex-1 flex items-center justify-center relative my-1 px-8 sm:px-10 lg:px-12">
     <button onclick="nextPage()" aria-label="الصفحة التالية" title="التالي" class="flex btn-cozy absolute right-1 sm:-right-3 lg:-right-11 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#6E2835] hover:bg-[#571D28] border-2 border-[#D5AB63] text-[#FDF4E3] items-center justify-center text-base sm:text-lg font-bold">
-      ❯
+      &lt;
     </button>
     <button onclick="prevPage()" aria-label="الصفحة السابقة" title="السابق" class="flex btn-cozy absolute left-1 sm:-left-3 lg:-left-11 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F9F4E8] hover:bg-white border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-base sm:text-lg font-bold">
-      ❮
+      &gt;
     </button>
 
     <div class="leather-frame w-full rounded-3xl relative">
@@ -982,12 +982,12 @@
     function renderPageHeader(numStr, titleStr) {
       return `
         <div class="flex items-center justify-between gap-2 mb-3 sm:mb-4">
-          <button onclick="prevPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="السابق">❮</button>
+          <button onclick="prevPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="السابق">&gt;</button>
           <div class="page-header-pill px-4 sm:px-6 py-1 rounded-full flex items-center gap-2">
             <span class="bg-[#D5AB63] text-[#3B1C10] text-xs font-extrabold px-2 py-0.5 rounded-full">${numStr}</span>
             <h2 class="font-extrabold text-sm sm:text-lg tracking-wide">${titleStr}</h2>
           </div>
-          <button onclick="nextPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="التالي">❯</button>
+          <button onclick="nextPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="التالي">&lt;</button>
         </div>
       `;
     }
