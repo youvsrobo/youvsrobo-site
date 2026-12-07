@@ -180,15 +180,6 @@
         <span class="hidden sm:inline">تثبيت</span>
       </button>
 
-      <button onclick="openAmbientModal()" title="الأصوات المحيطية" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4A2E20] border border-[#C6A678] px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1">
-        <span>🎧</span>
-        <span class="hidden md:inline">الأصوات</span>
-      </button>
-
-      <button onclick="toggleSoundEffects()" id="sfxToggleBtn" title="المؤثرات الصوتية" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4A2E20] border border-[#C6A678] w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-sm">
-        🔊
-      </button>
-
       <button onclick="exportNotebookBackup()" title="تصدير نسخة احتياطية" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4A2E20] border border-[#C6A678] px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1">
         <span>💾</span>
         <span class="hidden sm:inline">تصدير</span>
@@ -207,16 +198,16 @@
   </header>
 
   <!-- Main Notebook Viewport -->
-  <main class="w-full max-w-4xl flex-1 flex items-center justify-center relative my-1">
-    <button onclick="prevPage()" aria-label="الصفحة السابقة" class="hidden md:flex btn-cozy absolute -left-12 z-20 w-10 h-10 rounded-full bg-[#F9F4E8] border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-lg font-bold hover:bg-white">
-      ❮
-    </button>
-    <button onclick="nextPage()" aria-label="الصفحة التالية" class="hidden md:flex btn-cozy absolute -right-12 z-20 w-10 h-10 rounded-full bg-[#F9F4E8] border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-lg font-bold hover:bg-white">
+  <main class="w-full max-w-4xl lg:max-w-5xl flex-1 flex items-center justify-center relative my-1 px-8 sm:px-10 lg:px-12">
+    <button onclick="nextPage()" aria-label="الصفحة التالية" title="التالي" class="flex btn-cozy absolute right-1 sm:-right-3 lg:-right-11 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#6E2835] hover:bg-[#571D28] border-2 border-[#D5AB63] text-[#FDF4E3] items-center justify-center text-base sm:text-lg font-bold">
       ❯
+    </button>
+    <button onclick="prevPage()" aria-label="الصفحة السابقة" title="السابق" class="flex btn-cozy absolute left-1 sm:-left-3 lg:-left-11 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F9F4E8] hover:bg-white border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-base sm:text-lg font-bold">
+      ❮
     </button>
 
     <div class="leather-frame w-full rounded-3xl relative">
-      <div id="notebookViewport" class="w-full min-h-[540px] sm:min-h-[600px] lg:min-h-[640px] rounded-2xl relative"></div>
+      <div id="notebookViewport" class="w-full min-h-[520px] sm:min-h-[560px] md:min-h-[580px] lg:min-h-[620px] rounded-2xl relative"></div>
     </div>
   </main>
 
@@ -408,219 +399,11 @@
     }
 
     /*************************************************************************
-     * 2. WEB AUDIO API SOUND ENGINE (SAFE USER GESTURE INITIALIZATION)
+     * 2. AUDIO REMOVED BY REQUEST (CLEAN NO-OP HANDLERS)
      *************************************************************************/
-    let audioCtx = null;
-    let sfxEnabled = true;
-    let ambientNode = null;
     let currentAmbient = null;
-
-    function getAudioCtx() {
-      try {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return null;
-          audioCtx = new AC();
-        }
-        if (audioCtx.state === 'suspended') {
-          var p = audioCtx.resume();
-          if (p && typeof p.catch === 'function') p.catch(function() {});
-        }
-        return audioCtx;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    // Unlock Web Audio on every user gesture for iPad Safari reliability
-    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evName) => {
-      window.addEventListener(evName, () => {
-        if (sfxEnabled || currentAmbient) {
-          var ctx = getAudioCtx();
-          if (ctx && ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-            ctx.resume().catch(function() {});
-          }
-        }
-      }, { passive: true });
-    });
-
-    function playSound(type) {
-      if (!sfxEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-
-      try {
-        if (type === 'page') {
-          const len = Math.floor(ctx.sampleRate * 0.11);
-          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-          const ch = buf.getChannelData(0);
-          for (let i = 0; i < len; i++) {
-            ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.038));
-          }
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          const flt = ctx.createBiquadFilter();
-          flt.type = 'bandpass';
-          flt.frequency.value = 1150;
-          const g = ctx.createGain();
-          g.gain.setValueAtTime(0.14, now);
-          g.gain.exponentialRampToValueAtTime(0.008, now + 0.11);
-          src.connect(flt); flt.connect(g); g.connect(ctx.destination);
-          src.start(now);
-        } else if (type === 'drawer') {
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(160, now);
-          osc.frequency.exponentialRampToValueAtTime(55, now + 0.16);
-          g.gain.setValueAtTime(0.2, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(now); osc.stop(now + 0.16);
-        } else if (type === 'stamp' || type === 'click') {
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(type === 'stamp' ? 320 : 540, now);
-          osc.frequency.exponentialRampToValueAtTime(150, now + 0.07);
-          g.gain.setValueAtTime(0.13, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(now); osc.stop(now + 0.07);
-        } else if (type === 'chime') {
-          [528, 660, 792, 1056].forEach((freq, idx) => {
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.1);
-            g.gain.setValueAtTime(0.12 / (idx + 1), now + idx * 0.1);
-            g.gain.exponentialRampToValueAtTime(0.0008, now + 1.5);
-            osc.connect(g); g.connect(ctx.destination);
-            osc.start(now + idx * 0.1); osc.stop(now + 1.55);
-          });
-        } else if (type === 'shred') {
-          const len = Math.floor(ctx.sampleRate * 0.75);
-          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-          const ch = buf.getChannelData(0);
-          for (let i = 0; i < len; i++) {
-            ch[i] = (Math.random() * 2 - 1) * (0.55 + 0.45 * Math.sin(i * 0.09));
-          }
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          const flt = ctx.createBiquadFilter();
-          flt.type = 'lowpass';
-          flt.frequency.value = 820;
-          const g = ctx.createGain();
-          g.gain.setValueAtTime(0.18, now);
-          g.gain.exponentialRampToValueAtTime(0.01, now + 0.75);
-          src.connect(flt); flt.connect(g); g.connect(ctx.destination);
-          src.start(now);
-        }
-      } catch (e) {}
-    }
-
-    function startAmbientOscLayer(ctx, mode) {
-      try {
-        const len = ctx.sampleRate * 2;
-        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-        const ch = buf.getChannelData(0);
-        let last = 0;
-        for (let i = 0; i < len; i++) {
-          const w = Math.random() * 2 - 1;
-          ch[i] = (last + 0.04 * w) / 1.04;
-          last = ch[i];
-          ch[i] *= mode === 'fire' ? 2.8 : 2.1;
-        }
-
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        src.loop = true;
-
-        const flt = ctx.createBiquadFilter();
-        flt.type = mode === 'rain' ? 'bandpass' : 'lowpass';
-        flt.frequency.value = mode === 'rain' ? 960 : (mode === 'fire' ? 320 : 540);
-
-        const g = ctx.createGain();
-        g.gain.value = 0.18;
-
-        src.connect(flt); flt.connect(g); g.connect(ctx.destination);
-        src.start();
-        ambientNode = src;
-      } catch (e) {
-        ambientNode = null;
-      }
-    }
-
-    function toggleAmbient(mode) {
-      if (ambientNode) {
-        try { ambientNode.stop(); } catch (e) {}
-        ambientNode = null;
-      }
-
-      if (currentAmbient === mode || mode === 'off') {
-        currentAmbient = null;
-        if (mode !== 'off') showToast('🔇 تم إيقاف الصوت المحيطي');
-        renderCurrentPage();
-        return;
-      }
-
-      currentAmbient = mode;
-      const labels = {
-        rain: '🌧️ صوت المطر الهادئ يعمل',
-        fire: '🔥 صوت المدفأة الدافئ يعمل',
-        cafe: '☕ همس المقهى الهادئ يعمل'
-      };
-
-      const ctx = getAudioCtx();
-      if (ctx) {
-        startAmbientOscLayer(ctx, mode);
-        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-          ctx.resume().then(function() {
-            if (currentAmbient === mode && !ambientNode) {
-              startAmbientOscLayer(ctx, mode);
-            }
-          }).catch(function() {});
-        }
-      }
-
-      showToast(labels[mode] || '🎧 الصوت المحيطي يعمل');
-      renderCurrentPage();
-    }
-
-    function openAmbientModal() {
-      playSound('click');
-      openModal(`
-        <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex justify-between items-center border-b-2 border-[#D5AB63]">
-          <h3 class="font-bold text-base">🎧 الأصوات المحيطية المريحة</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
-        </div>
-        <div class="p-5 grid grid-cols-2 gap-3">
-          <button onclick="toggleAmbient('rain'); closeModal();" class="btn-cozy p-3 rounded-2xl border-2 text-center ${currentAmbient === 'rain' ? 'bg-[#4E1D26] text-white border-[#D5AB63]' : 'bg-[#FFFDF8] border-[#CBB089]'}">
-            <div class="text-3xl">🌧️</div>
-            <div class="font-bold text-xs mt-1">مطر هادئ</div>
-          </button>
-          <button onclick="toggleAmbient('fire'); closeModal();" class="btn-cozy p-3 rounded-2xl border-2 text-center ${currentAmbient === 'fire' ? 'bg-[#4E1D26] text-white border-[#D5AB63]' : 'bg-[#FFFDF8] border-[#CBB089]'}">
-            <div class="text-3xl">🔥</div>
-            <div class="font-bold text-xs mt-1">مدفأة دافئة</div>
-          </button>
-          <button onclick="toggleAmbient('cafe'); closeModal();" class="btn-cozy p-3 rounded-2xl border-2 text-center ${currentAmbient === 'cafe' ? 'bg-[#4E1D26] text-white border-[#D5AB63]' : 'bg-[#FFFDF8] border-[#CBB089]'}">
-            <div class="text-3xl">☕</div>
-            <div class="font-bold text-xs mt-1">أجواء مقهى</div>
-          </button>
-          <button onclick="toggleAmbient('off'); closeModal();" class="btn-cozy p-3 rounded-2xl border-2 text-center bg-[#EFE2C9] border-[#CBB089]">
-            <div class="text-3xl">🔇</div>
-            <div class="font-bold text-xs mt-1">إيقاف الصوت</div>
-          </button>
-        </div>
-      `);
-    }
-
-    function toggleSoundEffects() {
-      sfxEnabled = !sfxEnabled;
-      document.getElementById('sfxToggleBtn').textContent = sfxEnabled ? '🔊' : '🔇';
-      showToast(sfxEnabled ? 'تم تفعيل المؤثرات الصوتية' : 'تم كتم المؤثرات الصوتية');
-    }
+    function playSound(_type) {}
+    function toggleAmbient(_mode) {}
 
     /*************************************************************************
      * 3. STATE & FULL LOCALSTORAGE PERSISTENCE (Exact 16 Pages)
@@ -1349,7 +1132,7 @@
           ${renderBinderRings()}
           ${renderPageHeader('02', 'هذه النسخة تخص')}
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center my-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-center my-auto">
             <div class="md:col-span-5 flex flex-col items-center">
               <div class="bg-white p-3.5 pb-5 rounded-xl shadow-lg border border-[#D6C2A5] -rotate-1 hover:rotate-0 transition-transform w-56 sm:w-64">
                 <div class="w-full h-40 sm:h-44 rounded-lg bg-gradient-to-b from-[#DCE8F2] via-[#F4DEC8] to-[#B5C49B] flex flex-col items-center justify-center relative overflow-hidden border border-[#E0D2BC]">
@@ -1582,7 +1365,7 @@
           ${renderBinderRings()}
           ${renderPageHeader('04', 'مهمتي الآن')}
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 my-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 my-auto">
             <div class="md:col-span-5 bg-[#EFE2C9] border-2 border-[#CBB089] rounded-2xl p-3.5 flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-2">
@@ -1725,7 +1508,7 @@
             `).join('')}
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mt-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mt-4">
             <div id="dropZoneDismiss" data-drop-target="dismiss"
               class="md:col-span-4 bg-gradient-to-b from-[#7D5234] to-[#593821] border-2 border-dashed border-[#E8C474] rounded-2xl p-3.5 text-[#FDF4E3] shadow-inner flex flex-col justify-between transition-all">
               <div class="flex items-center justify-between">
@@ -1832,7 +1615,7 @@
           ${renderBinderRings()}
           ${renderPageHeader('06', 'مؤقت التركيز')}
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center my-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-center my-auto">
             <div class="md:col-span-3 flex md:flex-col justify-center gap-2.5">
               ${[15, 25, 45].map(m => `
                 <button onclick="setTimerPreset(${m})"
@@ -1873,16 +1656,10 @@
               </div>
             </div>
 
-            <div class="md:col-span-3 flex md:flex-col justify-center gap-2">
-              <button onclick="toggleAmbient('rain')" class="btn-cozy p-2.5 rounded-2xl border text-xs font-bold flex items-center justify-center gap-1.5 ${currentAmbient === 'rain' ? 'bg-[#4E1D26] text-white border-[#D5AB63]' : 'bg-[#FFFDF8] text-[#4A2E20] border-[#CBB089]'}">
-                <span>🌧️</span><span>مطر</span>
-              </button>
-              <button onclick="toggleAmbient('fire')" class="btn-cozy p-2.5 rounded-2xl border text-xs font-bold flex items-center justify-center gap-1.5 ${currentAmbient === 'fire' ? 'bg-[#4E1D26] text-white border-[#D5AB63]' : 'bg-[#FFFDF8] text-[#4A2E20] border-[#CBB089]'}">
-                <span>🔥</span><span>مدفأة</span>
-              </button>
-              <button onclick="toggleAmbient('cafe')" class="btn-cozy p-2.5 rounded-2xl border text-xs font-bold flex items-center justify-center gap-1.5 ${currentAmbient === 'cafe' ? 'bg-[#4E1D26] text-white border-[#D5AB63]' : 'bg-[#FFFDF8] text-[#4A2E20] border-[#CBB089]'}">
-                <span>☕</span><span>مقهى</span>
-              </button>
+            <div class="md:col-span-3 bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-3 flex flex-col justify-center items-center text-center gap-1.5">
+              <span class="text-xl">🌿</span>
+              <div class="text-xs font-extrabold text-[#4E1D26]">تركيز هادئ</div>
+              <div class="text-[11px] text-[#6E4B35] leading-relaxed">جلسة مركزة دون مشتتات أو أصوات</div>
             </div>
           </div>
 
@@ -1941,7 +1718,7 @@
             `).join('')}
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mt-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mt-4">
             <div class="md:col-span-6 bg-[#FFFDF8] border border-[#CBB089] rounded-2xl p-3">
               <div class="text-xs font-extrabold text-[#4E1D26] mb-2">⭐ الأولويات</div>
               <div class="space-y-1.5">
@@ -1992,7 +1769,7 @@
           ${renderBinderRings()}
           ${renderPageHeader('08', 'حالة العقل اليوم')}
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 my-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 my-auto">
             <div class="md:col-span-8 flex flex-col gap-3">
               <div class="rounded-2xl border-2 border-[#CBB089] p-3.5 bg-[#FFFDF8] shadow-sm space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2098,7 +1875,7 @@
               class="w-full bg-[#F9F4E8] border border-[#D4BC98] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-[#3D2618] focus:outline-none" />
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 my-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 my-auto">
             <div class="md:col-span-7 bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 space-y-2.5 shadow-sm">
               <div class="text-xs font-extrabold text-[#4E1D26]">🗓️ فترات اليوم وخطوات التنفيذ:</div>
               ${state.dailyBlocks.map((blk, idx) => `
@@ -2181,7 +1958,7 @@
           ${renderBinderRings()}
           ${renderPageHeader('10', 'بطاقات الاستراحة')}
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center my-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 items-center my-auto">
             <div class="md:col-span-7 grid grid-cols-2 gap-3">
               ${[c1, c2].map(card => `
                 <div class="bg-gradient-to-b ${card.bg} border-2 border-[#B99668] rounded-2xl p-4 text-center shadow-md flex flex-col justify-between min-h-[210px]">
@@ -2375,7 +2152,7 @@
             اختم <strong>٣ عادات متجاورة</strong> (صف أو عمود أو مائل) للكشف التلقائي عن مكافأتك المتغيرة!
           </p>
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center my-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 items-center my-auto">
             <div class="md:col-span-8 flex flex-col items-center">
               <div class="grid grid-cols-3 gap-2.5 bg-[#E6D2B5] p-3 rounded-2xl border-2 border-[#B99668] shadow-inner w-full max-w-md">
                 ${habits.map((h, idx) => {
@@ -2806,7 +2583,7 @@
           ${renderBinderRings()}
           ${renderPageHeader('16', 'ظرف المكافأة')}
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center my-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 items-center my-auto">
             <div class="md:col-span-6 flex flex-col items-center gap-2.5">
               <div class="flex items-center justify-between w-full max-w-sm">
                 <span class="text-xs font-extrabold text-[#4E1D26]">🎁 ${escapeHtml(reward.title)}</span>
