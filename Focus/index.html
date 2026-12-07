@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -161,7 +160,7 @@
 <body class="flex flex-col items-center justify-between min-h-screen py-2 px-2 sm:px-4 md:py-3">
 
   <!-- Top Navigation & Status Bar -->
-  <header class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-2 mb-2 px-1 z-30">
+  <header class="w-full max-w-4xl lg:max-w-5xl flex flex-wrap items-center justify-between gap-2 mb-2 px-1 z-30">
     <div class="flex items-center gap-2 bg-[#4E1D26] border-2 border-[#D5AB63] text-[#FDF4E3] px-3.5 sm:px-4 py-1.5 rounded-full shadow-lg">
       <span class="text-[#E8C474] text-sm">🌿</span>
       <h1 class="font-extrabold text-xs sm:text-sm tracking-wide">دفتر استعادة التركيز</h1>
@@ -190,6 +189,17 @@
         🔊
       </button>
 
+      <button onclick="exportNotebookBackup()" title="تصدير نسخة احتياطية" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4A2E20] border border-[#C6A678] px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1">
+        <span>💾</span>
+        <span class="hidden sm:inline">تصدير</span>
+      </button>
+
+      <label title="استعادة نسخة احتياطية" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4A2E20] border border-[#C6A678] px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 cursor-pointer">
+        <span>📂</span>
+        <span class="hidden sm:inline">استعادة</span>
+        <input type="file" accept=".json,application/json" onchange="importNotebookBackup(event)" class="hidden" />
+      </label>
+
       <button onclick="confirmResetAllData()" title="إعادة ضبط شاملة" class="btn-cozy bg-[#6E2835] hover:bg-[#571D28] text-[#FDF4E3] border border-[#D5AB63] px-3 py-1.5 rounded-full text-xs font-bold">
         إعادة ضبط شاملة
       </button>
@@ -198,23 +208,23 @@
 
   <!-- Main Notebook Viewport -->
   <main class="w-full max-w-4xl flex-1 flex items-center justify-center relative my-1">
-    <button onclick="nextPage()" aria-label="الصفحة التالية" class="hidden md:flex btn-cozy absolute -left-12 z-20 w-10 h-10 rounded-full bg-[#F9F4E8] border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-lg font-bold hover:bg-white">
+    <button onclick="prevPage()" aria-label="الصفحة السابقة" class="hidden md:flex btn-cozy absolute -left-12 z-20 w-10 h-10 rounded-full bg-[#F9F4E8] border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-lg font-bold hover:bg-white">
       ❮
     </button>
-    <button onclick="prevPage()" aria-label="الصفحة السابقة" class="hidden md:flex btn-cozy absolute -right-12 z-20 w-10 h-10 rounded-full bg-[#F9F4E8] border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-lg font-bold hover:bg-white">
+    <button onclick="nextPage()" aria-label="الصفحة التالية" class="hidden md:flex btn-cozy absolute -right-12 z-20 w-10 h-10 rounded-full bg-[#F9F4E8] border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-lg font-bold hover:bg-white">
       ❯
     </button>
 
     <div class="leather-frame w-full rounded-3xl relative">
-      <div id="notebookViewport" class="w-full min-h-[550px] sm:min-h-[590px] rounded-2xl relative"></div>
+      <div id="notebookViewport" class="w-full min-h-[540px] sm:min-h-[600px] lg:min-h-[640px] rounded-2xl relative"></div>
     </div>
   </main>
 
   <!-- Bottom Page Strip -->
-  <footer class="w-full max-w-4xl mt-2 px-1 z-30">
+  <footer class="w-full max-w-4xl lg:max-w-5xl mt-2 px-1 z-30">
     <div class="bg-[#2B170D]/90 backdrop-blur-md border border-[#8C6249]/50 rounded-2xl p-2 flex items-center justify-between gap-2 shadow-xl">
       <button onclick="prevPage()" class="btn-cozy bg-[#F9F4E8] text-[#4A2E20] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 shrink-0">
-        <span>❯</span>
+        <span>❮</span>
         <span>السابق</span>
       </button>
 
@@ -222,7 +232,7 @@
 
       <button onclick="nextPage()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 shrink-0">
         <span>التالي</span>
-        <span>❮</span>
+        <span>❯</span>
       </button>
     </div>
   </footer>
@@ -413,7 +423,8 @@
           audioCtx = new AC();
         }
         if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
+          var p = audioCtx.resume();
+          if (p && typeof p.catch === 'function') p.catch(function() {});
         }
         return audioCtx;
       } catch (e) {
@@ -421,11 +432,16 @@
       }
     }
 
-    // Unlock Web Audio safely on first user gesture
-    ['pointerdown', 'keydown'].forEach((evName) => {
+    // Unlock Web Audio on every user gesture for iPad Safari reliability
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evName) => {
       window.addEventListener(evName, () => {
-        if (sfxEnabled) getAudioCtx();
-      }, { once: true, passive: true });
+        if (sfxEnabled || currentAmbient) {
+          var ctx = getAudioCtx();
+          if (ctx && ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+            ctx.resume().catch(function() {});
+          }
+        }
+      }, { passive: true });
     });
 
     function playSound(type) {
@@ -504,22 +520,8 @@
       } catch (e) {}
     }
 
-    function toggleAmbient(mode) {
-      const ctx = getAudioCtx();
-      if (ambientNode) {
-        try { ambientNode.stop(); } catch (e) {}
-        ambientNode = null;
-      }
-
-      if (currentAmbient === mode || mode === 'off' || !ctx) {
-        currentAmbient = null;
-        if (mode !== 'off') showToast('🔇 تم إيقاف الصوت المحيطي');
-        renderCurrentPage();
-        return;
-      }
-
+    function startAmbientOscLayer(ctx, mode) {
       try {
-        currentAmbient = mode;
         const len = ctx.sampleRate * 2;
         const buf = ctx.createBuffer(1, len, ctx.sampleRate);
         const ch = buf.getChannelData(0);
@@ -528,7 +530,7 @@
           const w = Math.random() * 2 - 1;
           ch[i] = (last + 0.04 * w) / 1.04;
           last = ch[i];
-          ch[i] *= mode === 'fire' ? 2.5 : 1.85;
+          ch[i] *= mode === 'fire' ? 2.8 : 2.1;
         }
 
         const src = ctx.createBufferSource();
@@ -540,20 +542,50 @@
         flt.frequency.value = mode === 'rain' ? 960 : (mode === 'fire' ? 320 : 540);
 
         const g = ctx.createGain();
-        g.gain.value = 0.13;
+        g.gain.value = 0.18;
 
         src.connect(flt); flt.connect(g); g.connect(ctx.destination);
         src.start();
         ambientNode = src;
+      } catch (e) {
+        ambientNode = null;
+      }
+    }
 
-        const labels = {
-          rain: '🌧️ صوت المطر الهادئ يعمل',
-          fire: '🔥 صوت المدفأة الدافئ يعمل',
-          cafe: '☕ همس المقهى الهادئ يعمل'
-        };
-        showToast(labels[mode] || '🎧 الصوت المحيطي يعمل');
+    function toggleAmbient(mode) {
+      if (ambientNode) {
+        try { ambientNode.stop(); } catch (e) {}
+        ambientNode = null;
+      }
+
+      if (currentAmbient === mode || mode === 'off') {
+        currentAmbient = null;
+        if (mode !== 'off') showToast('🔇 تم إيقاف الصوت المحيطي');
         renderCurrentPage();
-      } catch (e) {}
+        return;
+      }
+
+      currentAmbient = mode;
+      const labels = {
+        rain: '🌧️ صوت المطر الهادئ يعمل',
+        fire: '🔥 صوت المدفأة الدافئ يعمل',
+        cafe: '☕ همس المقهى الهادئ يعمل'
+      };
+
+      const ctx = getAudioCtx();
+      if (ctx) {
+        startAmbientOscLayer(ctx, mode);
+        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+          ctx.resume().then(function() {
+            if (currentAmbient === mode && !ambientNode) {
+              startAmbientOscLayer(ctx, mode);
+            }
+          }).catch(function() {});
+        }
+      }
+
+      showToast(labels[mode] || '🎧 الصوت المحيطي يعمل');
+      renderCurrentPage();
     }
 
     function openAmbientModal() {
@@ -833,33 +865,53 @@
      *************************************************************************/
     let focusInterval = null;
     let breakInterval = null;
+    let focusLastTickMs = 0;
+    let breakLastTickMs = 0;
 
     function formatTime(sec) {
-      const safe = Math.max(0, Number(sec) || 0);
+      const safe = Math.max(0, Math.floor(Number(sec) || 0));
       const m = Math.floor(safe / 60);
       const s = safe % 60;
       return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
     }
 
+    function syncTimerDisplays() {
+      var d1 = document.getElementById('focusTimerDisplay');
+      if (d1) d1.textContent = formatTime(state.timerSecondsLeft);
+      var d2 = document.getElementById('breakTimerDisplay');
+      if (d2) d2.textContent = formatTime(state.breakSecondsLeft);
+    }
+
+    function stepFocusTimer() {
+      var now = Date.now();
+      var elapsedSec = focusLastTickMs ? Math.max(1, Math.floor((now - focusLastTickMs) / 1000)) : 1;
+      focusLastTickMs = now;
+
+      if (state.timerSecondsLeft > elapsedSec) {
+        state.timerSecondsLeft -= elapsedSec;
+        saveState();
+        syncTimerDisplays();
+      } else {
+        clearInterval(focusInterval);
+        focusInterval = null;
+        focusLastTickMs = 0;
+        state.sessionsCompleted = (Number(state.sessionsCompleted) || 0) + 1;
+        state.timerSecondsLeft = (Number(state.timerDuration) || 25) * 60;
+        saveState();
+        playSound('chime');
+        showToast('🎉 اكتملت جلسة التركيز بنجاح!');
+        renderCurrentPage();
+      }
+    }
+
     function startFocusTimerIfIdle() {
       if (focusInterval) return;
-      focusInterval = setInterval(() => {
-        if (state.timerSecondsLeft > 0) {
-          state.timerSecondsLeft--;
-          saveState();
-          const d1 = document.getElementById('focusTimerDisplay');
-          if (d1) d1.textContent = formatTime(state.timerSecondsLeft);
-        } else {
-          clearInterval(focusInterval);
-          focusInterval = null;
-          state.sessionsCompleted++;
-          state.timerSecondsLeft = state.timerDuration * 60;
-          saveState();
-          playSound('chime');
-          showToast('🎉 اكتملت جلسة التركيز بنجاح!');
-          renderCurrentPage();
-        }
-      }, 1000);
+      if (!state.timerSecondsLeft || state.timerSecondsLeft <= 0) {
+        state.timerSecondsLeft = (Number(state.timerDuration) || 25) * 60;
+      }
+      focusLastTickMs = Date.now();
+      focusInterval = setInterval(stepFocusTimer, 500);
+      syncTimerDisplays();
     }
 
     function toggleFocusTimer() {
@@ -867,6 +919,7 @@
       if (focusInterval) {
         clearInterval(focusInterval);
         focusInterval = null;
+        focusLastTickMs = 0;
         saveState();
         renderCurrentPage();
         return;
@@ -878,7 +931,7 @@
 
     function setTimerPreset(mins) {
       playSound('click');
-      if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
+      if (focusInterval) { clearInterval(focusInterval); focusInterval = null; focusLastTickMs = 0; }
       state.timerDuration = mins;
       state.timerSecondsLeft = mins * 60;
       saveState();
@@ -887,10 +940,31 @@
 
     function resetFocusTimer() {
       playSound('click');
-      if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
-      state.timerSecondsLeft = state.timerDuration * 60;
+      if (focusInterval) { clearInterval(focusInterval); focusInterval = null; focusLastTickMs = 0; }
+      state.timerSecondsLeft = (Number(state.timerDuration) || 25) * 60;
       saveState();
       renderCurrentPage();
+    }
+
+    function stepBreakTimer() {
+      var now = Date.now();
+      var elapsedSec = breakLastTickMs ? Math.max(1, Math.floor((now - breakLastTickMs) / 1000)) : 1;
+      breakLastTickMs = now;
+
+      if (state.breakSecondsLeft > elapsedSec) {
+        state.breakSecondsLeft -= elapsedSec;
+        saveState();
+        syncTimerDisplays();
+      } else {
+        clearInterval(breakInterval);
+        breakInterval = null;
+        breakLastTickMs = 0;
+        state.breakSecondsLeft = 300;
+        saveState();
+        playSound('chime');
+        showToast('☕ انتهت الاستراحة! مستعد للعودة بهدوء؟');
+        renderCurrentPage();
+      }
     }
 
     function toggleBreakTimer() {
@@ -898,25 +972,15 @@
       if (breakInterval) {
         clearInterval(breakInterval);
         breakInterval = null;
+        breakLastTickMs = 0;
         renderCurrentPage();
         return;
       }
-      breakInterval = setInterval(() => {
-        if (state.breakSecondsLeft > 0) {
-          state.breakSecondsLeft--;
-          saveState();
-          const el = document.getElementById('breakTimerDisplay');
-          if (el) el.textContent = formatTime(state.breakSecondsLeft);
-        } else {
-          clearInterval(breakInterval);
-          breakInterval = null;
-          state.breakSecondsLeft = 300;
-          saveState();
-          playSound('chime');
-          showToast('☕ انتهت الاستراحة! مستعد للعودة بهدوء؟');
-          renderCurrentPage();
-        }
-      }, 1000);
+      if (!state.breakSecondsLeft || state.breakSecondsLeft <= 0) {
+        state.breakSecondsLeft = 300;
+      }
+      breakLastTickMs = Date.now();
+      breakInterval = setInterval(stepBreakTimer, 500);
       renderCurrentPage();
     }
 
@@ -1056,12 +1120,14 @@
         const startDrag = (clientX, clientY, e) => {
           if (e && e.cancelable) e.preventDefault();
           playSound('click');
+          el.style.zIndex = '40';
+
           const moveHandler = (mx, my, me) => {
             if (me && me.cancelable) me.preventDefault();
             const r = stage.getBoundingClientRect();
             if (!r.width || !r.height) return;
             const xPct = Math.max(6, Math.min(94, ((mx - r.left) / r.width) * 100));
-            const yPct = Math.max(8, Math.min(92, ((my - r.top) / r.height) * 100));
+            const yPct = Math.max(6, Math.min(94, ((my - r.top) / r.height) * 100));
             el.style.left = xPct + '%';
             el.style.top = yPct + '%';
             const st = state.placedStickers.find(item => item.id === sid);
@@ -1071,26 +1137,43 @@
             }
           };
 
+          const onPointerMove = (pe) => moveHandler(pe.clientX, pe.clientY, pe);
           const onMouseMove = (me) => moveHandler(me.clientX, me.clientY, me);
           const onTouchMove = (te) => {
             if (te.touches && te.touches[0]) moveHandler(te.touches[0].clientX, te.touches[0].clientY, te);
           };
 
           const finishDrag = () => {
+            el.style.zIndex = '20';
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', finishDrag);
+            window.removeEventListener('pointercancel', finishDrag);
             window.removeEventListener('mousemove', onMouseMove);
             window.removeEventListener('mouseup', finishDrag);
             window.removeEventListener('touchmove', onTouchMove);
             window.removeEventListener('touchend', finishDrag);
+            window.removeEventListener('touchcancel', finishDrag);
             saveState();
           };
 
+          window.addEventListener('pointermove', onPointerMove, { passive: false });
+          window.addEventListener('pointerup', finishDrag);
+          window.addEventListener('pointercancel', finishDrag);
           window.addEventListener('mousemove', onMouseMove);
           window.addEventListener('mouseup', finishDrag);
           window.addEventListener('touchmove', onTouchMove, { passive: false });
           window.addEventListener('touchend', finishDrag);
+          window.addEventListener('touchcancel', finishDrag);
         };
 
-        el.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY, e));
+        el.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          startDrag(e.clientX, e.clientY, e);
+        });
+        el.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          startDrag(e.clientX, e.clientY, e);
+        });
         el.addEventListener('touchstart', (e) => {
           if (e.touches && e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY, e);
         }, { passive: false });
@@ -1116,12 +1199,12 @@
     function renderPageHeader(numStr, titleStr) {
       return `
         <div class="flex items-center justify-between gap-2 mb-3 sm:mb-4">
-          <button onclick="prevPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="السابق">❯</button>
+          <button onclick="prevPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="السابق">❮</button>
           <div class="page-header-pill px-4 sm:px-6 py-1 rounded-full flex items-center gap-2">
             <span class="bg-[#D5AB63] text-[#3B1C10] text-xs font-extrabold px-2 py-0.5 rounded-full">${numStr}</span>
             <h2 class="font-extrabold text-sm sm:text-lg tracking-wide">${titleStr}</h2>
           </div>
-          <button onclick="nextPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="التالي">❮</button>
+          <button onclick="nextPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="التالي">❯</button>
         </div>
       `;
     }
@@ -2969,6 +3052,55 @@
       modal.classList.remove('flex');
     }
 
+    function exportNotebookBackup() {
+      playSound('click');
+      try {
+        var keys = Object.keys(localStorage);
+        var savedData = {};
+        for (var i = 0; i < keys.length; i++) {
+          savedData[keys[i]] = localStorage.getItem(keys[i]);
+        }
+        var blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data: savedData }, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = 'focus-notebook-backup.json';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('💾 تم تصدير النسخة الاحتياطية بنجاح');
+      } catch (e) {
+        showToast('تعذر تصدير النسخة الاحتياطية');
+      }
+    }
+
+    function importNotebookBackup(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      playSound('click');
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var parsed = JSON.parse(e.target.result);
+          var data = parsed && parsed.data ? parsed.data : parsed;
+          if (data && typeof data === 'object') {
+            Object.keys(data).forEach(function(k) {
+              if (data[k] !== null && data[k] !== undefined) {
+                localStorage.setItem(k, String(data[k]));
+              }
+            });
+            showToast('📂 تمت استعادة النسخة الاحتياطية بنجاح');
+            setTimeout(function() { location.reload(); }, 450);
+          }
+        } catch (err) {
+          showToast('ملف النسخة الاحتياطية غير صالح');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
     function confirmResetAllData() {
       playSound('click');
       openModal(`
@@ -3011,6 +3143,14 @@
     });
     document.getElementById('customModal').addEventListener('click', (e) => {
       if (e.target.id === 'customModal') closeModal();
+    });
+
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden) {
+        if (focusInterval) stepFocusTimer();
+        if (breakInterval) stepBreakTimer();
+        syncTimerDisplays();
+      }
     });
 
     window.addEventListener('DOMContentLoaded', () => {
