@@ -95,92 +95,38 @@
       display: block;
     }
 
-    /* Release & Fold animations */
     @keyframes foldAway {
-      0% {
-        transform: perspective(700px) rotateX(0deg) scale(1);
-        opacity: 1;
-      }
-      50% {
-        transform: perspective(700px) rotateX(68deg) scale(0.82) translateY(18px);
-        opacity: 0.7;
-      }
-      100% {
-        transform: perspective(700px) rotateX(90deg) scale(0.4) translateY(-60px);
-        opacity: 0;
-      }
+      0% { transform: perspective(700px) rotateX(0deg) scale(1); opacity: 1; }
+      50% { transform: perspective(700px) rotateX(68deg) scale(0.82) translateY(18px); opacity: 0.7; }
+      100% { transform: perspective(700px) rotateX(90deg) scale(0.4) translateY(-60px); opacity: 0; }
     }
 
     @keyframes sailBoat {
-      0% {
-        transform: translate(0, 0) rotate(0deg) scale(1);
-        opacity: 1;
-      }
-      35% {
-        transform: translate(-35px, -24px) rotate(-6deg) scale(0.95);
-        opacity: 1;
-      }
-      100% {
-        transform: translate(-240px, -110px) rotate(-14deg) scale(0.45);
-        opacity: 0;
-      }
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      35% { transform: translate(-35px, -24px) rotate(-6deg) scale(0.95); opacity: 1; }
+      100% { transform: translate(-240px, -110px) rotate(-14deg) scale(0.45); opacity: 0; }
     }
 
     @keyframes flyBird {
-      0% {
-        transform: translate(0, 0) scale(1);
-        opacity: 1;
-      }
-      40% {
-        transform: translate(-45px, -40px) rotate(-8deg) scale(0.95);
-        opacity: 1;
-      }
-      100% {
-        transform: translate(-260px, -170px) rotate(-18deg) scale(0.4);
-        opacity: 0;
-      }
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      40% { transform: translate(-45px, -40px) rotate(-8deg) scale(0.95); opacity: 1; }
+      100% { transform: translate(-260px, -170px) rotate(-18deg) scale(0.4); opacity: 0; }
     }
 
-    .anim-fold {
-      animation: foldAway 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    }
+    .anim-fold { animation: foldAway 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .anim-boat { animation: sailBoat 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-bird { animation: flyBird 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-    .anim-boat {
-      animation: sailBoat 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .anim-bird {
-      animation: flyBird 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* Breathing Pacer animation */
     @keyframes breatheCycle {
-      0%, 100% {
-        transform: scale(0.72);
-        opacity: 0.65;
-      }
-      40% {
-        transform: scale(1.12);
-        opacity: 1;
-      }
-      60% {
-        transform: scale(1.12);
-        opacity: 0.95;
-      }
+      0%, 100% { transform: scale(0.72); opacity: 0.65; }
+      40% { transform: scale(1.12); opacity: 1; }
+      60% { transform: scale(1.12); opacity: 0.95; }
     }
 
-    .breathe-circle {
-      animation: breatheCycle 8s ease-in-out infinite;
-    }
+    .breathe-circle { animation: breatheCycle 8s ease-in-out infinite; }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.35);
-      border-radius: 9999px;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
   </style>
 </head>
 <body class="selection:bg-teal-600/20">
@@ -194,9 +140,7 @@
           <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-600/15 text-teal-700 dark:text-teal-300">تفريغ وطيّ</span>
           <h3 class="text-lg font-bold mt-1">صفحة التفريغ والطيّ (Release &amp; Fold)</h3>
         </div>
-        <button type="button" onclick="closeReleaseModal()" class="p-2 rounded-xl surface-subtle hover:opacity-80 transition" aria-label="إغلاق">
-          ✕
-        </button>
+        <button type="button" onclick="closeReleaseModal()" class="p-2 rounded-xl surface-subtle hover:opacity-80 transition" aria-label="إغلاق">✕</button>
       </div>
 
       <div id="releaseAnimatedContainer" class="space-y-4">
@@ -223,29 +167,14 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-          <button
-            type="button"
-            onclick="triggerReleaseAnimation('fold')"
-            class="py-2.5 px-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center justify-center gap-1.5"
-          >
-            <span>📄</span>
-            <span>طيّ وإخفاء</span>
+          <button type="button" onclick="triggerReleaseAnimation('fold')" class="py-2.5 px-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center justify-center gap-1.5">
+            <span>📄</span><span>طيّ وإخفاء</span>
           </button>
-          <button
-            type="button"
-            onclick="triggerReleaseAnimation('boat')"
-            class="py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center justify-center gap-1.5"
-          >
-            <span>⛵</span>
-            <span>حوّل إلى قارب</span>
+          <button type="button" onclick="triggerReleaseAnimation('boat')" class="py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center justify-center gap-1.5">
+            <span>⛵</span><span>حوّل إلى قارب</span>
           </button>
-          <button
-            type="button"
-            onclick="triggerReleaseAnimation('bird')"
-            class="py-2.5 px-3 rounded-xl bg-[#c86d51] hover:opacity-90 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center justify-center gap-1.5"
-          >
-            <span>🕊️</span>
-            <span>أطلق كطائر</span>
+          <button type="button" onclick="triggerReleaseAnimation('bird')" class="py-2.5 px-3 rounded-xl bg-[#c86d51] hover:opacity-90 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center justify-center gap-1.5">
+            <span>🕊️</span><span>أطلق كطائر</span>
           </button>
         </div>
       </div>
@@ -254,11 +183,7 @@
         <div id="releaseSymbol" class="text-5xl">🕊️</div>
         <h4 class="text-lg font-bold">تم إطلاق الفكرة بسلام</h4>
         <p class="text-sm text-[var(--text-secondary)]">مساحتك الآن أخف وأكثر صفاءً للعودة إلى لوحتك.</p>
-        <button
-          type="button"
-          onclick="closeReleaseModal()"
-          class="mt-2 px-5 py-2.5 rounded-xl bg-blue-900 text-white text-sm font-semibold"
-        >
+        <button type="button" onclick="closeReleaseModal()" class="mt-2 px-5 py-2.5 rounded-xl bg-blue-900 text-white text-sm font-semibold">
           العودة إلى اللوحة
         </button>
       </div>
@@ -270,37 +195,23 @@
 
   <script>
     /**
-     * =========================================================================
      * GHAYAH | EVERY CHOICE HAS A PURPOSE — 15-PAGE INTERACTIVE PWA
-     * =========================================================================
-     * Single-file Arabic RTL interactive journal & coloring studio with:
-     * - 15 exact pages (Cover & Identity, Intention & Mood, 5 Interactive Coloring
-     *   sheets, 3 Half-Drawing completion sheets, 2 Open Text & Scene completion
-     *   sheets with live banner/scroll text overlay, 1 5-Minute Challenge sheet
-     *   with 4 mini-motifs & timer, Mood Journey + Gift Card PNG maker, and
-     *   "أثري" personal archive persisted in localStorage).
-     * - Automatic loading from Art/drawings/drawing-01.PNG .. drawing-10.PNG
-     *   with automatic fallbacks to ./drawings/drawing-XX.PNG, lowercase .png,
-     *   GitHub raw Art/drawings/, and crisp fallback vector line-art.
-     * - Mood-driven palettes + custom color picker, flood fill, freehand brush,
-     *   eraser, undo, and reset.
-     * - Living textures: watercolor, colored pencil grain, and gold foil.
-     * - Release & Fold modal + offline Web Audio API nature sounds.
+     * Complete self-contained single-file application with fixed calibrated
+     * boundary detection (buildWallBoundaryMap & lineMaskCanvas) and NO
+     * user-facing boundary/line sensitivity control.
      */
 
-    const STORAGE_KEY = 'ghayah_journal_state_v3';
+    const STORAGE_KEY = 'ghayah_journal_state_v5';
+    const FIXED_BOUNDARY_LUMINANCE_THRESHOLD = 172;
 
     const ARTWORK_SVGS = {
       spiralMandala: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
-        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+        <g fill="none" stroke="#0f172a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M402,505 C402,475 438,464 456,486 C482,518 452,572 404,578 C335,585 284,524 290,448 C298,358 388,302 478,314 C592,330 660,442 640,558 C618,688 486,772 352,752 C202,730 112,584 134,436 C156,280 300,174 458,186" />
-          <path d="M402,505 C385,518 372,502 382,485 C398,458 440,464 454,492 C474,534 438,592 388,592 C320,592 272,532 280,456 C288,368 376,312 468,324" stroke-width="3.6" />
+          <path d="M402,505 C385,518 372,502 382,485 C398,458 440,464 454,492 C474,534 438,592 388,592 C320,592 272,532 280,456 C288,368 376,312 468,324" stroke-width="3.8" />
           <circle cx="312" cy="516" r="13" /><circle cx="328" cy="545" r="13" /><circle cx="352" cy="568" r="13" /><circle cx="380" cy="582" r="13" /><circle cx="410" cy="584" r="13" /><circle cx="438" cy="574" r="13" /><circle cx="462" cy="554" r="13" />
-          <path d="M348,430 L382,454 M372,400 L402,438 M406,380 L424,428 M444,374 L448,426 M480,380 L470,432 M514,400 L492,446 M542,428 L510,466 M562,464 L520,488 M572,504 L526,516" stroke-width="3" />
           <path d="M622,198 C622,170 656,160 674,178 C698,204 674,248 634,252 C580,258 540,210 546,152 C554,82 624,36 696,46 C756,55 792,102 792,158" />
           <path d="M142,150 C142,124 174,114 190,134 C212,160 190,202 152,206 C100,212 64,166 68,112 C74,48 138,8 206,14" />
-          <polygon points="102,285 127,270 152,285 152,315 127,330 102,315" stroke-width="3" />
-          <polygon points="152,285 177,270 202,285 202,315 177,330 152,315" stroke-width="3" />
           <circle cx="292" cy="88" r="52" /><circle cx="292" cy="88" r="14" />
           <circle cx="712" cy="342" r="48" /><circle cx="712" cy="342" r="12" />
           <circle cx="84" cy="512" r="50" /><circle cx="84" cy="512" r="13" />
@@ -309,37 +220,36 @@
       </svg>`,
 
       nightLantern: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
-        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+        <g fill="none" stroke="#0f172a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22,605 C82,510 116,378 102,216 C92,116 52,55 18,8" stroke-width="7.5" />
           <path d="M106,292 C194,244 298,258 378,316 C288,320 200,340 116,392" stroke-width="5" />
           <line x1="268" y1="272" x2="268" y2="332" /><circle cx="268" cy="338" r="7.5" />
           <path d="M212,366 C212,338 324,338 324,366 L340,380 L196,380 Z" />
           <rect x="212" y="380" width="112" height="78" rx="15" />
-          <line x1="250" y1="380" x2="250" y2="458" /><line x1="288" y1="380" x2="288" y2="458" />
           <path d="M236,458 L268,486 L300,458 Z" />
           <path d="M432,92 C360,106 318,176 336,246 C354,316 426,352 495,332 C446,310 420,262 424,208 C428,156 462,115 432,92 Z" />
           <path d="M602,162 C558,112 486,134 486,202 C486,266 602,336 602,336 C602,336 718,266 718,202 C718,134 646,112 602,162 Z" />
           <path d="M0,535 C180,448 360,448 542,516 C652,482 732,490 800,518" />
           <path d="M0,602 C215,520 445,535 800,620" />
-          <ellipse cx="472" cy="568" rx="36" ry="11" /><ellipse cx="452" cy="600" rx="46" ry="13" /><ellipse cx="432" cy="636" rx="56" ry="15" /><ellipse cx="410" cy="680" rx="68" ry="18" />
-          <path d="M125,738 C285,706 515,706 675,738 L765,718 L732,792 L768,854 L675,834 C515,872 285,872 125,834 L32,854 L68,792 L32,718 Z" fill="#ffffff" />
+          <ellipse cx="472" cy="568" rx="36" ry="11" /><ellipse cx="452" cy="600" rx="46" ry="13" /><ellipse cx="432" cy="636" rx="56" ry="15" />
+          <path d="M125,738 C285,706 515,706 675,738 L765,718 L732,792 L768,854 L675,834 C515,872 285,872 125,834 L32,854 L68,792 L32,718 Z" />
         </g>
       </svg>`,
 
       sunriseRiver: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
-        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+        <g fill="none" stroke="#0f172a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M305,345 A100,100 0 0,1 505,345" />
           <line x1="405" y1="228" x2="405" y2="85" /><line x1="355" y1="238" x2="275" y2="105" /><line x1="455" y1="238" x2="535" y2="105" />
           <path d="M515,190 C540,158 582,158 602,178 L645,148 L622,188 C638,198 638,218 612,226 L568,234 C538,236 508,218 515,190 Z" />
           <path d="M0,375 L135,298 L255,345 L405,278 L565,345 L695,288 L800,345" />
           <path d="M365,430 C315,492 475,545 385,612 C295,678 515,725 370,792" />
           <path d="M445,430 C415,492 565,545 475,612 C385,678 595,725 455,792" />
-          <path d="M175,748 C225,720 575,720 625,748 C670,748 700,786 680,828 C700,870 670,908 625,908 C575,932 225,932 175,908 C130,908 100,870 120,828 C100,786 130,748 175,748 Z" fill="#ffffff" />
+          <path d="M175,748 C225,720 575,720 625,748 C670,748 700,786 680,828 C700,870 670,908 625,908 C575,932 225,932 175,908 C130,908 100,870 120,828 C100,786 130,748 175,748 Z" />
         </g>
       </svg>`,
 
       floralBouquet: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
-        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+        <g fill="none" stroke="#0f172a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
           <rect x="32" y="28" width="736" height="888" rx="26" />
           <circle cx="400" cy="352" r="92" /><circle cx="215" cy="342" r="80" /><circle cx="582" cy="228" r="92" /><circle cx="315" cy="200" r="66" /><circle cx="252" cy="522" r="96" /><circle cx="552" cy="512" r="84" />
           <path d="M312,616 L488,616 C498,650 538,692 528,764 C518,830 478,860 400,860 C322,860 282,830 272,764 C262,692 302,650 312,616 Z" />
@@ -348,9 +258,9 @@
       </svg>`,
 
       floralFrame: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
-        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+        <g fill="none" stroke="#0f172a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M135,128 C235,104 565,104 665,128 C695,224 695,720 665,816 C565,840 235,840 135,816 C105,720 105,224 135,128 Z" />
-          <path d="M175,166 C255,146 545,146 625,166 C650,242 650,702 625,778 C545,798 255,798 175,778 C150,702 150,242 175,166 Z" stroke-width="3.2" />
+          <path d="M175,166 C255,146 545,146 625,166 C650,242 650,702 625,778 C545,798 255,798 175,778 C150,702 150,242 175,166 Z" stroke-width="3.4" />
           <circle cx="400" cy="198" r="54" /><circle cx="400" cy="746" r="54" /><circle cx="135" cy="472" r="50" /><circle cx="665" cy="472" r="50" />
         </g>
       </svg>`,
@@ -380,25 +290,25 @@
       </svg>`,
 
       openDoorway: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
-        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+        <g fill="none" stroke="#0f172a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M160,755 L160,346 A240,240 0 0,1 640,346 L640,755" />
           <polygon points="192,306 308,362 308,728 192,755" />
           <polygon points="608,306 492,362 492,728 608,755" />
           <path d="M335,446 A65,65 0 0,1 465,446" />
           <path d="M375,488 C335,550 465,604 365,750" /><path d="M435,488 C395,550 525,604 435,750" />
-          <path d="M125,772 C280,740 520,740 675,772 L738,756 L712,824 L738,890 L675,874 C520,906 280,906 125,874 L62,890 L88,824 L62,756 Z" fill="#ffffff" />
+          <path d="M125,772 C280,740 520,740 675,772 L738,756 L712,824 L738,890 L675,874 C520,906 280,906 125,874 L62,890 L88,824 L62,756 Z" />
         </g>
       </svg>`,
 
       steppingStonesBook: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
-        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+        <g fill="none" stroke="#0f172a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M335,266 A72,72 0 0,1 479,266" />
           <line x1="635" y1="158" x2="635" y2="350" /><circle cx="635" cy="151" r="11" />
           <path d="M635,168 C672,158 708,182 738,168 C718,202 685,222 635,215 Z" />
           <ellipse cx="328" cy="624" rx="74" ry="25" /><ellipse cx="415" cy="518" rx="56" ry="19" /><ellipse cx="485" cy="440" rx="42" ry="14" /><ellipse cx="545" cy="382" rx="32" ry="11" />
-          <path d="M355,644 C415,602 495,612 535,644 L535,758 C485,728 415,728 355,758 Z" fill="#ffffff" />
-          <path d="M535,644 C585,602 665,612 715,644 L715,758 C655,728 585,728 535,758 Z" fill="#ffffff" />
-          <path d="M135,780 C280,754 520,754 665,780 C715,780 735,822 715,864 C735,906 715,932 665,926 C520,942 280,942 135,926 C85,932 65,906 85,864 C65,822 85,780 135,780 Z" fill="#ffffff" />
+          <path d="M355,644 C415,602 495,612 535,644 L535,758 C485,728 415,728 355,758 Z" />
+          <path d="M535,644 C585,602 665,612 715,644 L715,758 C655,728 585,728 535,758 Z" />
+          <path d="M135,780 C280,754 520,754 665,780 C715,780 735,822 715,864 C735,906 715,932 665,926 C520,942 280,942 135,926 C85,932 65,906 85,864 C65,822 85,780 135,780 Z" />
         </g>
       </svg>`,
 
@@ -408,12 +318,11 @@
           <path d="M205,232 L205,430" />
           <path d="M475,180 L710,180 C705,285 655,340 592,340 C530,340 480,285 475,180 Z" /><ellipse cx="592" cy="356" rx="115" ry="22" />
           <path d="M242,522 C135,548 82,658 118,768 C154,878 265,922 365,882 C295,848 258,782 264,705 C270,632 302,568 242,522 Z" />
-          <rect x="495" y="755" width="185" height="125" rx="14" /><path d="M588,755 C588,675 555,610 588,535" /><path d="M588,690 C535,645 485,655 472,690 C515,718 558,708 588,690 Z" /><path d="M588,675 C642,630 692,640 705,675 C662,702 618,692 588,675 Z" />
+          <rect x="495" y="755" width="185" height="125" rx="14" /><path d="M588,755 C588,675 555,610 588,535" />
         </g>
       </svg>`
     };
 
-    // Map each of the 10 drawings to Art/drawings/drawing-XX.PNG first, with automatic fallbacks
     const LOCAL_DRAWING_SOURCES = {
       fourPanelMiniSheet: [
         'Art/drawings/drawing-01.PNG',
@@ -597,11 +506,15 @@
     let revealProgress = { 4: 0, 5: 0 };
     let challengeTimerInterval = null;
     let undoStack = [];
+    let wallMap = null;
+    let wallMapW = 0;
+    let wallMapH = 0;
     let audioCtx = null;
     let activeSoundType = null;
     let soundNodes = [];
     let activeColorCanvas = null;
     let activeLineOverlay = null;
+    let lineMaskCanvas = null;
 
     function loadState() {
       try {
@@ -611,12 +524,21 @@
         return {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
-          textCompletions: { ...DEFAULT_STATE.textCompletions, ...(parsed.textCompletions || {}) },
-          challenge5Min: { ...DEFAULT_STATE.challenge5Min, ...(parsed.challenge5Min || {}) },
-          giftCard: { ...DEFAULT_STATE.giftCard, ...(parsed.giftCard || {}) },
-          athariArchive: Array.isArray(parsed.athariArchive) ? parsed.athariArchive : DEFAULT_STATE.athariArchive
+          textCompletions: {
+            ...structuredClone(DEFAULT_STATE.textCompletions),
+            ...(parsed.textCompletions || {})
+          },
+          challenge5Min: {
+            ...structuredClone(DEFAULT_STATE.challenge5Min),
+            ...(parsed.challenge5Min || {})
+          },
+          giftCard: {
+            ...structuredClone(DEFAULT_STATE.giftCard),
+            ...(parsed.giftCard || {})
+          },
+          athariArchive: Array.isArray(parsed.athariArchive) ? parsed.athariArchive : structuredClone(DEFAULT_STATE.athariArchive)
         };
-      } catch (e) {
+      } catch (_) {
         return structuredClone(DEFAULT_STATE);
       }
     }
@@ -624,7 +546,7 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
+      } catch (_) {
         showToast('تم حفظ التغييرات في الجلسة الحالية');
       }
     }
@@ -656,6 +578,7 @@
       const clamped = Math.max(1, Math.min(15, pageNum));
       captureActiveCanvasToState();
       undoStack = [];
+      wallMap = null;
       state.currentPage = clamped;
       if (!state.visitedPages.includes(clamped)) {
         state.visitedPages.push(clamped);
@@ -755,7 +678,7 @@
         updateAudioButtonsUI();
         const names = { rain: 'مطر خفيف', waves: 'أمواج بحر', leaves: 'خشخشة أوراق' };
         showToast(`تشغيل صوت: ${names[type]} (بدون إنترنت)`);
-      } catch (err) {
+      } catch (_) {
         showToast('تعذّر تشغيل الصوت في هذا المتصفح');
       }
     }
@@ -859,7 +782,7 @@
     }
 
     // =========================================================================
-    // INTERACTIVE CANVAS ENGINE
+    // BOUNDARY MASK, FLOOD FILL & LIVING TEXTURE CANVAS ENGINE
     // =========================================================================
     function updateDrawingStatusBadge(message, isFallback = false) {
       const badge = document.getElementById('drawingSourceStatus');
@@ -877,7 +800,7 @@
       const tryNext = () => {
         if (index >= candidates.length) {
           updateDrawingStatusBadge(
-            'تعذّر العثور على صورة خارجية في Art/drawings/ أو ./drawings/ — تم تفعيل الرسم الداخلي تلقائياً. تأكد من وجود الملفات باسم drawing-01.PNG حتى drawing-10.PNG داخل مجلد Art/drawings/.',
+            'تعذّر العثور على صورة خارجية في Art/drawings/ — تم تفعيل الرسم الداخلي تلقائياً. تأكد من وجود drawing-01.PNG حتى drawing-10.PNG داخل Art/drawings/.',
             true
           );
           if (typeof onFallbackSvg === 'function') {
@@ -922,6 +845,110 @@
         g: (num >> 8) & 255,
         b: num & 255
       };
+    }
+
+    function buildWallBoundaryMap(lineCanvas) {
+      const w = lineCanvas.width;
+      const h = lineCanvas.height;
+      wallMapW = w;
+      wallMapH = h;
+      wallMap = new Uint8Array(w * h);
+
+      if (!lineMaskCanvas) {
+        lineMaskCanvas = document.createElement('canvas');
+      }
+      lineMaskCanvas.width = w;
+      lineMaskCanvas.height = h;
+      const maskCtx = lineMaskCanvas.getContext('2d');
+
+      const lCtx = lineCanvas.getContext('2d');
+      let imgData;
+      try {
+        imgData = lCtx.getImageData(0, 0, w, h);
+      } catch (_) {
+        return wallMap;
+      }
+
+      const p = imgData.data;
+      const rawWall = new Uint8Array(w * h);
+      const threshold = FIXED_BOUNDARY_LUMINANCE_THRESHOLD;
+
+      for (let i = 0; i < w * h; i++) {
+        const idx = i * 4;
+        const r = p[idx];
+        const g = p[idx + 1];
+        const b = p[idx + 2];
+        const a = p[idx + 3];
+
+        const alphaNorm = a / 255;
+        const effR = r * alphaNorm + 255 * (1 - alphaNorm);
+        const effG = g * alphaNorm + 255 * (1 - alphaNorm);
+        const effB = b * alphaNorm + 255 * (1 - alphaNorm);
+
+        const lum = 0.299 * effR + 0.587 * effG + 0.114 * effB;
+        const spread = Math.max(effR, effG, effB) - Math.min(effR, effG, effB);
+
+        if (a > 24 && (lum < threshold || (spread > 18 && lum < threshold + 32))) {
+          rawWall[i] = 1;
+        }
+      }
+
+      // 1px morphological dilation to prevent anti-aliased edge bleeding
+      const dilated = new Uint8Array(rawWall);
+      for (let y = 1; y < h - 1; y++) {
+        const row = y * w;
+        for (let x = 1; x < w - 1; x++) {
+          const pos = row + x;
+          if (rawWall[pos]) {
+            dilated[pos - 1] = 1;
+            dilated[pos + 1] = 1;
+            dilated[pos - w] = 1;
+            dilated[pos + w] = 1;
+          }
+        }
+      }
+
+      // Close 1px hairline bridges while keeping small closed motifs intact
+      const closed = new Uint8Array(dilated);
+      for (let y = 2; y < h - 2; y++) {
+        const row = y * w;
+        for (let x = 2; x < w - 2; x++) {
+          const pos = row + x;
+          if (!dilated[pos]) {
+            const horizBridge = dilated[pos - 1] && dilated[pos + 1];
+            const vertBridge = dilated[pos - w] && dilated[pos + w];
+            if (horizBridge || vertBridge) {
+              closed[pos] = 1;
+            }
+          }
+        }
+      }
+
+      wallMap = closed;
+
+      const cleanImg = lCtx.createImageData(w, h);
+      const cp = cleanImg.data;
+      const maskImg = maskCtx.createImageData(w, h);
+      const mp = maskImg.data;
+
+      for (let i = 0; i < w * h; i++) {
+        const idx = i * 4;
+        if (wallMap[i]) {
+          cp[idx] = 15;
+          cp[idx + 1] = 23;
+          cp[idx + 2] = 42;
+          cp[idx + 3] = 245;
+
+          mp[idx] = 0;
+          mp[idx + 1] = 0;
+          mp[idx + 2] = 0;
+          mp[idx + 3] = 255;
+        }
+      }
+
+      lCtx.putImageData(cleanImg, 0, 0);
+      maskCtx.putImageData(maskImg, 0, 0);
+      return wallMap;
     }
 
     function applyLivingTextureStroke(ctx, x, y, radius, hexColor, textureType) {
@@ -974,26 +1001,44 @@
       const sy = Math.floor(startY);
       if (sx < 0 || sx >= w || sy < 0 || sy >= h) return;
 
-      const cCtx = colorCanvas.getContext('2d');
-      const lCtx = lineCanvas.getContext('2d');
-
-      const cData = cCtx.getImageData(0, 0, w, h);
-      const lData = lCtx.getImageData(0, 0, w, h);
-      const cp = cData.data;
-      const lp = lData.data;
-
-      const startIdx = (sy * w + sx) * 4;
-      if (lp[startIdx + 3] > 110 && lp[startIdx] < 95) {
-        return;
+      if (!wallMap || wallMapW !== w || wallMapH !== h) {
+        buildWallBoundaryMap(lineCanvas);
       }
 
+      const startPIndex = sy * w + sx;
+      let seedX = sx;
+      let seedY = sy;
+
+      if (wallMap && wallMap[startPIndex]) {
+        let foundSeed = false;
+        for (let r = 1; r <= 3 && !foundSeed; r++) {
+          for (let dy = -r; dy <= r && !foundSeed; dy++) {
+            for (let dx = -r; dx <= r && !foundSeed; dx++) {
+              const nx = sx + dx;
+              const ny = sy + dy;
+              if (nx >= 0 && nx < w && ny >= 0 && ny < h && !wallMap[ny * w + nx]) {
+                seedX = nx;
+                seedY = ny;
+                foundSeed = true;
+              }
+            }
+          }
+        }
+        if (!foundSeed) return;
+      }
+
+      const cCtx = colorCanvas.getContext('2d');
+      const cData = cCtx.getImageData(0, 0, w, h);
+      const cp = cData.data;
+
+      const startIdx = (seedY * w + seedX) * 4;
       const targetR = cp[startIdx];
       const targetG = cp[startIdx + 1];
       const targetB = cp[startIdx + 2];
       const targetA = cp[startIdx + 3];
 
       const { r: fillR, g: fillG, b: fillB } = hexToRgb(hexColor);
-      const fillAlpha = textureType === 'watercolor' ? 195 : textureType === 'pencil' ? 225 : 245;
+      const fillAlpha = textureType === 'watercolor' ? 205 : textureType === 'pencil' ? 232 : 250;
 
       if (
         Math.abs(targetR - fillR) < 8 &&
@@ -1005,19 +1050,15 @@
       }
 
       const visited = new Uint8Array(w * h);
-      const stack = [sx, sy];
+      const stack = [seedX, seedY];
 
       const matchesTarget = idx => {
         return (
-          Math.abs(cp[idx] - targetR) <= 22 &&
-          Math.abs(cp[idx + 1] - targetG) <= 22 &&
-          Math.abs(cp[idx + 2] - targetB) <= 22 &&
-          Math.abs(cp[idx + 3] - targetA) <= 22
+          Math.abs(cp[idx] - targetR) <= 18 &&
+          Math.abs(cp[idx + 1] - targetG) <= 18 &&
+          Math.abs(cp[idx + 2] - targetB) <= 18 &&
+          Math.abs(cp[idx + 3] - targetA) <= 18
         );
-      };
-
-      const isBoundaryLine = idx => {
-        return lp[idx + 3] > 125 && lp[idx] < 90 && lp[idx + 1] < 90 && lp[idx + 2] < 90;
       };
 
       let filledPixels = 0;
@@ -1030,14 +1071,15 @@
         if (visited[pIndex]) continue;
         visited[pIndex] = 1;
 
+        if (wallMap && wallMap[pIndex]) continue;
         const idx = pIndex * 4;
-        if (isBoundaryLine(idx) || !matchesTarget(idx)) continue;
+        if (!matchesTarget(idx)) continue;
 
         let jitter = 0;
         if (textureType === 'pencil') {
-          jitter = ((x * 37 + y * 17) % 19) - 9;
+          jitter = ((x * 37 + y * 17) % 17) - 8;
         } else if (textureType === 'watercolor') {
-          jitter = Math.sin(x * 0.04) * Math.cos(y * 0.04) * 14;
+          jitter = Math.sin(x * 0.04) * Math.cos(y * 0.04) * 12;
         } else if (textureType === 'gold') {
           const shimmer = ((x * 13 + y * 29) % 23) === 0 ? 38 : 0;
           cp[idx] = Math.min(255, Math.max(0, fillR + shimmer));
@@ -1142,6 +1184,9 @@
 
       const renderToLineCanvas = sourceImg => {
         lCtx.clearRect(0, 0, targetWidth, targetHeight);
+        lCtx.fillStyle = '#ffffff';
+        lCtx.fillRect(0, 0, targetWidth, targetHeight);
+
         if (halfOptions && halfOptions.initialHalfOnly) {
           lCtx.save();
           if (halfOptions.mirrorHalf) {
@@ -1160,32 +1205,15 @@
           lCtx.drawImage(sourceImg, 0, 0, targetWidth, targetHeight);
         }
 
-        try {
-          const imgData = lCtx.getImageData(0, 0, targetWidth, targetHeight);
-          const d = imgData.data;
-          for (let i = 0; i < d.length; i += 4) {
-            if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) {
-              d[i + 3] = 0;
-            }
-          }
-          lCtx.putImageData(imgData, 0, 0);
-        } catch (_) {
-          // Keep drawn line art visible even if remote canvas pixels are CORS-restricted
+        buildWallBoundaryMap(lineCanvas);
+        if (svgOverlayEl) {
+          svgOverlayEl.innerHTML = '';
         }
       };
 
       loadArtworkSourceImage(
         svgKey,
-        (localImg, resolvedSrc) => {
-          if (svgOverlayEl) {
-            const clipStyle =
-              halfOptions && halfOptions.initialHalfOnly
-                ? halfOptions.mirrorHalf
-                  ? 'clip-path: inset(0 50% 0 0);'
-                  : 'clip-path: inset(0 28% 16% 0);'
-                : '';
-            svgOverlayEl.innerHTML = `<img src="${escapeAttr(resolvedSrc)}" alt="${escapeAttr(svgKey)}" style="${clipStyle}" />`;
-          }
+        localImg => {
           renderToLineCanvas(localImg);
         },
         () => {
@@ -1263,6 +1291,22 @@
     }
 
     function applyBrushStep(cCtx, x, y) {
+      if (!wallMap || wallMapW !== cCtx.canvas.width || wallMapH !== cCtx.canvas.height) {
+        if (activeLineOverlay) buildWallBoundaryMap(activeLineOverlay);
+      }
+      const px = Math.floor(x);
+      const py = Math.floor(y);
+      if (
+        px >= 0 &&
+        px < wallMapW &&
+        py >= 0 &&
+        py < wallMapH &&
+        wallMap &&
+        wallMap[py * wallMapW + px]
+      ) {
+        return;
+      }
+
       if (activeTool === 'eraser') {
         cCtx.save();
         cCtx.fillStyle = '#ffffff';
@@ -1385,7 +1429,7 @@
     }
 
     // =========================================================================
-    // SHARED TOOLKIT COMPONENT
+    // SHARED TOOLKIT COMPONENT (NO BOUNDARY/LINE SENSITIVITY CONTROL)
     // =========================================================================
     function renderColoringStudioToolbar() {
       const moodObj = getCurrentMoodObj();
@@ -1898,10 +1942,13 @@
                 <div class="relative w-full aspect-[1/1.18] rounded-2xl overflow-hidden bg-white">
                   <canvas id="coloringLayerCanvas" class="w-full h-full block"></canvas>
                   <div id="artworkSvgOverlay" class="artwork-svg-layer"></div>
-                  <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board opacity-0 z-10"></canvas>
+                  <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board z-10"></canvas>
                 </div>
                 <div id="drawingSourceStatus" class="mt-2 text-[11px] px-3 py-1.5 rounded-xl surface-subtle text-[var(--text-secondary)]">
                   جاري التحقق من المسار Art/drawings/...
+                </div>
+                <div class="mt-2 text-[11px] text-[var(--text-secondary)]">
+                  تلميح المناطق المرقّمة (1، 2، 3): انقر داخل كل منطقة مستقلة لتلوينها بدقة داخل حدودها المحددة.
                 </div>
               </div>
               <div class="lg:col-span-5">
@@ -1944,7 +1991,7 @@
                 <div class="relative w-full aspect-[1/1.18] rounded-2xl overflow-hidden bg-white">
                   <canvas id="coloringLayerCanvas" class="w-full h-full block"></canvas>
                   <div id="artworkSvgOverlay" class="artwork-svg-layer"></div>
-                  <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board opacity-0 z-10"></canvas>
+                  <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board z-10"></canvas>
                 </div>
                 <div id="drawingSourceStatus" class="mt-2 text-[11px] px-3 py-1.5 rounded-xl surface-subtle text-[var(--text-secondary)]">
                   جاري التحقق من المسار Art/drawings/...
@@ -1994,7 +2041,7 @@
                 <div class="relative w-full aspect-[1/1.18] rounded-2xl overflow-hidden bg-white">
                   <canvas id="coloringLayerCanvas" class="w-full h-full block"></canvas>
                   <div id="artworkSvgOverlay" class="artwork-svg-layer"></div>
-                  <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board opacity-0 z-10"></canvas>
+                  <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board z-10"></canvas>
                   <div id="scrollTextOverlay" class="pointer-events-none absolute inset-x-[14%] bottom-[8%] z-20 text-center px-3 py-1 rounded-xl font-editorial font-bold text-slate-900 text-sm sm:text-lg leading-snug">
                     ${escapeHtml(textData.userText || textData.promptStarter)}
                   </div>
@@ -2049,7 +2096,7 @@
                 <div class="relative w-full aspect-[1/1.18] rounded-2xl overflow-hidden bg-white">
                   <canvas id="coloringLayerCanvas" class="w-full h-full block"></canvas>
                   <div id="artworkSvgOverlay" class="artwork-svg-layer"></div>
-                  <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board opacity-0 z-10"></canvas>
+                  <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board z-10"></canvas>
                 </div>
                 <div id="drawingSourceStatus" class="mt-2 text-[11px] px-3 py-1.5 rounded-xl surface-subtle text-[var(--text-secondary)]">
                   جاري التحقق من المسار Art/drawings/...
@@ -2194,7 +2241,7 @@
                     ${
                       sourceImg
                         ? `<img src="${sourceImg}" alt="لوحة الإهداء" class="w-full h-full object-contain rounded-xl" />`
-                        : `<div class="text-slate-600 text-xs text-center p-3">لوّن الصفحة ${state.giftCard.sourcePage} لتظهر هنا أو استخدم اللوحة الجاهزة</div>`
+                        : `<div class="text-slate-600 text-xs text-center p-3">لوّن الصفحة ${state.giftCard.sourcePage} لتظهر هنا</div>`
                     }
                   </div>
                   <div class="sm:col-span-7 space-y-3">
@@ -2605,6 +2652,7 @@
       const p = state.currentPage;
       if (p >= 3 && p <= 13) {
         captureActiveCanvasToState();
+        wallMap = null;
         renderApp();
       }
     });
