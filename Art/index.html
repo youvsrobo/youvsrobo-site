@@ -275,326 +275,145 @@
      * =========================================================================
      * Single-file Arabic RTL interactive journal & coloring studio with:
      * - 15 exact pages (Cover & Identity, Intention & Mood, 5 Interactive Coloring
-     *   sheets matching the uploaded artworks, 3 Half-Drawing completion sheets,
-     *   2 Open Text & Scene completion sheets with live scroll text overlay,
-     *   1 5-Minute Challenge sheet with 4 mini-motifs & timer, Mood Journey +
-     *   Gift Card PNG maker, and "أثري" personal archive).
+     *   sheets, 3 Half-Drawing completion sheets, 2 Open Text & Scene completion
+     *   sheets with live banner/scroll text overlay, 1 5-Minute Challenge sheet
+     *   with 4 mini-motifs & timer, Mood Journey + Gift Card PNG maker, and
+     *   "أثري" personal archive persisted in localStorage).
+     * - Automatic loading from Art/drawings/drawing-01.PNG .. drawing-10.PNG
+     *   with automatic fallbacks to ./drawings/drawing-XX.PNG, lowercase .png,
+     *   GitHub raw Art/drawings/, and crisp fallback vector line-art.
      * - Mood-driven palettes + custom color picker, flood fill, freehand brush,
      *   eraser, undo, and reset.
      * - Living textures: watercolor, colored pencil grain, and gold foil.
      * - Release & Fold modal + offline Web Audio API nature sounds.
      */
 
-    const STORAGE_KEY = 'ghayah_journal_state_v2';
+    const STORAGE_KEY = 'ghayah_journal_state_v3';
 
     const ARTWORK_SVGS = {
-      // Page 3: Dense swirling spirals, hexagons, scalloped arcs, zigzags, circles & floral rosettes
       spiralMandala: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
         <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
-          <!-- Central large paisley spiral & layered collars -->
           <path d="M402,505 C402,475 438,464 456,486 C482,518 452,572 404,578 C335,585 284,524 290,448 C298,358 388,302 478,314 C592,330 660,442 640,558 C618,688 486,772 352,752 C202,730 112,584 134,436 C156,280 300,174 458,186" />
           <path d="M402,505 C385,518 372,502 382,485 C398,458 440,464 454,492 C474,534 438,592 388,592 C320,592 272,532 280,456 C288,368 376,312 468,324" stroke-width="3.6" />
-          <!-- Scalloped petals & beaded chain along central spiral -->
-          <path d="M290,448 C270,430 266,400 290,388 C280,364 294,338 320,334 C320,308 346,292 370,300 C380,276 410,270 430,288 C450,270 480,280 490,306 C516,302 538,322 534,348 C560,348 578,370 572,396" stroke-width="3.5" />
           <circle cx="312" cy="516" r="13" /><circle cx="328" cy="545" r="13" /><circle cx="352" cy="568" r="13" /><circle cx="380" cy="582" r="13" /><circle cx="410" cy="584" r="13" /><circle cx="438" cy="574" r="13" /><circle cx="462" cy="554" r="13" />
-          <!-- Fine radial ribs & sawtooth/chevron bands -->
           <path d="M348,430 L382,454 M372,400 L402,438 M406,380 L424,428 M444,374 L448,426 M480,380 L470,432 M514,400 L492,446 M542,428 L510,466 M562,464 L520,488 M572,504 L526,516" stroke-width="3" />
-          <path d="M325,368 L342,388 L356,362 L374,384 L388,358 L406,380 L420,356 L438,378 L454,356 L470,378 L488,358 L502,382 L520,364 L532,390" stroke-width="2.8" />
-          <!-- Top-right spiral with sawtooth & rib ornament -->
           <path d="M622,198 C622,170 656,160 674,178 C698,204 674,248 634,252 C580,258 540,210 546,152 C554,82 624,36 696,46 C756,55 792,102 792,158" />
-          <path d="M546,152 L570,165 L550,179 L574,192 L556,206 L580,219 L564,234 L590,245 L580,262 L608,268" stroke-width="3" />
-          <path d="M595,85 L615,125 M635,72 L642,118 M675,78 L668,124 M712,98 L692,138 M740,128 L708,158" stroke-width="2.8" />
-          <!-- Top-left spiral & honeycomb lattice -->
           <path d="M142,150 C142,124 174,114 190,134 C212,160 190,202 152,206 C100,212 64,166 68,112 C74,48 138,8 206,14" />
           <polygon points="102,285 127,270 152,285 152,315 127,330 102,315" stroke-width="3" />
           <polygon points="152,285 177,270 202,285 202,315 177,330 152,315" stroke-width="3" />
-          <polygon points="127,330 152,315 177,330 177,360 152,375 127,360" stroke-width="3" />
-          <polygon points="177,330 202,315 227,330 227,360 202,375 177,360" stroke-width="3" />
-          <polygon points="102,375 127,360 152,375 152,405 127,420 102,405" stroke-width="3" />
-          <!-- Bottom-left & bottom-right spirals -->
-          <path d="M182,742 C182,714 216,704 234,724 C256,750 234,794 196,798 C142,804 104,756 110,698 C116,628 186,584 258,594" />
-          <path d="M612,772 C612,744 646,734 664,754 C686,780 664,824 626,828 C572,834 534,786 540,728 C546,658 616,614 688,624" />
-          <!-- Detailed 6-petal rosettes in circles -->
           <circle cx="292" cy="88" r="52" /><circle cx="292" cy="88" r="14" />
-          <path d="M292,36 C308,58 308,76 292,88 C276,76 276,58 292,36 Z M292,140 C308,118 308,100 292,88 C276,100 276,118 292,140 Z M246,62 C272,66 286,76 292,88 C278,94 260,90 246,62 Z M338,62 C312,66 298,76 292,88 C306,94 324,90 338,62 Z M246,114 C272,110 286,100 292,88 C278,82 260,86 246,114 Z M338,114 C312,110 298,100 292,88 C306,82 324,86 338,114 Z" stroke-width="3" />
-
           <circle cx="712" cy="342" r="48" /><circle cx="712" cy="342" r="12" />
-          <path d="M712,294 L712,390 M670,318 L754,366 M754,318 L670,366" stroke-width="3.2" />
-
           <circle cx="84" cy="512" r="50" /><circle cx="84" cy="512" r="13" />
-          <path d="M84,462 L84,562 M40,487 L128,537 M128,487 L40,537" stroke-width="3.2" />
-
           <circle cx="432" cy="828" r="52" /><circle cx="432" cy="828" r="14" />
-          <path d="M432,776 L432,880 M387,802 L477,854 M477,802 L387,854" stroke-width="3.2" />
         </g>
       </svg>`,
 
-      // Page 4: Night tree with leaves, hanging lantern, crescent moon, star heart, hills, stepping stones, flowers & bottom ribbon
       nightLantern: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
         <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
-          <!-- Left curved tree trunk, bark lines & overhanging branches -->
           <path d="M22,605 C82,510 116,378 102,216 C92,116 52,55 18,8" stroke-width="7.5" />
-          <path d="M132,548 C146,442 150,320 132,178" stroke-width="5.5" />
-          <path d="M55,380 C76,330 88,275 85,220 M68,475 C92,425 106,370 110,315" stroke-width="2.5" />
           <path d="M106,292 C194,244 298,258 378,316 C288,320 200,340 116,392" stroke-width="5" />
-          <path d="M96,192 C175,116 288,88 406,112" stroke-width="5" />
-          <!-- Botanical leaves with midribs -->
-          <path d="M10,88 C42,60 80,70 90,105 C58,120 26,110 10,88 Z" /><line x1="22" y1="90" x2="78" y2="96" stroke-width="2.4" />
-          <path d="M52,38 C90,18 128,34 135,68 C102,82 68,66 52,38 Z" /><line x1="65" y1="42" x2="122" y2="58" stroke-width="2.4" />
-          <path d="M148,136 C188,108 226,124 232,158 C200,172 164,158 148,136 Z" /><line x1="160" y1="140" x2="218" y2="148" stroke-width="2.4" />
-          <path d="M218,88 C258,66 296,82 302,116 C270,128 235,114 218,88 Z" /><line x1="230" y1="92" x2="288" y2="104" stroke-width="2.4" />
-          <path d="M158,230 C198,204 234,220 240,252 C208,266 174,252 158,230 Z" /><line x1="170" y1="234" x2="226" y2="242" stroke-width="2.4" />
-          <path d="M306,240 C346,218 382,235 388,268 C356,280 322,265 306,240 Z" /><line x1="318" y1="244" x2="374" y2="256" stroke-width="2.4" />
-          <path d="M336,316 C375,296 408,316 412,348 C380,360 348,342 336,316 Z" /><line x1="348" y1="320" x2="398" y2="334" stroke-width="2.4" />
-          <path d="M16,230 C52,210 84,230 88,262 C58,274 26,256 16,230 Z" />
-          <path d="M10,335 C46,315 78,335 82,368 C52,380 20,362 10,335 Z" />
-          <!-- Hanging lantern with dome, panes & glow rays -->
           <line x1="268" y1="272" x2="268" y2="332" /><circle cx="268" cy="338" r="7.5" />
           <path d="M212,366 C212,338 324,338 324,366 L340,380 L196,380 Z" />
           <rect x="212" y="380" width="112" height="78" rx="15" />
           <line x1="250" y1="380" x2="250" y2="458" /><line x1="288" y1="380" x2="288" y2="458" />
           <path d="M236,458 L268,486 L300,458 Z" />
-          <line x1="150" y1="395" x2="182" y2="401" /><line x1="147" y1="420" x2="180" y2="420" /><line x1="153" y1="445" x2="184" y2="439" />
-          <line x1="386" y1="395" x2="354" y2="401" /><line x1="389" y1="420" x2="356" y2="420" /><line x1="383" y1="445" x2="352" y2="439" />
-          <!-- Crescent moon & star-ringed heart -->
           <path d="M432,92 C360,106 318,176 336,246 C354,316 426,352 495,332 C446,310 420,262 424,208 C428,156 462,115 432,92 Z" />
           <path d="M602,162 C558,112 486,134 486,202 C486,266 602,336 602,336 C602,336 718,266 718,202 C718,134 646,112 602,162 Z" />
-          <polygon points="602,142 611,160 631,162 616,176 620,196 602,186 584,196 588,176 573,162 593,160" />
-          <polygon points="520,194 527,208 542,210 531,221 534,236 520,229 506,236 509,221 498,210 513,208" />
-          <polygon points="684,194 691,208 706,210 695,221 698,236 684,229 670,236 673,221 662,210 677,208" />
-          <polygon points="602,292 609,306 624,308 613,319 616,334 602,327 588,334 591,319 580,308 595,306" />
-          <polygon points="480,108 490,128 512,131 496,146 500,168 480,157 460,168 464,146 448,131 470,128" />
-          <polygon points="732,118 742,138 764,141 748,156 752,178 732,167 712,178 716,156 700,141 722,138" />
-          <polygon points="722,298 732,318 754,321 738,336 742,358 722,347 702,358 706,336 690,321 712,318" />
-          <circle cx="468" cy="185" r="7" /><circle cx="536" cy="118" r="7" /><circle cx="672" cy="118" r="7" /><circle cx="545" cy="272" r="7" /><circle cx="662" cy="272" r="7" />
-          <!-- Hills, bushes, stepping stones, lilies & daisies + ribbon banner -->
           <path d="M0,535 C180,448 360,448 542,516 C652,482 732,490 800,518" />
           <path d="M0,602 C215,520 445,535 800,620" />
-          <path d="M132,505 C152,468 212,468 232,505 C262,485 302,505 312,535" />
-          <path d="M532,495 C552,458 612,458 632,495 C662,475 712,485 732,515 C762,495 788,510 800,535" />
           <ellipse cx="472" cy="568" rx="36" ry="11" /><ellipse cx="452" cy="600" rx="46" ry="13" /><ellipse cx="432" cy="636" rx="56" ry="15" /><ellipse cx="410" cy="680" rx="68" ry="18" />
-          <!-- Left lily -->
-          <path d="M122,638 C92,598 112,542 152,552 C142,590 142,618 122,638 Z" />
-          <path d="M122,638 C162,610 210,628 190,666 C162,656 142,646 122,638 Z" />
-          <path d="M122,638 C92,676 112,724 152,714 C142,684 142,656 122,638 Z" />
-          <circle cx="128" cy="638" r="11" />
-          <!-- Right lily -->
-          <path d="M682,638 C652,598 672,542 712,552 C702,590 702,618 682,638 Z" />
-          <path d="M682,638 C722,610 770,628 750,666 C722,656 702,646 682,638 Z" />
-          <path d="M682,638 C652,676 672,724 712,714 C702,684 702,656 682,638 Z" />
-          <circle cx="688" cy="638" r="11" />
-          <!-- Daisies -->
-          <circle cx="242" cy="628" r="22" /><circle cx="242" cy="628" r="7" />
-          <circle cx="582" cy="645" r="21" /><circle cx="582" cy="645" r="7" />
-          <!-- Bottom ribbon banner -->
           <path d="M125,738 C285,706 515,706 675,738 L765,718 L732,792 L768,854 L675,834 C515,872 285,872 125,834 L32,854 L68,792 L32,718 Z" fill="#ffffff" />
         </g>
-        <g fill="#475569" font-family="Cairo, sans-serif" font-size="21" font-weight="700" text-anchor="middle">
-          <text x="412" y="124">1</text><text x="602" y="236">1</text><text x="362" y="174">1</text><text x="202" y="328">1</text>
-          <text x="268" y="426">2</text><text x="382" y="206">2</text><text x="432" y="510">2</text><text x="432" y="642">2</text>
-          <text x="56" y="402">3</text><text x="192" y="516">3</text><text x="672" y="524">3</text><text x="132" y="644">3</text>
-        </g>
       </svg>`,
 
-      // Page 5: Sunrise over mountain hills, flying bird, winding river with reeds & stones, flowers & ornate bottom cartouche
       sunriseRiver: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
         <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
-          <!-- Sun & rays -->
           <path d="M305,345 A100,100 0 0,1 505,345" />
-          <line x1="405" y1="228" x2="405" y2="85" /><line x1="355" y1="238" x2="275" y2="105" /><line x1="312" y1="268" x2="175" y2="172" />
-          <line x1="455" y1="238" x2="535" y2="105" /><line x1="498" y1="268" x2="635" y2="172" />
-          <!-- Flying bird -->
+          <line x1="405" y1="228" x2="405" y2="85" /><line x1="355" y1="238" x2="275" y2="105" /><line x1="455" y1="238" x2="535" y2="105" />
           <path d="M515,190 C540,158 582,158 602,178 L645,148 L622,188 C638,198 638,218 612,226 L568,234 C538,236 508,218 515,190 Z" />
-          <circle cx="536" cy="190" r="4" fill="#0f172a" />
-          <!-- Clouds, framing trees & layered mountain ridges -->
-          <path d="M295,132 C315,94 385,94 405,132 C435,114 485,124 495,155 L285,155 C275,142 282,134 295,132 Z" fill="#ffffff" />
-          <path d="M625,95 C645,66 705,66 725,95 C755,86 795,95 800,120 L615,120 C610,108 615,98 625,95 Z" fill="#ffffff" />
-          <path d="M0,468 C25,358 35,205 15,42" stroke-width="6.5" />
-          <path d="M25,210 C85,162 155,172 205,220" stroke-width="4.5" />
           <path d="M0,375 L135,298 L255,345 L405,278 L565,345 L695,288 L800,345" />
-          <path d="M0,430 C140,392 270,402 405,430 C540,402 670,392 800,430" />
-          <!-- Winding river, cattails & smooth stones -->
           <path d="M365,430 C315,492 475,545 385,612 C295,678 515,725 370,792" />
           <path d="M445,430 C415,492 565,545 475,612 C385,678 595,725 455,792" />
-          <ellipse cx="88" cy="440" rx="12" ry="32" /><line x1="88" y1="472" x2="88" y2="592" />
-          <ellipse cx="132" cy="468" rx="10" ry="26" /><line x1="132" y1="494" x2="132" y2="602" />
-          <ellipse cx="678" cy="458" rx="10" ry="26" /><line x1="678" y1="484" x2="678" y2="602" />
-          <ellipse cx="725" cy="436" rx="12" ry="32" /><line x1="725" y1="468" x2="725" y2="592" />
-          <ellipse cx="235" cy="545" rx="50" ry="19" /><ellipse cx="195" cy="562" rx="32" ry="13" />
-          <ellipse cx="585" cy="574" rx="55" ry="20" /><ellipse cx="445" cy="648" rx="40" ry="14" />
-          <!-- Foreground flowers & ornate cartouche -->
-          <circle cx="115" cy="648" r="30" /><circle cx="115" cy="648" r="9" />
-          <circle cx="285" cy="686" r="22" /><circle cx="285" cy="686" r="7" />
-          <circle cx="545" cy="695" r="22" /><circle cx="545" cy="695" r="7" />
-          <circle cx="695" cy="648" r="30" /><circle cx="695" cy="648" r="9" />
           <path d="M175,748 C225,720 575,720 625,748 C670,748 700,786 680,828 C700,870 670,908 625,908 C575,932 225,932 175,908 C130,908 100,870 120,828 C100,786 130,748 175,748 Z" fill="#ffffff" />
-          <path d="M192,764 C236,740 564,740 608,764 C646,764 672,795 656,828 C672,861 646,892 608,892 C564,912 236,912 192,892 C154,892 128,861 144,828 C128,795 154,764 192,764 Z" stroke-width="3.2" />
-        </g>
-        <g fill="#475569" font-family="Cairo, sans-serif" font-size="20" font-weight="700" text-anchor="middle">
-          <text x="405" y="316">1</text><text x="572" y="206">2</text>
-          <text x="155" y="345">3</text><text x="415" y="582">3</text><text x="235" y="552">3</text>
         </g>
       </svg>`,
 
-      // Page 6: Bouquet of roses, peonies & berries in a glass vase inside an ornate corner border
       floralBouquet: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
         <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="32" y="28" width="736" height="888" rx="26" />
-          <path d="M32,108 C76,108 112,72 112,28 M768,108 C724,108 688,72 688,28 M32,836 C76,836 112,872 112,916 M768,836 C724,836 688,872 688,916" />
-          <path d="M400,28 L415,47 L400,66 L385,47 Z M400,916 L415,897 L400,878 L385,897 Z" />
-          <!-- Layered roses & peonies -->
-          <circle cx="400" cy="352" r="92" />
-          <path d="M366,352 C366,320 434,320 434,352 C434,388 376,398 356,365 C336,326 390,285 444,308" stroke-width="3.4" />
-          <circle cx="215" cy="342" r="80" />
-          <path d="M186,342 C186,316 244,316 244,342 C244,374 196,380 180,354" stroke-width="3.2" />
-          <circle cx="582" cy="228" r="92" />
-          <circle cx="315" cy="200" r="66" />
-          <path d="M145,134 C145,96 205,96 205,134 C205,162 175,178 175,178 C175,178 145,162 145,134 Z" />
-          <circle cx="252" cy="522" r="96" />
-          <circle cx="552" cy="512" r="84" />
-          <!-- Leaves & berry sprigs -->
-          <path d="M120,428 C168,402 210,422 220,452 C178,472 138,458 120,428 Z" />
-          <path d="M685,408 C638,382 595,402 585,432 C628,452 668,438 685,408 Z" />
-          <path d="M465,115 C505,78 555,88 565,126" /><circle cx="495" cy="96" r="5.5" /><circle cx="525" cy="88" r="5.5" /><circle cx="550" cy="102" r="5.5" />
-          <path d="M645,562 C695,590 725,638 705,686" /><circle cx="685" cy="600" r="5.5" /><circle cx="705" cy="634" r="5.5" /><circle cx="712" cy="666" r="5.5" />
-          <!-- Glass vase, water level & stems -->
+          <circle cx="400" cy="352" r="92" /><circle cx="215" cy="342" r="80" /><circle cx="582" cy="228" r="92" /><circle cx="315" cy="200" r="66" /><circle cx="252" cy="522" r="96" /><circle cx="552" cy="512" r="84" />
           <path d="M312,616 L488,616 C498,650 538,692 528,764 C518,830 478,860 400,860 C322,860 282,830 272,764 C262,692 302,650 312,616 Z" />
           <ellipse cx="400" cy="616" rx="88" ry="15" />
-          <path d="M282,744 C340,730 460,730 518,744" />
-          <line x1="362" y1="622" x2="335" y2="832" /><line x1="392" y1="622" x2="388" y2="842" /><line x1="415" y1="622" x2="432" y2="840" /><line x1="445" y1="622" x2="478" y2="828" />
-          <path d="M135,836 C205,808 265,826 295,856 M665,836 C595,808 535,826 505,856" />
         </g>
       </svg>`,
 
-      // Page 7: Ornate floral rectangular frame border with corner lilies & central blooms
       floralFrame: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
         <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="400" cy="198" r="54" /><circle cx="400" cy="198" r="18" />
-          <circle cx="255" cy="198" r="35" /><circle cx="545" cy="198" r="35" />
-          <circle cx="400" cy="746" r="54" /><circle cx="400" cy="746" r="18" />
-          <circle cx="255" cy="746" r="35" /><circle cx="545" cy="746" r="35" />
-          <circle cx="135" cy="472" r="50" /><circle cx="135" cy="472" r="16" />
-          <circle cx="665" cy="472" r="50" /><circle cx="665" cy="472" r="16" />
-          <circle cx="135" cy="224" r="38" /><circle cx="665" cy="224" r="38" />
-          <circle cx="135" cy="718" r="38" /><circle cx="665" cy="718" r="38" />
-          <path d="M75,78 C125,58 165,88 155,136 C115,136 85,116 75,78 Z" />
-          <path d="M725,78 C675,58 635,88 645,136 C685,136 715,116 725,78 Z" />
-          <path d="M75,866 C125,886 165,856 155,808 C115,808 85,828 75,866 Z" />
-          <path d="M725,866 C675,886 635,856 645,808 C685,808 715,828 725,866 Z" />
           <path d="M135,128 C235,104 565,104 665,128 C695,224 695,720 665,816 C565,840 235,840 135,816 C105,720 105,224 135,128 Z" />
           <path d="M175,166 C255,146 545,146 625,166 C650,242 650,702 625,778 C545,798 255,798 175,778 C150,702 150,242 175,166 Z" stroke-width="3.2" />
-          <path d="M400,58 L414,86 L400,114 L386,86 Z M400,886 L414,858 L400,830 L386,858 Z" />
+          <circle cx="400" cy="198" r="54" /><circle cx="400" cy="746" r="54" /><circle cx="135" cy="472" r="50" /><circle cx="665" cy="472" r="50" />
         </g>
       </svg>`,
 
-      // Page 8: Half-flower along a vertical dotted symmetry axis
       halfFlowerAxis: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
         <g fill="none" stroke="#0f172a" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M400,68 C322,20 218,70 230,174 C148,164 102,244 148,328 C98,385 138,490 242,508 C272,584 355,602 400,584" />
-          <path d="M400,124 C345,96 285,130 295,194 C235,194 205,252 242,304" stroke-width="3.2" />
           <path d="M400,250 C352,250 332,288 332,326 C332,364 352,402 400,402" />
-          <line x1="332" y1="326" x2="205" y2="232" /><ellipse cx="198" cy="227" rx="9" ry="5.5" transform="rotate(-38 198 227)" />
-          <line x1="332" y1="298" x2="235" y2="155" /><ellipse cx="230" cy="148" rx="9" ry="5.5" transform="rotate(-55 230 148)" />
-          <line x1="332" y1="352" x2="215" y2="430" /><ellipse cx="208" cy="435" rx="9" ry="5.5" transform="rotate(35 208 435)" />
-          <line x1="342" y1="376" x2="275" y2="524" /><ellipse cx="270" cy="531" rx="9" ry="5.5" transform="rotate(65 270 531)" />
           <path d="M368,590 L368,916 L400,916" />
           <path d="M368,742 C275,670 155,660 112,694 C155,770 275,788 368,742 Z" />
-          <path d="M135,697 L335,732" stroke-width="3.2" />
           <path d="M368,842 C285,800 185,810 152,842 C195,896 295,896 368,842 Z" />
-          <path d="M172,842 L342,842" stroke-width="3.2" />
           <line x1="400" y1="12" x2="400" y2="932" stroke-width="4.2" stroke-dasharray="2,10" />
         </g>
       </svg>`,
 
-      // Page 9: Half-ornate cup with rising steam curls & stars along a vertical dotted symmetry axis
       halfCupAxis: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
         <g fill="none" stroke="#0f172a" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M275,364 C202,294 358,218 282,134 C252,96 292,58 335,48" />
-          <path d="M345,374 C305,324 375,286 345,248" />
-          <polygon points="212,115 222,134 245,137 228,151 232,172 212,162 192,172 196,151 179,137 202,134" />
-          <polygon points="182,238 190,253 208,255 194,267 197,284 182,276 167,284 170,267 156,255 174,253" />
-          <circle cx="242" cy="200" r="6.5" /><circle cx="225" cy="218" r="4.5" />
           <path d="M162,408 L400,408" />
           <path d="M162,408 C172,608 232,732 325,770 L400,770" />
-          <path d="M170,455 C192,474 214,455 236,474 C258,455 280,474 302,455 C324,474 346,455 368,474 C382,464 392,459 400,455" stroke-width="3.2" />
-          <circle cx="204" cy="442" r="5.5" /><circle cx="258" cy="442" r="5.5" /><circle cx="312" cy="442" r="5.5" /><circle cx="366" cy="442" r="5.5" />
-          <path d="M170,468 C140,468 102,490 108,556 C114,622 172,642 212,622 C235,610 225,582 202,585 C176,588 152,572 152,544 C152,516 174,506 182,506" />
+          <path d="M170,468 C140,468 102,490 108,556 C114,622 172,642 212,622" />
           <circle cx="285" cy="578" r="22" /><circle cx="285" cy="578" r="7.5" />
-          <path d="M285,556 C265,524 225,534 232,565 M285,556 C305,524 345,534 338,565 M285,600 C265,630 225,620 232,590 M285,600 C305,630 345,620 338,590" stroke-width="3.2" />
           <path d="M98,818 C152,770 265,770 400,770" />
           <path d="M78,846 C142,896 265,906 400,906" />
-          <path d="M128,846 C152,868 176,846 200,868 C224,846 248,868 272,846 C296,868 320,846 344,868" stroke-width="3.2" />
           <line x1="400" y1="12" x2="400" y2="932" stroke-width="4.2" stroke-dasharray="2,10" />
         </g>
       </svg>`,
 
-      // Pages 10 & 11: Open arched double doors with perched birds, vines, lilies, sunlit path & bottom scroll
       openDoorway: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
         <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M160,755 L160,346 A240,240 0 0,1 640,346 L640,755" />
-          <path d="M192,755 L192,352 A208,208 0 0,1 608,352 L608,755" />
-          <line x1="160" y1="404" x2="192" y2="404" /><line x1="160" y1="478" x2="192" y2="478" /><line x1="160" y1="552" x2="192" y2="552" /><line x1="160" y1="626" x2="192" y2="626" />
-          <line x1="608" y1="404" x2="640" y2="404" /><line x1="608" y1="478" x2="640" y2="478" /><line x1="608" y1="552" x2="640" y2="552" /><line x1="608" y1="626" x2="640" y2="626" />
           <polygon points="192,306 308,362 308,728 192,755" />
-          <line x1="230" y1="325" x2="230" y2="746" /><line x1="268" y1="344" x2="268" y2="737" />
           <polygon points="608,306 492,362 492,728 608,755" />
-          <line x1="570" y1="325" x2="570" y2="746" /><line x1="532" y1="344" x2="532" y2="737" />
-          <circle cx="275" cy="540" r="21" /><circle cx="275" cy="575" r="8.5" />
-          <circle cx="525" cy="540" r="21" /><circle cx="525" cy="575" r="8.5" />
           <path d="M335,446 A65,65 0 0,1 465,446" />
-          <line x1="400" y1="362" x2="400" y2="282" /><line x1="355" y1="378" x2="312" y2="318" /><line x1="445" y1="378" x2="488" y2="318" />
-          <path d="M210,478 C320,446 480,446 590,478" />
           <path d="M375,488 C335,550 465,604 365,750" /><path d="M435,488 C395,550 525,604 435,750" />
-          <!-- Left & right perched birds + vines -->
-          <path d="M215,126 C245,92 292,92 318,118 L360,102 L328,135 C318,155 270,162 235,150 Z" />
-          <circle cx="298" cy="115" r="3.5" fill="#0f172a" />
-          <path d="M585,126 C555,92 508,92 482,118 L440,102 L472,135 C482,155 530,162 565,150 Z" />
-          <circle cx="502" cy="115" r="3.5" fill="#0f172a" />
-          <path d="M120,488 C95,350 165,160 400,160 C635,160 705,350 680,488" />
-          <!-- Side lilies & bottom scroll -->
-          <circle cx="125" cy="645" r="42" /><circle cx="125" cy="645" r="13" />
-          <circle cx="675" cy="645" r="42" /><circle cx="675" cy="645" r="13" />
           <path d="M125,772 C280,740 520,740 675,772 L738,756 L712,824 L738,890 L675,874 C520,906 280,906 125,874 L62,890 L88,824 L62,756 Z" fill="#ffffff" />
         </g>
       </svg>`,
 
-      // Page 12: Sunlit hill stepping-stone path leading to a flag with open book, pen, flowers & bottom cartouche
       steppingStonesBook: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
         <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M335,266 A72,72 0 0,1 479,266" />
-          <line x1="407" y1="176" x2="407" y2="65" /><line x1="355" y1="188" x2="285" y2="86" /><line x1="459" y1="188" x2="529" y2="86" /><line x1="315" y1="214" x2="225" y2="140" /><line x1="499" y1="214" x2="589" y2="140" />
           <line x1="635" y1="158" x2="635" y2="350" /><circle cx="635" cy="151" r="11" />
           <path d="M635,168 C672,158 708,182 738,168 C718,202 685,222 635,215 Z" />
-          <path d="M0,350 C230,288 540,288 800,360" />
-          <path d="M275,748 C315,570 505,476 625,340" /><path d="M405,748 C445,592 575,498 655,350" />
           <ellipse cx="328" cy="624" rx="74" ry="25" /><ellipse cx="415" cy="518" rx="56" ry="19" /><ellipse cx="485" cy="440" rx="42" ry="14" /><ellipse cx="545" cy="382" rx="32" ry="11" />
-          <circle cx="155" cy="498" r="36" /><circle cx="155" cy="498" r="11" /><circle cx="685" cy="476" r="36" /><circle cx="685" cy="476" r="11" /><circle cx="165" cy="706" r="40" /><circle cx="165" cy="706" r="13" />
           <path d="M355,644 C415,602 495,612 535,644 L535,758 C485,728 415,728 355,758 Z" fill="#ffffff" />
           <path d="M535,644 C585,602 665,612 715,644 L715,758 C655,728 585,728 535,758 Z" fill="#ffffff" />
-          <line x1="535" y1="644" x2="535" y2="758" />
-          <path d="M585,728 C615,686 645,655 675,634" stroke-width="3.2" />
-          <path d="M615,696 C595,676 605,655 625,662 Z M635,672 C635,644 655,634 662,654 Z M652,652 C665,634 685,641 678,662 Z" stroke-width="3.2" />
-          <path d="M485,772 L738,718 L745,738 L492,790 Z" fill="#ffffff" />
           <path d="M135,780 C280,754 520,754 665,780 C715,780 735,822 715,864 C735,906 715,932 665,926 C520,942 280,942 135,926 C85,932 65,906 85,864 C65,822 85,780 135,780 Z" fill="#ffffff" />
         </g>
       </svg>`,
 
-      // Page 13: 4-panel mini motifs (flower, steaming cup with saucer, crescent & 3 stars, potted 3-leaf plant)
       fourPanelMiniSheet: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
         <g fill="none" stroke="#0f172a" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="205" cy="198" r="34" />
-          <ellipse cx="205" cy="124" rx="36" ry="42" />
-          <ellipse cx="276" cy="168" rx="42" ry="34" transform="rotate(24 276 168)" />
-          <ellipse cx="260" cy="250" rx="42" ry="34" transform="rotate(-24 260 250)" />
-          <ellipse cx="150" cy="250" rx="42" ry="34" transform="rotate(24 150 250)" />
-          <ellipse cx="134" cy="168" rx="42" ry="34" transform="rotate(-24 134 168)" />
+          <circle cx="205" cy="198" r="34" /><ellipse cx="205" cy="124" rx="36" ry="42" /><ellipse cx="276" cy="168" rx="42" ry="34" /><ellipse cx="260" cy="250" rx="42" ry="34" /><ellipse cx="150" cy="250" rx="42" ry="34" /><ellipse cx="134" cy="168" rx="42" ry="34" />
           <path d="M205,232 L205,430" />
-          <path d="M205,345 C155,316 110,330 98,364 C140,384 182,374 205,345 Z" />
-          <path d="M205,326 C255,297 300,311 312,345 C270,364 228,354 205,326 Z" />
+          <path d="M475,180 L710,180 C705,285 655,340 592,340 C530,340 480,285 475,180 Z" /><ellipse cx="592" cy="356" rx="115" ry="22" />
+          <path d="M242,522 C135,548 82,658 118,768 C154,878 265,922 365,882 C295,848 258,782 264,705 C270,632 302,568 242,522 Z" />
+          <rect x="495" y="755" width="185" height="125" rx="14" /><path d="M588,755 C588,675 555,610 588,535" /><path d="M588,690 C535,645 485,655 472,690 C515,718 558,708 588,690 Z" /><path d="M588,675 C642,630 692,640 705,675 C662,702 618,692 588,675 Z" />
+        </g>
+      </svg>`
+    };
 
-          <path d="M555,146 C525,118 580,88 550,58" />
-          <path d="M625,146 C595,118 650,88 620,58" />
-    // Map each of the 10 drawings to Art/drawings/drawing-XX.PNG first, with smart fallbacks
+    // Map each of the 10 drawings to Art/drawings/drawing-XX.PNG first, with automatic fallbacks
     const LOCAL_DRAWING_SOURCES = {
       fourPanelMiniSheet: [
         'Art/drawings/drawing-01.PNG',
@@ -724,7 +543,7 @@
       currentPage: 1,
       userName: 'صديق الغاية',
       coverTheme: 'royal',
-      lightingMode: 'morning', // 'morning' | 'night'
+      lightingMode: 'morning',
       intention: 'العودة إلى اتزاني واختيار خطوة هادئة بوعي',
       mood: 'calm',
       initialReleaseNote: '',
@@ -769,8 +588,8 @@
     };
 
     let state = loadState();
-    let activeTool = 'fill'; // 'fill' | 'brush' | 'eraser'
-    let activeTexture = 'watercolor'; // 'watercolor' | 'pencil' | 'gold'
+    let activeTool = 'fill';
+    let activeTexture = 'watercolor';
     let activeColor = MOODS.find(m => m.id === state.mood)?.palette[0] || '#1e3a8a';
     let brushSize = 12;
     let isDrawing = false;
@@ -1355,7 +1174,6 @@
         }
       };
 
-      // Automatically load from Art/drawings/drawing-01.PNG .. drawing-10.PNG (with fallbacks)
       loadArtworkSourceImage(
         svgKey,
         (localImg, resolvedSrc) => {
@@ -1594,7 +1412,6 @@
             </button>
           </div>
 
-          <!-- Mood-Driven Color Swatches + Custom Color Picker -->
           <div>
             <div class="text-xs font-semibold mb-2 opacity-80">ألوان متناغمة مع حالتك + لون مخصص:</div>
             <div class="flex flex-wrap items-center gap-2.5">
@@ -1627,7 +1444,6 @@
             </div>
           </div>
 
-          <!-- Tools: Single-Tap Fill, Freehand Brush, Eraser -->
           <div class="grid grid-cols-3 gap-2">
             <button
               type="button"
@@ -1664,7 +1480,6 @@
             </button>
           </div>
 
-          <!-- Living Textures -->
           <div>
             <div class="text-xs font-semibold mb-2 opacity-80">خامات الألوان الحيّة:</div>
             <div class="grid grid-cols-3 gap-2">
@@ -1688,7 +1503,6 @@
             </div>
           </div>
 
-          <!-- Brush Size & Undo/Reset Actions -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <label class="flex items-center gap-2 text-xs flex-1 min-w-[140px]">
               <span>سمك الفرشاة:</span>
@@ -1719,7 +1533,6 @@
             </div>
           </div>
 
-          <!-- Breathing Pacer & Offline Nature Sounds -->
           <div class="border-t border-[var(--border-soft)] pt-3 space-y-3">
             <div class="flex items-center justify-between gap-3 surface-subtle rounded-xl p-2.5">
               <div class="flex items-center gap-3">
@@ -1742,7 +1555,6 @@
             </div>
           </div>
 
-          <!-- Save to Athari & Gift Card CTA -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
             <button
               type="button"
@@ -2014,7 +1826,6 @@
         `;
       }
 
-      // Pages 3–7: 5 Interactive Coloring Pages
       if (page >= 3 && page <= 7) {
         const pageConfig = {
           3: {
@@ -2101,7 +1912,6 @@
         `;
       }
 
-      // Pages 8–10: 3 "نصف رسمة — أكمل النصف الثاني" Pages
       if (page >= 8 && page <= 10) {
         const halfConfigByPage = {
           8: {
@@ -2151,9 +1961,7 @@
         `;
       }
 
-      // Pages 11–12: 2 "إكمال النص الآخر" Pages
       if (page === 11 || page === 12) {
-        const svgKey = page === 11 ? 'openDoorway' : 'steppingStonesBook';
         const textData = state.textCompletions[page];
 
         return `
@@ -2203,7 +2011,6 @@
         `;
       }
 
-      // Page 13: 5-Minute Challenge with 4 mini-motifs on one sheet & 5-minute countdown timer
       if (page === 13) {
         const mins = Math.floor(state.challenge5Min.secondsLeft / 60);
         const secs = state.challenge5Min.secondsLeft % 60;
@@ -2256,7 +2063,6 @@
         `;
       }
 
-      // Page 14: Mood Journey Tracker & Gift Card Maker
       if (page === 14) {
         const beforeMood = MOODS.find(m => m.id === state.mood) || MOODS[0];
         const afterMood = MOODS.find(m => m.id === state.postMood) || MOODS[0];
@@ -2423,7 +2229,6 @@
         `;
       }
 
-      // Page 15: "أثري" (Athari) Archive
       if (page === 15) {
         return `
           <div class="space-y-5">
