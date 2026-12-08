@@ -161,9 +161,9 @@
 
   <!-- Top Navigation & Status Bar -->
   <header class="w-full max-w-4xl lg:max-w-5xl flex flex-wrap items-center justify-between gap-2 mb-2 px-1 z-30">
-    <div class="flex items-center gap-2 bg-[#4E1D26] border-2 border-[#D5AB63] text-[#FDF4E3] px-3.5 sm:px-4 py-1.5 rounded-full shadow-lg">
-      <span class="text-[#E8C474] text-sm">🌿</span>
-      <h1 class="font-extrabold text-xs sm:text-sm tracking-wide">دفتر استعادة التركيز</h1>
+    <div class="flex items-center gap-2 bg-[#4E1D26] border-2 border-[#D5AB63] text-[#FDF4E3] px-3 py-1 rounded-full shadow-lg">
+      <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20260%2080%22%20width%3D%22260%22%20height%3D%2280%22%3E%3Crect%20width%3D%22260%22%20height%3D%2280%22%20rx%3D%2214%22%20fill%3D%22%23F6EFE1%22%20stroke%3D%22%23D5AB63%22%20stroke-width%3D%222%22/%3E%3Ctext%20x%3D%2286%22%20y%3D%2249%22%20text-anchor%3D%22middle%22%20fill%3D%22%237A1C24%22%20font-family%3D%22Tajawal%2C%20Amiri%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%3E%D8%BA%D8%A7%D9%8A%D8%A9%3C/text%3E%3Cline%20x1%3D%22125%22%20y1%3D%2240%22%20x2%3D%22152%22%20y2%3D%2240%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M152%2C40%20C158%2C25%20170%2C22%20174%2C34%20C178%2C24%20192%2C26%20190%2C40%20C198%2C44%20195%2C58%20182%2C56%20C176%2C62%20162%2C60%20160%2C48%20C153%2C48%20150%2C44%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M152%2C40%20C145%2C28%20136%2C28%20138%2C38%20C144%2C41%20150%2C41%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%221.8%22/%3E%3Cpath%20d%3D%22M152%2C40%20C145%2C52%20136%2C52%20138%2C42%20C144%2C39%20150%2C39%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%221.8%22/%3E%3C/svg%3E" alt="شعار غاية" onerror="this.style.display='none'" class="h-6 sm:h-7 w-auto rounded-lg object-contain bg-[#F6EFE1] px-1" />
+      <h1 class="font-extrabold text-xs sm:text-sm tracking-wide">دفتر استعادة التركيز • غاية</h1>
       <span id="pwaStatusBadge" class="hidden sm:inline-flex items-center gap-1 bg-white/15 text-[#F8E396] text-[10px] font-bold px-2 py-0.5 rounded-full">
         PWA جاهز
       </span>
@@ -408,6 +408,9 @@
     /*************************************************************************
      * 3. STATE & FULL LOCALSTORAGE PERSISTENCE (Exact 16 Pages)
      *************************************************************************/
+    
+    const GAYA_LOGO_SRC = "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20260%2080%22%20width%3D%22260%22%20height%3D%2280%22%3E%3Crect%20width%3D%22260%22%20height%3D%2280%22%20rx%3D%2214%22%20fill%3D%22%23F6EFE1%22%20stroke%3D%22%23D5AB63%22%20stroke-width%3D%222%22/%3E%3Ctext%20x%3D%2286%22%20y%3D%2249%22%20text-anchor%3D%22middle%22%20fill%3D%22%237A1C24%22%20font-family%3D%22Tajawal%2C%20Amiri%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%3E%D8%BA%D8%A7%D9%8A%D8%A9%3C/text%3E%3Cline%20x1%3D%22125%22%20y1%3D%2240%22%20x2%3D%22152%22%20y2%3D%2240%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M152%2C40%20C158%2C25%20170%2C22%20174%2C34%20C178%2C24%20192%2C26%20190%2C40%20C198%2C44%20195%2C58%20182%2C56%20C176%2C62%20162%2C60%20160%2C48%20C153%2C48%20150%2C44%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M152%2C40%20C145%2C28%20136%2C28%20138%2C38%20C144%2C41%20150%2C41%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%221.8%22/%3E%3Cpath%20d%3D%22M152%2C40%20C145%2C52%20136%2C52%20138%2C42%20C144%2C39%20150%2C39%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%221.8%22/%3E%3C/svg%3E";
+
     const STORAGE_KEY = 'focus_recovery_notebook_pwa_v16';
 
     // Exact 16-page sequence: Page 15 = لوحة التقدم, Page 16 = ظرف المكافأة
@@ -1039,13 +1042,14 @@
         <div class="rounded-2xl p-3 sm:p-5 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between relative overflow-hidden"
           style="background: radial-gradient(circle at 25% 20%, rgba(255, 226, 168, 0.2), transparent 52%), linear-gradient(145deg, #5E3B26 0%, #3E2416 100%);">
 
-          <div class="flex items-center justify-between gap-2 z-10 mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 z-10 mb-2">
             <span class="bg-[#4E1D26] border border-[#D5AB63] text-[#FDF4E3] px-3.5 py-1 rounded-full text-xs font-extrabold shadow">
-              01 • الغلاف
+              01 • الغلاف • مشروع غاية
             </span>
-            <span class="bg-[#F9F4E8]/95 border border-[#D4BC98] text-[#4A2E20] px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold shadow">
-              تطبيق دفتر تفاعلي • ١٦ صفحة
-            </span>
+            <div class="inline-flex items-center gap-2 bg-[#FFFDF8]/95 border border-[#D4BC98] text-[#4A2E20] px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold shadow">
+              <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20260%2080%22%20width%3D%22260%22%20height%3D%2280%22%3E%3Crect%20width%3D%22260%22%20height%3D%2280%22%20rx%3D%2214%22%20fill%3D%22%23F6EFE1%22%20stroke%3D%22%23D5AB63%22%20stroke-width%3D%222%22/%3E%3Ctext%20x%3D%2286%22%20y%3D%2249%22%20text-anchor%3D%22middle%22%20fill%3D%22%237A1C24%22%20font-family%3D%22Tajawal%2C%20Amiri%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%3E%D8%BA%D8%A7%D9%8A%D8%A9%3C/text%3E%3Cline%20x1%3D%22125%22%20y1%3D%2240%22%20x2%3D%22152%22%20y2%3D%2240%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M152%2C40%20C158%2C25%20170%2C22%20174%2C34%20C178%2C24%20192%2C26%20190%2C40%20C198%2C44%20195%2C58%20182%2C56%20C176%2C62%20162%2C60%20160%2C48%20C153%2C48%20150%2C44%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M152%2C40%20C145%2C28%20136%2C28%20138%2C38%20C144%2C41%20150%2C41%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%221.8%22/%3E%3Cpath%20d%3D%22M152%2C40%20C145%2C52%20136%2C52%20138%2C42%20C144%2C39%20150%2C39%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%221.8%22/%3E%3C/svg%3E" alt="شعار غاية" onerror="this.style.display='none'" class="h-5 w-auto rounded object-contain" />
+              <span>غاية</span>
+            </div>
           </div>
 
           <div class="my-auto mx-auto w-full max-w-2xl z-10">
@@ -1089,16 +1093,19 @@
                   </span>
                 </div>
 
-                <div class="my-auto mx-auto w-full max-w-xs sm:max-w-sm bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-4 sm:p-6 text-center shadow-md z-10">
-                  <div class="text-2xl mb-1">📖</div>
+                <div class="my-auto mx-auto w-full max-w-xs sm:max-w-sm bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-4 sm:p-5 text-center shadow-md z-10">
+                  <div class="flex justify-center mb-2">
+                    <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20260%2080%22%20width%3D%22260%22%20height%3D%2280%22%3E%3Crect%20width%3D%22260%22%20height%3D%2280%22%20rx%3D%2214%22%20fill%3D%22%23F6EFE1%22%20stroke%3D%22%23D5AB63%22%20stroke-width%3D%222%22/%3E%3Ctext%20x%3D%2286%22%20y%3D%2249%22%20text-anchor%3D%22middle%22%20fill%3D%22%237A1C24%22%20font-family%3D%22Tajawal%2C%20Amiri%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%3E%D8%BA%D8%A7%D9%8A%D8%A9%3C/text%3E%3Cline%20x1%3D%22125%22%20y1%3D%2240%22%20x2%3D%22152%22%20y2%3D%2240%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M152%2C40%20C158%2C25%20170%2C22%20174%2C34%20C178%2C24%20192%2C26%20190%2C40%20C198%2C44%20195%2C58%20182%2C56%20C176%2C62%20162%2C60%20160%2C48%20C153%2C48%20150%2C44%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M152%2C40%20C145%2C28%20136%2C28%20138%2C38%20C144%2C41%20150%2C41%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%221.8%22/%3E%3Cpath%20d%3D%22M152%2C40%20C145%2C52%20136%2C52%20138%2C42%20C144%2C39%20150%2C39%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%221.8%22/%3E%3C/svg%3E" alt="شعار غاية" onerror="this.style.display='none'" class="h-12 sm:h-14 w-auto rounded-xl object-contain" />
+                  </div>
+                  <div class="text-[11px] font-extrabold text-[#7A222E] tracking-wide mb-0.5">مشروع غاية</div>
                   <h2 class="font-serif font-bold text-2xl sm:text-4xl text-[#3E2416] leading-snug">
                     دفتر استعادة التركيز
                   </h2>
-                  <div class="w-24 h-0.5 bg-gradient-to-r from-transparent via-[#C99B42] to-transparent mx-auto my-3"></div>
-                  <p class="text-xs text-[#6E4B35] mb-4 leading-relaxed">
+                  <div class="w-24 h-0.5 bg-gradient-to-r from-transparent via-[#C99B42] to-transparent mx-auto my-2.5"></div>
+                  <p class="text-xs text-[#6E4B35] mb-3.5 leading-relaxed">
                     ١٦ صفحة تفاعلية للتخطيط الهادئ، مؤقت التركيز، وتفريغ المشتتات
                   </p>
-                  <button onclick="goToPage(2)" class="btn-cozy bg-[#6E2835] hover:bg-[#571D28] text-[#FDF4E3] border border-[#D5AB63] px-6 py-2.5 rounded-full text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
+                  <button onclick="goToPage(2)" class="btn-cozy bg-[#6E2835] hover:bg-[#571D28] text-[#FDF4E3] border border-[#D5AB63] px-6 py-2 rounded-full text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
                     <span>افتح الدفتر</span>
                     <span>❮</span>
                   </button>
@@ -1117,8 +1124,9 @@
             </div>
           </div>
 
-          <div class="text-center text-[#F4DFB6]/85 text-xs mt-2">
-            اضغط على <strong>«افتح الدفتر»</strong> للبدء من صفحة 02 أو اختر أي صفحة من الفهرس
+          <div class="mt-2 bg-[#2B170D]/75 border border-[#D5AB63]/55 rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-[#F4DFB6] z-10">
+            <span class="font-bold text-[#F8E396]">للمزيد من الدفاتر التفاعلية لدى غاية</span>
+            <span>© جميع حقوق النشر محفوظة — مشروع غاية</span>
           </div>
         </div>
       `;
@@ -2631,6 +2639,17 @@
                 <input type="text" value="${escapeHtml(state.outroCustomVoucher)}" placeholder="اكتب مكافأة ختامية خاصة بك..."
                   oninput="state.outroCustomVoucher=this.value; saveState();"
                   class="w-full bg-white/90 border border-[#CBB089] rounded-lg px-2.5 py-1 text-xs focus:outline-none" />
+              </div>
+
+              <div class="bg-[#FFFDF8] border border-[#CBB089] rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20260%2080%22%20width%3D%22260%22%20height%3D%2280%22%3E%3Crect%20width%3D%22260%22%20height%3D%2280%22%20rx%3D%2214%22%20fill%3D%22%23F6EFE1%22%20stroke%3D%22%23D5AB63%22%20stroke-width%3D%222%22/%3E%3Ctext%20x%3D%2286%22%20y%3D%2249%22%20text-anchor%3D%22middle%22%20fill%3D%22%237A1C24%22%20font-family%3D%22Tajawal%2C%20Amiri%2C%20sans-serif%22%20font-size%3D%2230%22%20font-weight%3D%22800%22%3E%D8%BA%D8%A7%D9%8A%D8%A9%3C/text%3E%3Cline%20x1%3D%22125%22%20y1%3D%2240%22%20x2%3D%22152%22%20y2%3D%2240%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M152%2C40%20C158%2C25%20170%2C22%20174%2C34%20C178%2C24%20192%2C26%20190%2C40%20C198%2C44%20195%2C58%20182%2C56%20C176%2C62%20162%2C60%20160%2C48%20C153%2C48%20150%2C44%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M152%2C40%20C145%2C28%20136%2C28%20138%2C38%20C144%2C41%20150%2C41%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%221.8%22/%3E%3Cpath%20d%3D%22M152%2C40%20C145%2C52%20136%2C52%20138%2C42%20C144%2C39%20150%2C39%20152%2C40%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%221.8%22/%3E%3C/svg%3E" alt="شعار غاية" onerror="this.style.display='none'" class="h-8 w-auto rounded-lg object-contain" />
+                  <div class="text-right">
+                    <div class="text-xs font-extrabold text-[#4E1D26]">للمزيد من الدفاتر التفاعلية لدى غاية</div>
+                    <div class="text-[10px] text-[#6E4B35]">© جميع حقوق النشر محفوظة — غاية</div>
+                  </div>
+                </div>
+                <button onclick="goToPage(1)" class="text-xs font-extrabold text-[#6E2835] underline shrink-0">الغلاف</button>
               </div>
             </div>
           </div>
