@@ -594,77 +594,77 @@
 
           <path d="M555,146 C525,118 580,88 550,58" />
           <path d="M625,146 C595,118 650,88 620,58" />
-          <path d="M465,184 L710,184 C710,278 660,324 588,324 C515,324 465,278 465,184 Z" />
-          <ellipse cx="588" cy="184" rx="122" ry="22" />
-          <path d="M710,204 C768,204 772,276 698,286" />
-          <ellipse cx="588" cy="348" rx="162" ry="24" />
-
-          <path d="M205,505 C115,515 60,595 80,680 C100,765 185,808 275,784 C215,760 175,704 182,638 C190,572 230,528 205,505 Z" />
-          <polygon points="285,562 295,581 318,584 301,599 305,621 285,610 265,621 269,599 252,584 275,581" />
-          <polygon points="325,666 333,682 352,684 338,696 341,714 325,705 309,714 312,696 298,684 317,682" />
-          <polygon points="245,714 251,726 266,728 255,738 258,752 245,745 232,752 235,738 224,728 239,726" />
-
-          <path d="M585,695 L585,524" />
-          <path d="M585,524 C548,488 508,506 508,540 C535,568 572,550 585,524 Z" />
-          <path d="M585,606 C528,570 468,586 458,630 C505,658 556,640 585,606 Z" />
-          <path d="M585,606 C642,570 702,586 712,630 C665,658 614,640 585,606 Z" />
-          <rect x="488" y="695" width="194" height="32" rx="8" />
-          <path d="M504,727 L666,727 L646,808 C642,820 628,826 612,826 L558,826 C542,826 528,820 524,808 Z" />
-        </g>
-      </svg>`
-    };
-
-    // Map each of the 10 drawings to local relative folder paths with fallbacks
+    // Map each of the 10 drawings to Art/drawings/drawing-XX.PNG first, with smart fallbacks
     const LOCAL_DRAWING_SOURCES = {
       fourPanelMiniSheet: [
+        'Art/drawings/drawing-01.PNG',
+        './drawings/drawing-01.PNG',
+        'Art/drawings/drawing-01.png',
         './drawings/drawing-01.png',
-        './assets/drawings/drawing-01.png',
-        './images/drawing-01.png'
+        'https://raw.githubusercontent.com/youvsrobo/youvsrobo-site/main/Art/drawings/drawing-01.PNG'
       ],
       nightLantern: [
+        'Art/drawings/drawing-02.PNG',
+        './drawings/drawing-02.PNG',
+        'Art/drawings/drawing-02.png',
         './drawings/drawing-02.png',
-        './assets/drawings/drawing-02.png',
-        './images/drawing-02.png'
+        'https://raw.githubusercontent.com/youvsrobo/youvsrobo-site/main/Art/drawings/drawing-02.PNG'
       ],
       spiralMandala: [
+        'Art/drawings/drawing-03.PNG',
+        './drawings/drawing-03.PNG',
+        'Art/drawings/drawing-03.png',
         './drawings/drawing-03.png',
-        './assets/drawings/drawing-03.png',
-        './images/drawing-03.png'
+        'https://raw.githubusercontent.com/youvsrobo/youvsrobo-site/main/Art/drawings/drawing-03.PNG'
       ],
       sunriseRiver: [
+        'Art/drawings/drawing-04.PNG',
+        './drawings/drawing-04.PNG',
+        'Art/drawings/drawing-04.png',
         './drawings/drawing-04.png',
-        './assets/drawings/drawing-04.png',
-        './images/drawing-04.png'
+        'https://raw.githubusercontent.com/youvsrobo/youvsrobo-site/main/Art/drawings/drawing-04.PNG'
       ],
       floralBouquet: [
+        'Art/drawings/drawing-05.PNG',
+        './drawings/drawing-05.PNG',
+        'Art/drawings/drawing-05.png',
         './drawings/drawing-05.png',
-        './assets/drawings/drawing-05.png',
-        './images/drawing-05.png'
+        'https://raw.githubusercontent.com/youvsrobo/youvsrobo-site/main/Art/drawings/drawing-05.PNG'
       ],
       floralFrame: [
+        'Art/drawings/drawing-06.PNG',
+        './drawings/drawing-06.PNG',
+        'Art/drawings/drawing-06.png',
         './drawings/drawing-06.png',
-        './assets/drawings/drawing-06.png',
-        './images/drawing-06.png'
+        'https://raw.githubusercontent.com/youvsrobo/youvsrobo-site/main/Art/drawings/drawing-06.PNG'
       ],
       openDoorway: [
+        'Art/drawings/drawing-07.PNG',
+        './drawings/drawing-07.PNG',
+        'Art/drawings/drawing-07.png',
         './drawings/drawing-07.png',
-        './assets/drawings/drawing-07.png',
-        './images/drawing-07.png'
+        'https://raw.githubusercontent.com/youvsrobo/youvsrobo-site/main/Art/drawings/drawing-07.PNG'
       ],
       steppingStonesBook: [
+        'Art/drawings/drawing-08.PNG',
+        './drawings/drawing-08.PNG',
+        'Art/drawings/drawing-08.png',
         './drawings/drawing-08.png',
-        './assets/drawings/drawing-08.png',
-        './images/drawing-08.png'
+        'https://raw.githubusercontent.com/youvsrobo/youvsrobo-site/main/Art/drawings/drawing-08.PNG'
       ],
       halfFlowerAxis: [
+        'Art/drawings/drawing-09.PNG',
+        './drawings/drawing-09.PNG',
+        'Art/drawings/drawing-09.png',
         './drawings/drawing-09.png',
-        './assets/drawings/drawing-09.png',
-        './images/drawing-09.png'
+        'https://raw.githubusercontent.com/youvsrobo/youvsrobo-site/main/Art/drawings/drawing-09.PNG'
       ],
       halfCupAxis: [
+        'Art/drawings/drawing-10.PNG',
+        './drawings/drawing-10.PNG',
+        'Art/drawings/drawing-10.png',
         './drawings/drawing-10.png',
-        './assets/drawings/drawing-10.png',
-        './images/drawing-10.png'
+        'https://raw.githubusercontent.com/youvsrobo/youvsrobo-site/main/Art/drawings/drawing-10.PNG'
       ]
     };
 
@@ -1042,12 +1042,25 @@
     // =========================================================================
     // INTERACTIVE CANVAS ENGINE
     // =========================================================================
+    function updateDrawingStatusBadge(message, isFallback = false) {
+      const badge = document.getElementById('drawingSourceStatus');
+      if (!badge) return;
+      badge.textContent = message;
+      badge.className = isFallback
+        ? 'mt-2 text-[11px] px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 flex items-center justify-between gap-2'
+        : 'mt-2 text-[11px] px-3 py-1.5 rounded-xl bg-teal-600/10 text-teal-800 dark:text-teal-200 border border-teal-600/25 flex items-center justify-between gap-2';
+    }
+
     function loadArtworkSourceImage(svgKey, onLoaded, onFallbackSvg) {
       const candidates = LOCAL_DRAWING_SOURCES[svgKey] || [];
       let index = 0;
 
       const tryNext = () => {
         if (index >= candidates.length) {
+          updateDrawingStatusBadge(
+            'تعذّر العثور على صورة خارجية في Art/drawings/ أو ./drawings/ — تم تفعيل الرسم الداخلي تلقائياً. تأكد من وجود الملفات باسم drawing-01.PNG حتى drawing-10.PNG داخل مجلد Art/drawings/.',
+            true
+          );
           if (typeof onFallbackSvg === 'function') {
             onFallbackSvg();
           }
@@ -1055,7 +1068,11 @@
         }
         const src = candidates[index++];
         const img = new Image();
+        if (/^https?:\/\//i.test(src)) {
+          img.crossOrigin = 'anonymous';
+        }
         img.onload = () => {
+          updateDrawingStatusBadge(`تم تحميل الرسمة من: ${src}`, false);
           onLoaded(img, src);
         };
         img.onerror = () => {
@@ -1324,17 +1341,21 @@
           lCtx.drawImage(sourceImg, 0, 0, targetWidth, targetHeight);
         }
 
-        const imgData = lCtx.getImageData(0, 0, targetWidth, targetHeight);
-        const d = imgData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) {
-            d[i + 3] = 0;
+        try {
+          const imgData = lCtx.getImageData(0, 0, targetWidth, targetHeight);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) {
+              d[i + 3] = 0;
+            }
           }
+          lCtx.putImageData(imgData, 0, 0);
+        } catch (_) {
+          // Keep drawn line art visible even if remote canvas pixels are CORS-restricted
         }
-        lCtx.putImageData(imgData, 0, 0);
       };
 
-      // Automatically load from ./drawings/drawing-01.png .. drawing-10.png (with fallbacks)
+      // Automatically load from Art/drawings/drawing-01.PNG .. drawing-10.PNG (with fallbacks)
       loadArtworkSourceImage(
         svgKey,
         (localImg, resolvedSrc) => {
@@ -2068,6 +2089,9 @@
                   <div id="artworkSvgOverlay" class="artwork-svg-layer"></div>
                   <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board opacity-0 z-10"></canvas>
                 </div>
+                <div id="drawingSourceStatus" class="mt-2 text-[11px] px-3 py-1.5 rounded-xl surface-subtle text-[var(--text-secondary)]">
+                  جاري التحقق من المسار Art/drawings/...
+                </div>
               </div>
               <div class="lg:col-span-5">
                 ${renderColoringStudioToolbar()}
@@ -2112,7 +2136,10 @@
                   <div id="artworkSvgOverlay" class="artwork-svg-layer"></div>
                   <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board opacity-0 z-10"></canvas>
                 </div>
-                <p class="text-xs text-[var(--text-secondary)] mt-2.5 text-center">
+                <div id="drawingSourceStatus" class="mt-2 text-[11px] px-3 py-1.5 rounded-xl surface-subtle text-[var(--text-secondary)]">
+                  جاري التحقق من المسار Art/drawings/...
+                </div>
+                <p class="text-xs text-[var(--text-secondary)] mt-2 text-center">
                   اختر «تظليل حر 🖌️» لإكمال الخطوط الناقصة، ثم اختر «لمسة واحدة 🪣» لتلوين المساحات.
                 </p>
               </div>
@@ -2164,6 +2191,9 @@
                     ${escapeHtml(textData.userText || textData.promptStarter)}
                   </div>
                 </div>
+                <div id="drawingSourceStatus" class="mt-2 text-[11px] px-3 py-1.5 rounded-xl surface-subtle text-[var(--text-secondary)]">
+                  جاري التحقق من المسار Art/drawings/...
+                </div>
               </div>
               <div class="lg:col-span-5">
                 ${renderColoringStudioToolbar()}
@@ -2213,6 +2243,9 @@
                   <canvas id="coloringLayerCanvas" class="w-full h-full block"></canvas>
                   <div id="artworkSvgOverlay" class="artwork-svg-layer"></div>
                   <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board opacity-0 z-10"></canvas>
+                </div>
+                <div id="drawingSourceStatus" class="mt-2 text-[11px] px-3 py-1.5 rounded-xl surface-subtle text-[var(--text-secondary)]">
+                  جاري التحقق من المسار Art/drawings/...
                 </div>
               </div>
               <div class="lg:col-span-5">
