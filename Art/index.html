@@ -1,0 +1,2779 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>غاية | لكل اختيار غاية — الدفتر التفاعلي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f8f5ef;
+      --bg-card: #ffffff;
+      --bg-subtle: #efeae0;
+      --text-primary: #172554;
+      --text-secondary: #475569;
+      --border-soft: rgba(23, 37, 84, 0.12);
+      --accent-primary: #1e3a8a;
+      --accent-secondary: #0d9488;
+      --accent-warm: #c86d51;
+      --shadow-soft: 0 12px 32px -8px rgba(23, 37, 84, 0.10);
+    }
+
+    body.night-mode {
+      --bg-page: #141210;
+      --bg-card: #1f1b18;
+      --bg-subtle: #29231f;
+      --text-primary: #f5efe6;
+      --text-secondary: #cbbba8;
+      --border-soft: rgba(245, 239, 230, 0.14);
+      --accent-primary: #60a5fa;
+      --accent-secondary: #2dd4bf;
+      --accent-warm: #e08265;
+      --shadow-soft: 0 14px 36px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      margin: 0;
+      min-height: 100vh;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    .font-editorial {
+      font-family: 'Amiri', serif;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+
+    .canvas-board {
+      touch-action: none;
+      background-color: transparent;
+      border-radius: 1rem;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08), 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .artwork-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .artwork-svg-layer img,
+    .artwork-svg-layer svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Release & Fold animations */
+    @keyframes foldAway {
+      0% {
+        transform: perspective(700px) rotateX(0deg) scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: perspective(700px) rotateX(68deg) scale(0.82) translateY(18px);
+        opacity: 0.7;
+      }
+      100% {
+        transform: perspective(700px) rotateX(90deg) scale(0.4) translateY(-60px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes sailBoat {
+      0% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+      35% {
+        transform: translate(-35px, -24px) rotate(-6deg) scale(0.95);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-240px, -110px) rotate(-14deg) scale(0.45);
+        opacity: 0;
+      }
+    }
+
+    @keyframes flyBird {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+      40% {
+        transform: translate(-45px, -40px) rotate(-8deg) scale(0.95);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-260px, -170px) rotate(-18deg) scale(0.4);
+        opacity: 0;
+      }
+    }
+
+    .anim-fold {
+      animation: foldAway 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .anim-boat {
+      animation: sailBoat 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .anim-bird {
+      animation: flyBird 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Breathing Pacer animation */
+    @keyframes breatheCycle {
+      0%, 100% {
+        transform: scale(0.72);
+        opacity: 0.65;
+      }
+      40% {
+        transform: scale(1.12);
+        opacity: 1;
+      }
+      60% {
+        transform: scale(1.12);
+        opacity: 0.95;
+      }
+    }
+
+    .breathe-circle {
+      animation: breatheCycle 8s ease-in-out infinite;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="selection:bg-teal-600/20">
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <!-- Release & Fold Modal -->
+  <div id="releaseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="surface-card w-full max-w-lg rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+      <div class="flex items-center justify-between border-b border-[var(--border-soft)] pb-3 mb-4">
+        <div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-600/15 text-teal-700 dark:text-teal-300">تفريغ وطيّ</span>
+          <h3 class="text-lg font-bold mt-1">صفحة التفريغ والطيّ (Release &amp; Fold)</h3>
+        </div>
+        <button type="button" onclick="closeReleaseModal()" class="p-2 rounded-xl surface-subtle hover:opacity-80 transition" aria-label="إغلاق">
+          ✕
+        </button>
+      </div>
+
+      <div id="releaseAnimatedContainer" class="space-y-4">
+        <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+          اكتب ما يثقل ذهنك أو ارسم خربشة سريعة لتفريغ التوتر، ثم اختر كيف تطويه وتطلقه بعيداً قبل العودة للوحة.
+        </p>
+
+        <textarea
+          id="releaseTextInput"
+          rows="3"
+          placeholder="اكتب فكرة تشغلك أو شعوراً تود تركه هنا..."
+          class="w-full rounded-2xl p-3.5 text-sm surface-subtle focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none"
+        ></textarea>
+
+        <div class="relative rounded-2xl overflow-hidden bg-white border border-slate-200">
+          <canvas id="releaseScribbleCanvas" class="w-full h-36 block touch-none"></canvas>
+          <button
+            type="button"
+            onclick="clearReleaseScribble()"
+            class="absolute top-2 left-2 text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium"
+          >
+            مسح الخربشة
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <button
+            type="button"
+            onclick="triggerReleaseAnimation('fold')"
+            class="py-2.5 px-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center justify-center gap-1.5"
+          >
+            <span>📄</span>
+            <span>طيّ وإخفاء</span>
+          </button>
+          <button
+            type="button"
+            onclick="triggerReleaseAnimation('boat')"
+            class="py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center justify-center gap-1.5"
+          >
+            <span>⛵</span>
+            <span>حوّل إلى قارب</span>
+          </button>
+          <button
+            type="button"
+            onclick="triggerReleaseAnimation('bird')"
+            class="py-2.5 px-3 rounded-xl bg-[#c86d51] hover:opacity-90 text-white text-xs sm:text-sm font-semibold shadow transition flex items-center justify-center gap-1.5"
+          >
+            <span>🕊️</span>
+            <span>أطلق كطائر</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="releaseConfirmation" class="hidden text-center py-8 space-y-3">
+        <div id="releaseSymbol" class="text-5xl">🕊️</div>
+        <h4 class="text-lg font-bold">تم إطلاق الفكرة بسلام</h4>
+        <p class="text-sm text-[var(--text-secondary)]">مساحتك الآن أخف وأكثر صفاءً للعودة إلى لوحتك.</p>
+        <button
+          type="button"
+          onclick="closeReleaseModal()"
+          class="mt-2 px-5 py-2.5 rounded-xl bg-blue-900 text-white text-sm font-semibold"
+        >
+          العودة إلى اللوحة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-xl border border-white/15"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * GHAYAH | EVERY CHOICE HAS A PURPOSE — 15-PAGE INTERACTIVE PWA
+     * =========================================================================
+     * Single-file Arabic RTL interactive journal & coloring studio with:
+     * - 15 exact pages (Cover & Identity, Intention & Mood, 5 Interactive Coloring
+     *   sheets matching the uploaded artworks, 3 Half-Drawing completion sheets,
+     *   2 Open Text & Scene completion sheets with live scroll text overlay,
+     *   1 5-Minute Challenge sheet with 4 mini-motifs & timer, Mood Journey +
+     *   Gift Card PNG maker, and "أثري" personal archive).
+     * - Mood-driven palettes + custom color picker, flood fill, freehand brush,
+     *   eraser, undo, and reset.
+     * - Living textures: watercolor, colored pencil grain, and gold foil.
+     * - Release & Fold modal + offline Web Audio API nature sounds.
+     */
+
+    const STORAGE_KEY = 'ghayah_journal_state_v2';
+
+    const ARTWORK_SVGS = {
+      // Page 3: Dense swirling spirals, hexagons, scalloped arcs, zigzags, circles & floral rosettes
+      spiralMandala: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
+        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Central large paisley spiral & layered collars -->
+          <path d="M402,505 C402,475 438,464 456,486 C482,518 452,572 404,578 C335,585 284,524 290,448 C298,358 388,302 478,314 C592,330 660,442 640,558 C618,688 486,772 352,752 C202,730 112,584 134,436 C156,280 300,174 458,186" />
+          <path d="M402,505 C385,518 372,502 382,485 C398,458 440,464 454,492 C474,534 438,592 388,592 C320,592 272,532 280,456 C288,368 376,312 468,324" stroke-width="3.6" />
+          <!-- Scalloped petals & beaded chain along central spiral -->
+          <path d="M290,448 C270,430 266,400 290,388 C280,364 294,338 320,334 C320,308 346,292 370,300 C380,276 410,270 430,288 C450,270 480,280 490,306 C516,302 538,322 534,348 C560,348 578,370 572,396" stroke-width="3.5" />
+          <circle cx="312" cy="516" r="13" /><circle cx="328" cy="545" r="13" /><circle cx="352" cy="568" r="13" /><circle cx="380" cy="582" r="13" /><circle cx="410" cy="584" r="13" /><circle cx="438" cy="574" r="13" /><circle cx="462" cy="554" r="13" />
+          <!-- Fine radial ribs & sawtooth/chevron bands -->
+          <path d="M348,430 L382,454 M372,400 L402,438 M406,380 L424,428 M444,374 L448,426 M480,380 L470,432 M514,400 L492,446 M542,428 L510,466 M562,464 L520,488 M572,504 L526,516" stroke-width="3" />
+          <path d="M325,368 L342,388 L356,362 L374,384 L388,358 L406,380 L420,356 L438,378 L454,356 L470,378 L488,358 L502,382 L520,364 L532,390" stroke-width="2.8" />
+          <!-- Top-right spiral with sawtooth & rib ornament -->
+          <path d="M622,198 C622,170 656,160 674,178 C698,204 674,248 634,252 C580,258 540,210 546,152 C554,82 624,36 696,46 C756,55 792,102 792,158" />
+          <path d="M546,152 L570,165 L550,179 L574,192 L556,206 L580,219 L564,234 L590,245 L580,262 L608,268" stroke-width="3" />
+          <path d="M595,85 L615,125 M635,72 L642,118 M675,78 L668,124 M712,98 L692,138 M740,128 L708,158" stroke-width="2.8" />
+          <!-- Top-left spiral & honeycomb lattice -->
+          <path d="M142,150 C142,124 174,114 190,134 C212,160 190,202 152,206 C100,212 64,166 68,112 C74,48 138,8 206,14" />
+          <polygon points="102,285 127,270 152,285 152,315 127,330 102,315" stroke-width="3" />
+          <polygon points="152,285 177,270 202,285 202,315 177,330 152,315" stroke-width="3" />
+          <polygon points="127,330 152,315 177,330 177,360 152,375 127,360" stroke-width="3" />
+          <polygon points="177,330 202,315 227,330 227,360 202,375 177,360" stroke-width="3" />
+          <polygon points="102,375 127,360 152,375 152,405 127,420 102,405" stroke-width="3" />
+          <!-- Bottom-left & bottom-right spirals -->
+          <path d="M182,742 C182,714 216,704 234,724 C256,750 234,794 196,798 C142,804 104,756 110,698 C116,628 186,584 258,594" />
+          <path d="M612,772 C612,744 646,734 664,754 C686,780 664,824 626,828 C572,834 534,786 540,728 C546,658 616,614 688,624" />
+          <!-- Detailed 6-petal rosettes in circles -->
+          <circle cx="292" cy="88" r="52" /><circle cx="292" cy="88" r="14" />
+          <path d="M292,36 C308,58 308,76 292,88 C276,76 276,58 292,36 Z M292,140 C308,118 308,100 292,88 C276,100 276,118 292,140 Z M246,62 C272,66 286,76 292,88 C278,94 260,90 246,62 Z M338,62 C312,66 298,76 292,88 C306,94 324,90 338,62 Z M246,114 C272,110 286,100 292,88 C278,82 260,86 246,114 Z M338,114 C312,110 298,100 292,88 C306,82 324,86 338,114 Z" stroke-width="3" />
+
+          <circle cx="712" cy="342" r="48" /><circle cx="712" cy="342" r="12" />
+          <path d="M712,294 L712,390 M670,318 L754,366 M754,318 L670,366" stroke-width="3.2" />
+
+          <circle cx="84" cy="512" r="50" /><circle cx="84" cy="512" r="13" />
+          <path d="M84,462 L84,562 M40,487 L128,537 M128,487 L40,537" stroke-width="3.2" />
+
+          <circle cx="432" cy="828" r="52" /><circle cx="432" cy="828" r="14" />
+          <path d="M432,776 L432,880 M387,802 L477,854 M477,802 L387,854" stroke-width="3.2" />
+        </g>
+      </svg>`,
+
+      // Page 4: Night tree with leaves, hanging lantern, crescent moon, star heart, hills, stepping stones, flowers & bottom ribbon
+      nightLantern: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
+        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Left curved tree trunk, bark lines & overhanging branches -->
+          <path d="M22,605 C82,510 116,378 102,216 C92,116 52,55 18,8" stroke-width="7.5" />
+          <path d="M132,548 C146,442 150,320 132,178" stroke-width="5.5" />
+          <path d="M55,380 C76,330 88,275 85,220 M68,475 C92,425 106,370 110,315" stroke-width="2.5" />
+          <path d="M106,292 C194,244 298,258 378,316 C288,320 200,340 116,392" stroke-width="5" />
+          <path d="M96,192 C175,116 288,88 406,112" stroke-width="5" />
+          <!-- Botanical leaves with midribs -->
+          <path d="M10,88 C42,60 80,70 90,105 C58,120 26,110 10,88 Z" /><line x1="22" y1="90" x2="78" y2="96" stroke-width="2.4" />
+          <path d="M52,38 C90,18 128,34 135,68 C102,82 68,66 52,38 Z" /><line x1="65" y1="42" x2="122" y2="58" stroke-width="2.4" />
+          <path d="M148,136 C188,108 226,124 232,158 C200,172 164,158 148,136 Z" /><line x1="160" y1="140" x2="218" y2="148" stroke-width="2.4" />
+          <path d="M218,88 C258,66 296,82 302,116 C270,128 235,114 218,88 Z" /><line x1="230" y1="92" x2="288" y2="104" stroke-width="2.4" />
+          <path d="M158,230 C198,204 234,220 240,252 C208,266 174,252 158,230 Z" /><line x1="170" y1="234" x2="226" y2="242" stroke-width="2.4" />
+          <path d="M306,240 C346,218 382,235 388,268 C356,280 322,265 306,240 Z" /><line x1="318" y1="244" x2="374" y2="256" stroke-width="2.4" />
+          <path d="M336,316 C375,296 408,316 412,348 C380,360 348,342 336,316 Z" /><line x1="348" y1="320" x2="398" y2="334" stroke-width="2.4" />
+          <path d="M16,230 C52,210 84,230 88,262 C58,274 26,256 16,230 Z" />
+          <path d="M10,335 C46,315 78,335 82,368 C52,380 20,362 10,335 Z" />
+          <!-- Hanging lantern with dome, panes & glow rays -->
+          <line x1="268" y1="272" x2="268" y2="332" /><circle cx="268" cy="338" r="7.5" />
+          <path d="M212,366 C212,338 324,338 324,366 L340,380 L196,380 Z" />
+          <rect x="212" y="380" width="112" height="78" rx="15" />
+          <line x1="250" y1="380" x2="250" y2="458" /><line x1="288" y1="380" x2="288" y2="458" />
+          <path d="M236,458 L268,486 L300,458 Z" />
+          <line x1="150" y1="395" x2="182" y2="401" /><line x1="147" y1="420" x2="180" y2="420" /><line x1="153" y1="445" x2="184" y2="439" />
+          <line x1="386" y1="395" x2="354" y2="401" /><line x1="389" y1="420" x2="356" y2="420" /><line x1="383" y1="445" x2="352" y2="439" />
+          <!-- Crescent moon & star-ringed heart -->
+          <path d="M432,92 C360,106 318,176 336,246 C354,316 426,352 495,332 C446,310 420,262 424,208 C428,156 462,115 432,92 Z" />
+          <path d="M602,162 C558,112 486,134 486,202 C486,266 602,336 602,336 C602,336 718,266 718,202 C718,134 646,112 602,162 Z" />
+          <polygon points="602,142 611,160 631,162 616,176 620,196 602,186 584,196 588,176 573,162 593,160" />
+          <polygon points="520,194 527,208 542,210 531,221 534,236 520,229 506,236 509,221 498,210 513,208" />
+          <polygon points="684,194 691,208 706,210 695,221 698,236 684,229 670,236 673,221 662,210 677,208" />
+          <polygon points="602,292 609,306 624,308 613,319 616,334 602,327 588,334 591,319 580,308 595,306" />
+          <polygon points="480,108 490,128 512,131 496,146 500,168 480,157 460,168 464,146 448,131 470,128" />
+          <polygon points="732,118 742,138 764,141 748,156 752,178 732,167 712,178 716,156 700,141 722,138" />
+          <polygon points="722,298 732,318 754,321 738,336 742,358 722,347 702,358 706,336 690,321 712,318" />
+          <circle cx="468" cy="185" r="7" /><circle cx="536" cy="118" r="7" /><circle cx="672" cy="118" r="7" /><circle cx="545" cy="272" r="7" /><circle cx="662" cy="272" r="7" />
+          <!-- Hills, bushes, stepping stones, lilies & daisies + ribbon banner -->
+          <path d="M0,535 C180,448 360,448 542,516 C652,482 732,490 800,518" />
+          <path d="M0,602 C215,520 445,535 800,620" />
+          <path d="M132,505 C152,468 212,468 232,505 C262,485 302,505 312,535" />
+          <path d="M532,495 C552,458 612,458 632,495 C662,475 712,485 732,515 C762,495 788,510 800,535" />
+          <ellipse cx="472" cy="568" rx="36" ry="11" /><ellipse cx="452" cy="600" rx="46" ry="13" /><ellipse cx="432" cy="636" rx="56" ry="15" /><ellipse cx="410" cy="680" rx="68" ry="18" />
+          <!-- Left lily -->
+          <path d="M122,638 C92,598 112,542 152,552 C142,590 142,618 122,638 Z" />
+          <path d="M122,638 C162,610 210,628 190,666 C162,656 142,646 122,638 Z" />
+          <path d="M122,638 C92,676 112,724 152,714 C142,684 142,656 122,638 Z" />
+          <circle cx="128" cy="638" r="11" />
+          <!-- Right lily -->
+          <path d="M682,638 C652,598 672,542 712,552 C702,590 702,618 682,638 Z" />
+          <path d="M682,638 C722,610 770,628 750,666 C722,656 702,646 682,638 Z" />
+          <path d="M682,638 C652,676 672,724 712,714 C702,684 702,656 682,638 Z" />
+          <circle cx="688" cy="638" r="11" />
+          <!-- Daisies -->
+          <circle cx="242" cy="628" r="22" /><circle cx="242" cy="628" r="7" />
+          <circle cx="582" cy="645" r="21" /><circle cx="582" cy="645" r="7" />
+          <!-- Bottom ribbon banner -->
+          <path d="M125,738 C285,706 515,706 675,738 L765,718 L732,792 L768,854 L675,834 C515,872 285,872 125,834 L32,854 L68,792 L32,718 Z" fill="#ffffff" />
+        </g>
+        <g fill="#475569" font-family="Cairo, sans-serif" font-size="21" font-weight="700" text-anchor="middle">
+          <text x="412" y="124">1</text><text x="602" y="236">1</text><text x="362" y="174">1</text><text x="202" y="328">1</text>
+          <text x="268" y="426">2</text><text x="382" y="206">2</text><text x="432" y="510">2</text><text x="432" y="642">2</text>
+          <text x="56" y="402">3</text><text x="192" y="516">3</text><text x="672" y="524">3</text><text x="132" y="644">3</text>
+        </g>
+      </svg>`,
+
+      // Page 5: Sunrise over mountain hills, flying bird, winding river with reeds & stones, flowers & ornate bottom cartouche
+      sunriseRiver: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
+        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Sun & rays -->
+          <path d="M305,345 A100,100 0 0,1 505,345" />
+          <line x1="405" y1="228" x2="405" y2="85" /><line x1="355" y1="238" x2="275" y2="105" /><line x1="312" y1="268" x2="175" y2="172" />
+          <line x1="455" y1="238" x2="535" y2="105" /><line x1="498" y1="268" x2="635" y2="172" />
+          <!-- Flying bird -->
+          <path d="M515,190 C540,158 582,158 602,178 L645,148 L622,188 C638,198 638,218 612,226 L568,234 C538,236 508,218 515,190 Z" />
+          <circle cx="536" cy="190" r="4" fill="#0f172a" />
+          <!-- Clouds, framing trees & layered mountain ridges -->
+          <path d="M295,132 C315,94 385,94 405,132 C435,114 485,124 495,155 L285,155 C275,142 282,134 295,132 Z" fill="#ffffff" />
+          <path d="M625,95 C645,66 705,66 725,95 C755,86 795,95 800,120 L615,120 C610,108 615,98 625,95 Z" fill="#ffffff" />
+          <path d="M0,468 C25,358 35,205 15,42" stroke-width="6.5" />
+          <path d="M25,210 C85,162 155,172 205,220" stroke-width="4.5" />
+          <path d="M0,375 L135,298 L255,345 L405,278 L565,345 L695,288 L800,345" />
+          <path d="M0,430 C140,392 270,402 405,430 C540,402 670,392 800,430" />
+          <!-- Winding river, cattails & smooth stones -->
+          <path d="M365,430 C315,492 475,545 385,612 C295,678 515,725 370,792" />
+          <path d="M445,430 C415,492 565,545 475,612 C385,678 595,725 455,792" />
+          <ellipse cx="88" cy="440" rx="12" ry="32" /><line x1="88" y1="472" x2="88" y2="592" />
+          <ellipse cx="132" cy="468" rx="10" ry="26" /><line x1="132" y1="494" x2="132" y2="602" />
+          <ellipse cx="678" cy="458" rx="10" ry="26" /><line x1="678" y1="484" x2="678" y2="602" />
+          <ellipse cx="725" cy="436" rx="12" ry="32" /><line x1="725" y1="468" x2="725" y2="592" />
+          <ellipse cx="235" cy="545" rx="50" ry="19" /><ellipse cx="195" cy="562" rx="32" ry="13" />
+          <ellipse cx="585" cy="574" rx="55" ry="20" /><ellipse cx="445" cy="648" rx="40" ry="14" />
+          <!-- Foreground flowers & ornate cartouche -->
+          <circle cx="115" cy="648" r="30" /><circle cx="115" cy="648" r="9" />
+          <circle cx="285" cy="686" r="22" /><circle cx="285" cy="686" r="7" />
+          <circle cx="545" cy="695" r="22" /><circle cx="545" cy="695" r="7" />
+          <circle cx="695" cy="648" r="30" /><circle cx="695" cy="648" r="9" />
+          <path d="M175,748 C225,720 575,720 625,748 C670,748 700,786 680,828 C700,870 670,908 625,908 C575,932 225,932 175,908 C130,908 100,870 120,828 C100,786 130,748 175,748 Z" fill="#ffffff" />
+          <path d="M192,764 C236,740 564,740 608,764 C646,764 672,795 656,828 C672,861 646,892 608,892 C564,912 236,912 192,892 C154,892 128,861 144,828 C128,795 154,764 192,764 Z" stroke-width="3.2" />
+        </g>
+        <g fill="#475569" font-family="Cairo, sans-serif" font-size="20" font-weight="700" text-anchor="middle">
+          <text x="405" y="316">1</text><text x="572" y="206">2</text>
+          <text x="155" y="345">3</text><text x="415" y="582">3</text><text x="235" y="552">3</text>
+        </g>
+      </svg>`,
+
+      // Page 6: Bouquet of roses, peonies & berries in a glass vase inside an ornate corner border
+      floralBouquet: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
+        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="32" y="28" width="736" height="888" rx="26" />
+          <path d="M32,108 C76,108 112,72 112,28 M768,108 C724,108 688,72 688,28 M32,836 C76,836 112,872 112,916 M768,836 C724,836 688,872 688,916" />
+          <path d="M400,28 L415,47 L400,66 L385,47 Z M400,916 L415,897 L400,878 L385,897 Z" />
+          <!-- Layered roses & peonies -->
+          <circle cx="400" cy="352" r="92" />
+          <path d="M366,352 C366,320 434,320 434,352 C434,388 376,398 356,365 C336,326 390,285 444,308" stroke-width="3.4" />
+          <circle cx="215" cy="342" r="80" />
+          <path d="M186,342 C186,316 244,316 244,342 C244,374 196,380 180,354" stroke-width="3.2" />
+          <circle cx="582" cy="228" r="92" />
+          <circle cx="315" cy="200" r="66" />
+          <path d="M145,134 C145,96 205,96 205,134 C205,162 175,178 175,178 C175,178 145,162 145,134 Z" />
+          <circle cx="252" cy="522" r="96" />
+          <circle cx="552" cy="512" r="84" />
+          <!-- Leaves & berry sprigs -->
+          <path d="M120,428 C168,402 210,422 220,452 C178,472 138,458 120,428 Z" />
+          <path d="M685,408 C638,382 595,402 585,432 C628,452 668,438 685,408 Z" />
+          <path d="M465,115 C505,78 555,88 565,126" /><circle cx="495" cy="96" r="5.5" /><circle cx="525" cy="88" r="5.5" /><circle cx="550" cy="102" r="5.5" />
+          <path d="M645,562 C695,590 725,638 705,686" /><circle cx="685" cy="600" r="5.5" /><circle cx="705" cy="634" r="5.5" /><circle cx="712" cy="666" r="5.5" />
+          <!-- Glass vase, water level & stems -->
+          <path d="M312,616 L488,616 C498,650 538,692 528,764 C518,830 478,860 400,860 C322,860 282,830 272,764 C262,692 302,650 312,616 Z" />
+          <ellipse cx="400" cy="616" rx="88" ry="15" />
+          <path d="M282,744 C340,730 460,730 518,744" />
+          <line x1="362" y1="622" x2="335" y2="832" /><line x1="392" y1="622" x2="388" y2="842" /><line x1="415" y1="622" x2="432" y2="840" /><line x1="445" y1="622" x2="478" y2="828" />
+          <path d="M135,836 C205,808 265,826 295,856 M665,836 C595,808 535,826 505,856" />
+        </g>
+      </svg>`,
+
+      // Page 7: Ornate floral rectangular frame border with corner lilies & central blooms
+      floralFrame: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
+        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="400" cy="198" r="54" /><circle cx="400" cy="198" r="18" />
+          <circle cx="255" cy="198" r="35" /><circle cx="545" cy="198" r="35" />
+          <circle cx="400" cy="746" r="54" /><circle cx="400" cy="746" r="18" />
+          <circle cx="255" cy="746" r="35" /><circle cx="545" cy="746" r="35" />
+          <circle cx="135" cy="472" r="50" /><circle cx="135" cy="472" r="16" />
+          <circle cx="665" cy="472" r="50" /><circle cx="665" cy="472" r="16" />
+          <circle cx="135" cy="224" r="38" /><circle cx="665" cy="224" r="38" />
+          <circle cx="135" cy="718" r="38" /><circle cx="665" cy="718" r="38" />
+          <path d="M75,78 C125,58 165,88 155,136 C115,136 85,116 75,78 Z" />
+          <path d="M725,78 C675,58 635,88 645,136 C685,136 715,116 725,78 Z" />
+          <path d="M75,866 C125,886 165,856 155,808 C115,808 85,828 75,866 Z" />
+          <path d="M725,866 C675,886 635,856 645,808 C685,808 715,828 725,866 Z" />
+          <path d="M135,128 C235,104 565,104 665,128 C695,224 695,720 665,816 C565,840 235,840 135,816 C105,720 105,224 135,128 Z" />
+          <path d="M175,166 C255,146 545,146 625,166 C650,242 650,702 625,778 C545,798 255,798 175,778 C150,702 150,242 175,166 Z" stroke-width="3.2" />
+          <path d="M400,58 L414,86 L400,114 L386,86 Z M400,886 L414,858 L400,830 L386,858 Z" />
+        </g>
+      </svg>`,
+
+      // Page 8: Half-flower along a vertical dotted symmetry axis
+      halfFlowerAxis: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
+        <g fill="none" stroke="#0f172a" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M400,68 C322,20 218,70 230,174 C148,164 102,244 148,328 C98,385 138,490 242,508 C272,584 355,602 400,584" />
+          <path d="M400,124 C345,96 285,130 295,194 C235,194 205,252 242,304" stroke-width="3.2" />
+          <path d="M400,250 C352,250 332,288 332,326 C332,364 352,402 400,402" />
+          <line x1="332" y1="326" x2="205" y2="232" /><ellipse cx="198" cy="227" rx="9" ry="5.5" transform="rotate(-38 198 227)" />
+          <line x1="332" y1="298" x2="235" y2="155" /><ellipse cx="230" cy="148" rx="9" ry="5.5" transform="rotate(-55 230 148)" />
+          <line x1="332" y1="352" x2="215" y2="430" /><ellipse cx="208" cy="435" rx="9" ry="5.5" transform="rotate(35 208 435)" />
+          <line x1="342" y1="376" x2="275" y2="524" /><ellipse cx="270" cy="531" rx="9" ry="5.5" transform="rotate(65 270 531)" />
+          <path d="M368,590 L368,916 L400,916" />
+          <path d="M368,742 C275,670 155,660 112,694 C155,770 275,788 368,742 Z" />
+          <path d="M135,697 L335,732" stroke-width="3.2" />
+          <path d="M368,842 C285,800 185,810 152,842 C195,896 295,896 368,842 Z" />
+          <path d="M172,842 L342,842" stroke-width="3.2" />
+          <line x1="400" y1="12" x2="400" y2="932" stroke-width="4.2" stroke-dasharray="2,10" />
+        </g>
+      </svg>`,
+
+      // Page 9: Half-ornate cup with rising steam curls & stars along a vertical dotted symmetry axis
+      halfCupAxis: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
+        <g fill="none" stroke="#0f172a" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M275,364 C202,294 358,218 282,134 C252,96 292,58 335,48" />
+          <path d="M345,374 C305,324 375,286 345,248" />
+          <polygon points="212,115 222,134 245,137 228,151 232,172 212,162 192,172 196,151 179,137 202,134" />
+          <polygon points="182,238 190,253 208,255 194,267 197,284 182,276 167,284 170,267 156,255 174,253" />
+          <circle cx="242" cy="200" r="6.5" /><circle cx="225" cy="218" r="4.5" />
+          <path d="M162,408 L400,408" />
+          <path d="M162,408 C172,608 232,732 325,770 L400,770" />
+          <path d="M170,455 C192,474 214,455 236,474 C258,455 280,474 302,455 C324,474 346,455 368,474 C382,464 392,459 400,455" stroke-width="3.2" />
+          <circle cx="204" cy="442" r="5.5" /><circle cx="258" cy="442" r="5.5" /><circle cx="312" cy="442" r="5.5" /><circle cx="366" cy="442" r="5.5" />
+          <path d="M170,468 C140,468 102,490 108,556 C114,622 172,642 212,622 C235,610 225,582 202,585 C176,588 152,572 152,544 C152,516 174,506 182,506" />
+          <circle cx="285" cy="578" r="22" /><circle cx="285" cy="578" r="7.5" />
+          <path d="M285,556 C265,524 225,534 232,565 M285,556 C305,524 345,534 338,565 M285,600 C265,630 225,620 232,590 M285,600 C305,630 345,620 338,590" stroke-width="3.2" />
+          <path d="M98,818 C152,770 265,770 400,770" />
+          <path d="M78,846 C142,896 265,906 400,906" />
+          <path d="M128,846 C152,868 176,846 200,868 C224,846 248,868 272,846 C296,868 320,846 344,868" stroke-width="3.2" />
+          <line x1="400" y1="12" x2="400" y2="932" stroke-width="4.2" stroke-dasharray="2,10" />
+        </g>
+      </svg>`,
+
+      // Pages 10 & 11: Open arched double doors with perched birds, vines, lilies, sunlit path & bottom scroll
+      openDoorway: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
+        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M160,755 L160,346 A240,240 0 0,1 640,346 L640,755" />
+          <path d="M192,755 L192,352 A208,208 0 0,1 608,352 L608,755" />
+          <line x1="160" y1="404" x2="192" y2="404" /><line x1="160" y1="478" x2="192" y2="478" /><line x1="160" y1="552" x2="192" y2="552" /><line x1="160" y1="626" x2="192" y2="626" />
+          <line x1="608" y1="404" x2="640" y2="404" /><line x1="608" y1="478" x2="640" y2="478" /><line x1="608" y1="552" x2="640" y2="552" /><line x1="608" y1="626" x2="640" y2="626" />
+          <polygon points="192,306 308,362 308,728 192,755" />
+          <line x1="230" y1="325" x2="230" y2="746" /><line x1="268" y1="344" x2="268" y2="737" />
+          <polygon points="608,306 492,362 492,728 608,755" />
+          <line x1="570" y1="325" x2="570" y2="746" /><line x1="532" y1="344" x2="532" y2="737" />
+          <circle cx="275" cy="540" r="21" /><circle cx="275" cy="575" r="8.5" />
+          <circle cx="525" cy="540" r="21" /><circle cx="525" cy="575" r="8.5" />
+          <path d="M335,446 A65,65 0 0,1 465,446" />
+          <line x1="400" y1="362" x2="400" y2="282" /><line x1="355" y1="378" x2="312" y2="318" /><line x1="445" y1="378" x2="488" y2="318" />
+          <path d="M210,478 C320,446 480,446 590,478" />
+          <path d="M375,488 C335,550 465,604 365,750" /><path d="M435,488 C395,550 525,604 435,750" />
+          <!-- Left & right perched birds + vines -->
+          <path d="M215,126 C245,92 292,92 318,118 L360,102 L328,135 C318,155 270,162 235,150 Z" />
+          <circle cx="298" cy="115" r="3.5" fill="#0f172a" />
+          <path d="M585,126 C555,92 508,92 482,118 L440,102 L472,135 C482,155 530,162 565,150 Z" />
+          <circle cx="502" cy="115" r="3.5" fill="#0f172a" />
+          <path d="M120,488 C95,350 165,160 400,160 C635,160 705,350 680,488" />
+          <!-- Side lilies & bottom scroll -->
+          <circle cx="125" cy="645" r="42" /><circle cx="125" cy="645" r="13" />
+          <circle cx="675" cy="645" r="42" /><circle cx="675" cy="645" r="13" />
+          <path d="M125,772 C280,740 520,740 675,772 L738,756 L712,824 L738,890 L675,874 C520,906 280,906 125,874 L62,890 L88,824 L62,756 Z" fill="#ffffff" />
+        </g>
+      </svg>`,
+
+      // Page 12: Sunlit hill stepping-stone path leading to a flag with open book, pen, flowers & bottom cartouche
+      steppingStonesBook: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
+        <g fill="none" stroke="#0f172a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M335,266 A72,72 0 0,1 479,266" />
+          <line x1="407" y1="176" x2="407" y2="65" /><line x1="355" y1="188" x2="285" y2="86" /><line x1="459" y1="188" x2="529" y2="86" /><line x1="315" y1="214" x2="225" y2="140" /><line x1="499" y1="214" x2="589" y2="140" />
+          <line x1="635" y1="158" x2="635" y2="350" /><circle cx="635" cy="151" r="11" />
+          <path d="M635,168 C672,158 708,182 738,168 C718,202 685,222 635,215 Z" />
+          <path d="M0,350 C230,288 540,288 800,360" />
+          <path d="M275,748 C315,570 505,476 625,340" /><path d="M405,748 C445,592 575,498 655,350" />
+          <ellipse cx="328" cy="624" rx="74" ry="25" /><ellipse cx="415" cy="518" rx="56" ry="19" /><ellipse cx="485" cy="440" rx="42" ry="14" /><ellipse cx="545" cy="382" rx="32" ry="11" />
+          <circle cx="155" cy="498" r="36" /><circle cx="155" cy="498" r="11" /><circle cx="685" cy="476" r="36" /><circle cx="685" cy="476" r="11" /><circle cx="165" cy="706" r="40" /><circle cx="165" cy="706" r="13" />
+          <path d="M355,644 C415,602 495,612 535,644 L535,758 C485,728 415,728 355,758 Z" fill="#ffffff" />
+          <path d="M535,644 C585,602 665,612 715,644 L715,758 C655,728 585,728 535,758 Z" fill="#ffffff" />
+          <line x1="535" y1="644" x2="535" y2="758" />
+          <path d="M585,728 C615,686 645,655 675,634" stroke-width="3.2" />
+          <path d="M615,696 C595,676 605,655 625,662 Z M635,672 C635,644 655,634 662,654 Z M652,652 C665,634 685,641 678,662 Z" stroke-width="3.2" />
+          <path d="M485,772 L738,718 L745,738 L492,790 Z" fill="#ffffff" />
+          <path d="M135,780 C280,754 520,754 665,780 C715,780 735,822 715,864 C735,906 715,932 665,926 C520,942 280,942 135,926 C85,932 65,906 85,864 C65,822 85,780 135,780 Z" fill="#ffffff" />
+        </g>
+      </svg>`,
+
+      // Page 13: 4-panel mini motifs (flower, steaming cup with saucer, crescent & 3 stars, potted 3-leaf plant)
+      fourPanelMiniSheet: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 944" width="800" height="944">
+        <g fill="none" stroke="#0f172a" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="205" cy="198" r="34" />
+          <ellipse cx="205" cy="124" rx="36" ry="42" />
+          <ellipse cx="276" cy="168" rx="42" ry="34" transform="rotate(24 276 168)" />
+          <ellipse cx="260" cy="250" rx="42" ry="34" transform="rotate(-24 260 250)" />
+          <ellipse cx="150" cy="250" rx="42" ry="34" transform="rotate(24 150 250)" />
+          <ellipse cx="134" cy="168" rx="42" ry="34" transform="rotate(-24 134 168)" />
+          <path d="M205,232 L205,430" />
+          <path d="M205,345 C155,316 110,330 98,364 C140,384 182,374 205,345 Z" />
+          <path d="M205,326 C255,297 300,311 312,345 C270,364 228,354 205,326 Z" />
+
+          <path d="M555,146 C525,118 580,88 550,58" />
+          <path d="M625,146 C595,118 650,88 620,58" />
+          <path d="M465,184 L710,184 C710,278 660,324 588,324 C515,324 465,278 465,184 Z" />
+          <ellipse cx="588" cy="184" rx="122" ry="22" />
+          <path d="M710,204 C768,204 772,276 698,286" />
+          <ellipse cx="588" cy="348" rx="162" ry="24" />
+
+          <path d="M205,505 C115,515 60,595 80,680 C100,765 185,808 275,784 C215,760 175,704 182,638 C190,572 230,528 205,505 Z" />
+          <polygon points="285,562 295,581 318,584 301,599 305,621 285,610 265,621 269,599 252,584 275,581" />
+          <polygon points="325,666 333,682 352,684 338,696 341,714 325,705 309,714 312,696 298,684 317,682" />
+          <polygon points="245,714 251,726 266,728 255,738 258,752 245,745 232,752 235,738 224,728 239,726" />
+
+          <path d="M585,695 L585,524" />
+          <path d="M585,524 C548,488 508,506 508,540 C535,568 572,550 585,524 Z" />
+          <path d="M585,606 C528,570 468,586 458,630 C505,658 556,640 585,606 Z" />
+          <path d="M585,606 C642,570 702,586 712,630 C665,658 614,640 585,606 Z" />
+          <rect x="488" y="695" width="194" height="32" rx="8" />
+          <path d="M504,727 L666,727 L646,808 C642,820 628,826 612,826 L558,826 C542,826 528,820 524,808 Z" />
+        </g>
+      </svg>`
+    };
+
+    // Map each of the 10 drawings to local relative folder paths with fallbacks
+    const LOCAL_DRAWING_SOURCES = {
+      fourPanelMiniSheet: [
+        './drawings/drawing-01.png',
+        './assets/drawings/drawing-01.png',
+        './images/drawing-01.png'
+      ],
+      nightLantern: [
+        './drawings/drawing-02.png',
+        './assets/drawings/drawing-02.png',
+        './images/drawing-02.png'
+      ],
+      spiralMandala: [
+        './drawings/drawing-03.png',
+        './assets/drawings/drawing-03.png',
+        './images/drawing-03.png'
+      ],
+      sunriseRiver: [
+        './drawings/drawing-04.png',
+        './assets/drawings/drawing-04.png',
+        './images/drawing-04.png'
+      ],
+      floralBouquet: [
+        './drawings/drawing-05.png',
+        './assets/drawings/drawing-05.png',
+        './images/drawing-05.png'
+      ],
+      floralFrame: [
+        './drawings/drawing-06.png',
+        './assets/drawings/drawing-06.png',
+        './images/drawing-06.png'
+      ],
+      openDoorway: [
+        './drawings/drawing-07.png',
+        './assets/drawings/drawing-07.png',
+        './images/drawing-07.png'
+      ],
+      steppingStonesBook: [
+        './drawings/drawing-08.png',
+        './assets/drawings/drawing-08.png',
+        './images/drawing-08.png'
+      ],
+      halfFlowerAxis: [
+        './drawings/drawing-09.png',
+        './assets/drawings/drawing-09.png',
+        './images/drawing-09.png'
+      ],
+      halfCupAxis: [
+        './drawings/drawing-10.png',
+        './assets/drawings/drawing-10.png',
+        './images/drawing-10.png'
+      ]
+    };
+
+    const MOODS = [
+      {
+        id: 'calm',
+        label: 'أحتاج هدوءاً',
+        desc: 'درجات هادئة تمنح الذهن سكينة وطمأنينة',
+        palette: ['#1e3a8a', '#0d9488', '#99f6e4', '#bae6fd', '#e2e8f0', '#d97706']
+      },
+      {
+        id: 'renew',
+        label: 'أريد تجديد طاقتي',
+        desc: 'ألوان مشرقة متوازنة لإحياء الحماس والنشاط',
+        palette: ['#0d9488', '#c86d51', '#f59e0b', '#38bdf8', '#a7f3d0', '#fef3c7']
+      },
+      {
+        id: 'release',
+        label: 'أفرغ توتري',
+        desc: 'تدرجات مريحة لتهدئة الاندفاع وتفريغ الضغط',
+        palette: ['#1d4ed8', '#0f766e', '#b45309', '#64748b', '#cbd5e1', '#fde68a']
+      },
+      {
+        id: 'inspiration',
+        label: 'أبحث عن إلهام',
+        desc: 'تناغم ملكي ودافئ يفتح آفاق الخيال والإبداع',
+        palette: ['#1e3a8a', '#c86d51', '#eab308', '#14b8a6', '#f3e8ff', '#ffedd5']
+      }
+    ];
+
+    const COVER_THEMES = [
+      { id: 'royal', name: 'أزرق ملكي', fabric: 'جلد فاخر', bg: 'from-[#172554] via-[#1e3a8a] to-[#1e40af]', badge: 'bg-amber-300/20 text-amber-200 border-amber-300/40' },
+      { id: 'terracotta', name: 'تيراكوتا دافئ', fabric: 'جلد سويدي', bg: 'from-[#7c2d12] via-[#c86d51] to-[#9a3412]', badge: 'bg-amber-100/20 text-amber-100 border-amber-200/40' },
+      { id: 'sage_turquoise', name: 'فيروزي ومرمري', fabric: 'قماش كتّان', bg: 'from-[#115e59] via-[#0d9488] to-[#3f6212]', badge: 'bg-teal-100/20 text-teal-100 border-teal-200/40' },
+      { id: 'midnight', name: 'ليلي عميق', fabric: 'جلد مطفي', bg: 'from-[#090d16] via-[#1e1b4b] to-[#172554]', badge: 'bg-indigo-200/20 text-indigo-100 border-indigo-300/40' }
+    ];
+
+    const PAGE_META = [
+      { num: 1, title: 'الغلاف وتخصيص الهوية', section: 'البداية والهوية' },
+      { num: 2, title: 'طقوس النية والمزاج والتفريغ المبدئي', section: 'النية والمزاج' },
+      { num: 3, title: 'دوامات وتفريغ التوتر', section: 'تلوين تفاعلي (1/5)' },
+      { num: 4, title: 'فانوس الليل والتلال — كشف الرسالة', section: 'تلوين تفاعلي (2/5)' },
+      { num: 5, title: 'إشراقة النهر والجبال — كشف الرسالة', section: 'تلوين تفاعلي (3/5)' },
+      { num: 6, title: 'باقة الورد — خامات حيّة وبطاقة إهداء', section: 'تلوين تفاعلي (4/5)' },
+      { num: 7, title: 'إطار الزهور الفاخر — خامات حيّة وبطاقة', section: 'تلوين تفاعلي (5/5)' },
+      { num: 8, title: 'نصف رسمة (1): زهرة بمحور تماثل منقط', section: 'نصف رسمة (1/3)' },
+      { num: 9, title: 'نصف رسمة (2): كوب مزخرف بمحور منقط', section: 'نصف رسمة (2/3)' },
+      { num: 10, title: 'نصف رسمة (3): قوس الباب واللفافة', section: 'نصف رسمة (3/3)' },
+      { num: 11, title: 'إكمال النص الآخر (1): باب مفتوح نحو الشروق', section: 'إكمال النص (1/2)' },
+      { num: 12, title: 'إكمال النص الآخر (2): خطوات ودفتر وراية', section: 'إكمال النص (2/2)' },
+      { num: 13, title: 'تحدي «لوحة اليوم في 5 دقائق»', section: 'تحدي 5 دقائق' },
+      { num: 14, title: 'تتبع رحلة المزاج وصانع بطاقات الإهداء', section: 'الأثر والإهداء' },
+      { num: 15, title: 'معرض «أثري» الزمني', section: 'أرشيف أثري' }
+    ];
+
+    const DEFAULT_STATE = {
+      currentPage: 1,
+      userName: 'صديق الغاية',
+      coverTheme: 'royal',
+      lightingMode: 'morning', // 'morning' | 'night'
+      intention: 'العودة إلى اتزاني واختيار خطوة هادئة بوعي',
+      mood: 'calm',
+      initialReleaseNote: '',
+      postMood: 'calm',
+      postReflection: '',
+      visitedPages: [1],
+      canvasData: {},
+      textCompletions: {
+        11: {
+          promptStarter: 'حين يُفتح لي باب جديد نحو الصباح، أختار أن أخطو بـ...',
+          userText: '',
+          revealNote: 'كل فجر يحمل فرصة هادئة للبدء من جديد بقلب مطمئن.'
+        },
+        12: {
+          promptStarter: 'في كل خطوة صغيرة على حجر الطريق، أمتن لـ...',
+          userText: '',
+          revealNote: 'الخطوات الصغيرة المتواصلة تصنع أثراً عميقاً وثابتاً.'
+        }
+      },
+      challenge5Min: {
+        secondsLeft: 300,
+        running: false
+      },
+      giftCard: {
+        sourcePage: 6,
+        recipientName: '',
+        message: 'أهديك لحظة صفاء وجمال تشبه اختياراتك الهادئة.',
+        style: 'royal'
+      },
+      athariArchive: [
+        {
+          id: 'sample-1',
+          date: new Date().toLocaleDateString('ar-SA'),
+          pageNum: 6,
+          pageTitle: 'باقة الورد — خامات حيّة وبطاقة إهداء',
+          mood: 'أحتاج هدوءاً',
+          intention: 'التقاط أنفاس هادئة قبل نهاية اليوم',
+          note: 'استخدمت تدرجات الفيروزي واللمعة الذهبية لتهدئة الذهن.',
+          imageData: null
+        }
+      ]
+    };
+
+    let state = loadState();
+    let activeTool = 'fill'; // 'fill' | 'brush' | 'eraser'
+    let activeTexture = 'watercolor'; // 'watercolor' | 'pencil' | 'gold'
+    let activeColor = MOODS.find(m => m.id === state.mood)?.palette[0] || '#1e3a8a';
+    let brushSize = 12;
+    let isDrawing = false;
+    let lastPos = null;
+    let revealProgress = { 4: 0, 5: 0 };
+    let challengeTimerInterval = null;
+    let undoStack = [];
+    let audioCtx = null;
+    let activeSoundType = null;
+    let soundNodes = [];
+    let activeColorCanvas = null;
+    let activeLineOverlay = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          textCompletions: { ...DEFAULT_STATE.textCompletions, ...(parsed.textCompletions || {}) },
+          challenge5Min: { ...DEFAULT_STATE.challenge5Min, ...(parsed.challenge5Min || {}) },
+          giftCard: { ...DEFAULT_STATE.giftCard, ...(parsed.giftCard || {}) },
+          athariArchive: Array.isArray(parsed.athariArchive) ? parsed.athariArchive : DEFAULT_STATE.athariArchive
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('تم حفظ التغييرات في الجلسة الحالية');
+      }
+    }
+
+    function applyLightingMode() {
+      if (state.lightingMode === 'night') {
+        document.body.classList.add('night-mode');
+      } else {
+        document.body.classList.remove('night-mode');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2600);
+    }
+
+    function getCurrentMoodObj() {
+      return MOODS.find(m => m.id === state.mood) || MOODS[0];
+    }
+
+    function goToPage(pageNum) {
+      const clamped = Math.max(1, Math.min(15, pageNum));
+      captureActiveCanvasToState();
+      undoStack = [];
+      state.currentPage = clamped;
+      if (!state.visitedPages.includes(clamped)) {
+        state.visitedPages.push(clamped);
+      }
+      const moodPalette = getCurrentMoodObj().palette;
+      if (!moodPalette.includes(activeColor)) {
+        activeColor = moodPalette[0];
+      }
+      saveState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // OFFLINE WEB AUDIO API NATURAL SOUND GENERATOR
+    // =========================================================================
+    function stopNatureSound() {
+      soundNodes.forEach(node => {
+        try {
+          if (typeof node.stop === 'function') node.stop();
+          if (typeof node.disconnect === 'function') node.disconnect();
+        } catch (_) {}
+      });
+      soundNodes = [];
+      activeSoundType = null;
+      updateAudioButtonsUI();
+    }
+
+    function toggleNatureSound(type) {
+      if (activeSoundType === type) {
+        stopNatureSound();
+        showToast('تم إيقاف الصوت الطبيعي');
+        return;
+      }
+      stopNatureSound();
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const bufferSize = 2 * audioCtx.sampleRate;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + 0.04 * white) / 1.04;
+          lastOut = output[i];
+          output[i] *= 2.4;
+        }
+
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        if (type === 'rain') {
+          filter.type = 'bandpass';
+          filter.frequency.value = 1150;
+          filter.Q.value = 0.65;
+          gain.gain.value = 0.16;
+        } else if (type === 'waves') {
+          filter.type = 'lowpass';
+          filter.frequency.value = 420;
+          gain.gain.value = 0.22;
+          const lfo = audioCtx.createOscillator();
+          const lfoGain = audioCtx.createGain();
+          lfo.frequency.value = 0.12;
+          lfoGain.gain.value = 260;
+          lfo.connect(lfoGain);
+          lfoGain.connect(filter.frequency);
+          lfo.start();
+          soundNodes.push(lfo, lfoGain);
+        } else if (type === 'leaves') {
+          filter.type = 'highpass';
+          filter.frequency.value = 750;
+          gain.gain.value = 0.11;
+          const lfo = audioCtx.createOscillator();
+          const lfoGain = audioCtx.createGain();
+          lfo.frequency.value = 0.22;
+          lfoGain.gain.value = 0.06;
+          lfo.connect(lfoGain);
+          lfoGain.connect(gain.gain);
+          lfo.start();
+          soundNodes.push(lfo, lfoGain);
+        }
+
+        whiteNoise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        whiteNoise.start(0);
+
+        soundNodes.push(whiteNoise, filter, gain);
+        activeSoundType = type;
+        updateAudioButtonsUI();
+        const names = { rain: 'مطر خفيف', waves: 'أمواج بحر', leaves: 'خشخشة أوراق' };
+        showToast(`تشغيل صوت: ${names[type]} (بدون إنترنت)`);
+      } catch (err) {
+        showToast('تعذّر تشغيل الصوت في هذا المتصفح');
+      }
+    }
+
+    function updateAudioButtonsUI() {
+      document.querySelectorAll('[data-sound-btn]').forEach(btn => {
+        const sType = btn.getAttribute('data-sound-btn');
+        if (sType === activeSoundType) {
+          btn.classList.add('ring-2', 'ring-teal-500', 'bg-teal-600/20');
+        } else {
+          btn.classList.remove('ring-2', 'ring-teal-500', 'bg-teal-600/20');
+        }
+      });
+    }
+
+    // =========================================================================
+    // RELEASE & FOLD MODAL LOGIC
+    // =========================================================================
+    function openReleaseModal() {
+      const modal = document.getElementById('releaseModal');
+      const animBox = document.getElementById('releaseAnimatedContainer');
+      const confBox = document.getElementById('releaseConfirmation');
+      animBox.classList.remove('hidden', 'anim-fold', 'anim-boat', 'anim-bird');
+      confBox.classList.add('hidden');
+      document.getElementById('releaseTextInput').value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      initReleaseScribbleCanvas();
+    }
+
+    function closeReleaseModal() {
+      const modal = document.getElementById('releaseModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function initReleaseScribbleCanvas() {
+      const canvas = document.getElementById('releaseScribbleCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width || 420));
+      canvas.height = Math.max(120, Math.floor(rect.height || 144));
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+
+      let drawing = false;
+      const getPt = e => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - r.left) / r.width) * canvas.width,
+          y: ((clientY - r.top) / r.height) * canvas.height
+        };
+      };
+
+      canvas.onpointerdown = e => {
+        drawing = true;
+        const pt = getPt(e);
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+      };
+      canvas.onpointermove = e => {
+        if (!drawing) return;
+        const pt = getPt(e);
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+      };
+      canvas.onpointerup = canvas.onpointerleave = () => {
+        drawing = false;
+      };
+    }
+
+    function clearReleaseScribble() {
+      const canvas = document.getElementById('releaseScribbleCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function triggerReleaseAnimation(mode) {
+      const animBox = document.getElementById('releaseAnimatedContainer');
+      const confBox = document.getElementById('releaseConfirmation');
+      const symbolEl = document.getElementById('releaseSymbol');
+
+      const animClass = mode === 'boat' ? 'anim-boat' : mode === 'bird' ? 'anim-bird' : 'anim-fold';
+      const symbolMap = { fold: '📄', boat: '⛵', bird: '🕊️' };
+      symbolEl.textContent = symbolMap[mode] || '🕊️';
+
+      animBox.classList.add(animClass);
+      setTimeout(() => {
+        animBox.classList.add('hidden');
+        animBox.classList.remove(animClass);
+        confBox.classList.remove('hidden');
+      }, 950);
+    }
+
+    // =========================================================================
+    // INTERACTIVE CANVAS ENGINE
+    // =========================================================================
+    function loadArtworkSourceImage(svgKey, onLoaded, onFallbackSvg) {
+      const candidates = LOCAL_DRAWING_SOURCES[svgKey] || [];
+      let index = 0;
+
+      const tryNext = () => {
+        if (index >= candidates.length) {
+          if (typeof onFallbackSvg === 'function') {
+            onFallbackSvg();
+          }
+          return;
+        }
+        const src = candidates[index++];
+        const img = new Image();
+        img.onload = () => {
+          onLoaded(img, src);
+        };
+        img.onerror = () => {
+          tryNext();
+        };
+        img.src = src;
+      };
+
+      tryNext();
+    }
+
+    function svgToImage(svgString, callback) {
+      const img = new Image();
+      const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        callback(img);
+      };
+      img.src = url;
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function applyLivingTextureStroke(ctx, x, y, radius, hexColor, textureType) {
+      const { r, g, b } = hexToRgb(hexColor);
+      ctx.save();
+      if (textureType === 'watercolor') {
+        const grad = ctx.createRadialGradient(x, y, radius * 0.1, x, y, radius * 1.45);
+        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.24)`);
+        grad.addColorStop(0.65, `rgba(${r}, ${g}, ${b}, 0.14)`);
+        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, radius * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (textureType === 'pencil') {
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.35)`;
+        for (let i = 0; i < 14; i++) {
+          const ox = (Math.random() - 0.5) * radius * 1.6;
+          const oy = (Math.random() - 0.5) * radius * 1.6;
+          if (ox * ox + oy * oy <= radius * radius) {
+            ctx.fillRect(x + ox, y + oy, 2.2, 2.2);
+          }
+        }
+      } else if (textureType === 'gold') {
+        const goldGrad = ctx.createRadialGradient(x, y, 1, x, y, radius);
+        goldGrad.addColorStop(0, 'rgba(255, 248, 210, 0.92)');
+        goldGrad.addColorStop(0.45, 'rgba(234, 179, 8, 0.72)');
+        goldGrad.addColorStop(1, 'rgba(180, 83, 9, 0.0)');
+        ctx.fillStyle = goldGrad;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef08a';
+        for (let s = 0; s < 4; s++) {
+          const sx = x + (Math.random() - 0.5) * radius * 1.4;
+          const sy = y + (Math.random() - 0.5) * radius * 1.4;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function floodFillColorCanvas(colorCanvas, lineCanvas, startX, startY, hexColor, textureType) {
+      const w = colorCanvas.width;
+      const h = colorCanvas.height;
+      const sx = Math.floor(startX);
+      const sy = Math.floor(startY);
+      if (sx < 0 || sx >= w || sy < 0 || sy >= h) return;
+
+      const cCtx = colorCanvas.getContext('2d');
+      const lCtx = lineCanvas.getContext('2d');
+
+      const cData = cCtx.getImageData(0, 0, w, h);
+      const lData = lCtx.getImageData(0, 0, w, h);
+      const cp = cData.data;
+      const lp = lData.data;
+
+      const startIdx = (sy * w + sx) * 4;
+      if (lp[startIdx + 3] > 110 && lp[startIdx] < 95) {
+        return;
+      }
+
+      const targetR = cp[startIdx];
+      const targetG = cp[startIdx + 1];
+      const targetB = cp[startIdx + 2];
+      const targetA = cp[startIdx + 3];
+
+      const { r: fillR, g: fillG, b: fillB } = hexToRgb(hexColor);
+      const fillAlpha = textureType === 'watercolor' ? 195 : textureType === 'pencil' ? 225 : 245;
+
+      if (
+        Math.abs(targetR - fillR) < 8 &&
+        Math.abs(targetG - fillG) < 8 &&
+        Math.abs(targetB - fillB) < 8 &&
+        Math.abs(targetA - fillAlpha) < 12
+      ) {
+        return;
+      }
+
+      const visited = new Uint8Array(w * h);
+      const stack = [sx, sy];
+
+      const matchesTarget = idx => {
+        return (
+          Math.abs(cp[idx] - targetR) <= 22 &&
+          Math.abs(cp[idx + 1] - targetG) <= 22 &&
+          Math.abs(cp[idx + 2] - targetB) <= 22 &&
+          Math.abs(cp[idx + 3] - targetA) <= 22
+        );
+      };
+
+      const isBoundaryLine = idx => {
+        return lp[idx + 3] > 125 && lp[idx] < 90 && lp[idx + 1] < 90 && lp[idx + 2] < 90;
+      };
+
+      let filledPixels = 0;
+
+      while (stack.length > 0) {
+        const y = stack.pop();
+        const x = stack.pop();
+        if (x < 0 || x >= w || y < 0 || y >= h) continue;
+        const pIndex = y * w + x;
+        if (visited[pIndex]) continue;
+        visited[pIndex] = 1;
+
+        const idx = pIndex * 4;
+        if (isBoundaryLine(idx) || !matchesTarget(idx)) continue;
+
+        let jitter = 0;
+        if (textureType === 'pencil') {
+          jitter = ((x * 37 + y * 17) % 19) - 9;
+        } else if (textureType === 'watercolor') {
+          jitter = Math.sin(x * 0.04) * Math.cos(y * 0.04) * 14;
+        } else if (textureType === 'gold') {
+          const shimmer = ((x * 13 + y * 29) % 23) === 0 ? 38 : 0;
+          cp[idx] = Math.min(255, Math.max(0, fillR + shimmer));
+          cp[idx + 1] = Math.min(255, Math.max(0, fillG + shimmer));
+          cp[idx + 2] = Math.min(255, Math.max(0, fillB + Math.floor(shimmer * 0.5)));
+          cp[idx + 3] = fillAlpha;
+          filledPixels++;
+          stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
+          continue;
+        }
+
+        cp[idx] = Math.min(255, Math.max(0, fillR + jitter));
+        cp[idx + 1] = Math.min(255, Math.max(0, fillG + jitter));
+        cp[idx + 2] = Math.min(255, Math.max(0, fillB + jitter));
+        cp[idx + 3] = fillAlpha;
+        filledPixels++;
+
+        stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
+      }
+
+      cCtx.putImageData(cData, 0, 0);
+
+      if (state.currentPage === 4 || state.currentPage === 5) {
+        const pct = Math.min(100, (revealProgress[state.currentPage] || 0) + Math.min(24, Math.max(7, Math.floor(filledPixels / 3200))));
+        revealProgress[state.currentPage] = pct;
+        updateRevealBanner(state.currentPage, pct);
+      }
+    }
+
+    function updateRevealBanner(pageNum, pct) {
+      const meterBar = document.getElementById('revealProgressBar');
+      const meterText = document.getElementById('revealProgressText');
+      const secretMsg = document.getElementById('revealSecretMessage');
+      if (meterBar) meterBar.style.width = `${pct}%`;
+      if (meterText) meterText.textContent = `${pct}%`;
+      if (secretMsg && pct >= 45) {
+        secretMsg.classList.remove('opacity-30', 'blur-[2px]');
+        secretMsg.classList.add('opacity-100', 'blur-0');
+      }
+    }
+
+    function pushUndoSnapshot() {
+      if (!activeColorCanvas) return;
+      try {
+        const snap = activeColorCanvas.toDataURL('image/png');
+        undoStack.push(snap);
+        if (undoStack.length > 15) undoStack.shift();
+      } catch (_) {}
+    }
+
+    function undoCanvasStroke() {
+      if (!activeColorCanvas || undoStack.length === 0) {
+        showToast('لا توجد خطوة سابقة للتراجع');
+        return;
+      }
+      const prevData = undoStack.pop();
+      const img = new Image();
+      img.onload = () => {
+        const ctx = activeColorCanvas.getContext('2d');
+        ctx.clearRect(0, 0, activeColorCanvas.width, activeColorCanvas.height);
+        ctx.drawImage(img, 0, 0, activeColorCanvas.width, activeColorCanvas.height);
+        captureActiveCanvasToState();
+        saveState();
+        showToast('تم التراجع عن آخر خطوة');
+      };
+      img.src = prevData;
+    }
+
+    function initInteractiveArtworkCanvas(pageKey, svgKey, halfOptions = null) {
+      const colorCanvas = document.getElementById('coloringLayerCanvas');
+      const lineCanvas = document.getElementById('lineArtOverlayCanvas');
+      const svgOverlayEl = document.getElementById('artworkSvgOverlay');
+      if (!colorCanvas || !lineCanvas) return;
+
+      activeColorCanvas = colorCanvas;
+      activeLineOverlay = lineCanvas;
+
+      const wrapper = colorCanvas.parentElement;
+      const targetWidth = Math.min(720, Math.max(300, wrapper.clientWidth || 560));
+      const targetHeight = Math.round(targetWidth * 1.18);
+
+      colorCanvas.width = targetWidth;
+      colorCanvas.height = targetHeight;
+      lineCanvas.width = targetWidth;
+      lineCanvas.height = targetHeight;
+
+      const cCtx = colorCanvas.getContext('2d');
+      const lCtx = lineCanvas.getContext('2d');
+
+      cCtx.fillStyle = '#ffffff';
+      cCtx.fillRect(0, 0, targetWidth, targetHeight);
+
+      if (state.canvasData[pageKey]) {
+        const savedImg = new Image();
+        savedImg.onload = () => {
+          cCtx.drawImage(savedImg, 0, 0, targetWidth, targetHeight);
+        };
+        savedImg.src = state.canvasData[pageKey];
+      }
+
+      const svgMarkup = ARTWORK_SVGS[svgKey] || ARTWORK_SVGS.spiralMandala;
+
+      const renderToLineCanvas = sourceImg => {
+        lCtx.clearRect(0, 0, targetWidth, targetHeight);
+        if (halfOptions && halfOptions.initialHalfOnly) {
+          lCtx.save();
+          if (halfOptions.mirrorHalf) {
+            lCtx.beginPath();
+            lCtx.rect(0, 0, targetWidth * 0.5, targetHeight);
+            lCtx.clip();
+            lCtx.drawImage(sourceImg, 0, 0, targetWidth, targetHeight);
+          } else {
+            lCtx.beginPath();
+            lCtx.rect(0, 0, targetWidth * 0.72, targetHeight * 0.84);
+            lCtx.clip();
+            lCtx.drawImage(sourceImg, 0, 0, targetWidth, targetHeight);
+          }
+          lCtx.restore();
+        } else {
+          lCtx.drawImage(sourceImg, 0, 0, targetWidth, targetHeight);
+        }
+
+        const imgData = lCtx.getImageData(0, 0, targetWidth, targetHeight);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) {
+            d[i + 3] = 0;
+          }
+        }
+        lCtx.putImageData(imgData, 0, 0);
+      };
+
+      // Automatically load from ./drawings/drawing-01.png .. drawing-10.png (with fallbacks)
+      loadArtworkSourceImage(
+        svgKey,
+        (localImg, resolvedSrc) => {
+          if (svgOverlayEl) {
+            const clipStyle =
+              halfOptions && halfOptions.initialHalfOnly
+                ? halfOptions.mirrorHalf
+                  ? 'clip-path: inset(0 50% 0 0);'
+                  : 'clip-path: inset(0 28% 16% 0);'
+                : '';
+            svgOverlayEl.innerHTML = `<img src="${escapeAttr(resolvedSrc)}" alt="${escapeAttr(svgKey)}" style="${clipStyle}" />`;
+          }
+          renderToLineCanvas(localImg);
+        },
+        () => {
+          if (svgOverlayEl) {
+            if (halfOptions && halfOptions.initialHalfOnly) {
+              const clipId = `halfClip_${pageKey}_${Date.now()}`;
+              const clipRect = halfOptions.mirrorHalf
+                ? `<rect x="0" y="0" width="400" height="944" />`
+                : `<rect x="0" y="0" width="576" height="792" />`;
+              svgOverlayEl.innerHTML = svgMarkup.replace(
+                /<g([^>]*)>/,
+                `<defs><clipPath id="${clipId}">${clipRect}</clipPath></defs><g$1 clip-path="url(#${clipId})">`
+              );
+            } else {
+              svgOverlayEl.innerHTML = svgMarkup;
+            }
+          }
+          svgToImage(svgMarkup, renderToLineCanvas);
+        }
+      );
+
+      const getCoords = e => {
+        const rect = colorCanvas.getBoundingClientRect();
+        const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * colorCanvas.width,
+          y: ((clientY - rect.top) / rect.height) * colorCanvas.height
+        };
+      };
+
+      const handleDown = e => {
+        e.preventDefault();
+        pushUndoSnapshot();
+        const pt = getCoords(e);
+        if (activeTool === 'fill') {
+          floodFillColorCanvas(colorCanvas, lineCanvas, pt.x, pt.y, activeColor, activeTexture);
+          captureActiveCanvasToState();
+          saveState();
+        } else {
+          isDrawing = true;
+          lastPos = pt;
+          applyBrushStep(cCtx, pt.x, pt.y);
+        }
+      };
+
+      const handleMove = e => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pt = getCoords(e);
+        if (lastPos) {
+          const dist = Math.hypot(pt.x - lastPos.x, pt.y - lastPos.y);
+          const steps = Math.max(1, Math.floor(dist / 3));
+          for (let s = 1; s <= steps; s++) {
+            const ix = lastPos.x + ((pt.x - lastPos.x) * s) / steps;
+            const iy = lastPos.y + ((pt.y - lastPos.y) * s) / steps;
+            applyBrushStep(cCtx, ix, iy);
+          }
+        }
+        lastPos = pt;
+      };
+
+      const handleUp = () => {
+        if (isDrawing) {
+          isDrawing = false;
+          lastPos = null;
+          captureActiveCanvasToState();
+          saveState();
+        }
+      };
+
+      lineCanvas.onpointerdown = handleDown;
+      lineCanvas.onpointermove = handleMove;
+      lineCanvas.onpointerup = lineCanvas.onpointerleave = handleUp;
+    }
+
+    function applyBrushStep(cCtx, x, y) {
+      if (activeTool === 'eraser') {
+        cCtx.save();
+        cCtx.fillStyle = '#ffffff';
+        cCtx.beginPath();
+        cCtx.arc(x, y, brushSize * 1.1, 0, Math.PI * 2);
+        cCtx.fill();
+        cCtx.restore();
+      } else {
+        applyLivingTextureStroke(cCtx, x, y, brushSize, activeColor, activeTexture);
+      }
+    }
+
+    function captureActiveCanvasToState() {
+      if (!activeColorCanvas) return;
+      try {
+        const key = `page_${state.currentPage}`;
+        state.canvasData[key] = activeColorCanvas.toDataURL('image/png');
+      } catch (_) {}
+    }
+
+    function clearActiveCanvas() {
+      if (!activeColorCanvas) return;
+      pushUndoSnapshot();
+      const ctx = activeColorCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, activeColorCanvas.width, activeColorCanvas.height);
+      const key = `page_${state.currentPage}`;
+      delete state.canvasData[key];
+      if (revealProgress[state.currentPage] !== undefined) {
+        revealProgress[state.currentPage] = 0;
+        updateRevealBanner(state.currentPage, 0);
+      }
+      saveState();
+      showToast('تمت إعادة ضبط مساحة التلوين');
+    }
+
+    function buildCompositeArtworkDataURL() {
+      captureActiveCanvasToState();
+      const pageKey = `page_${state.currentPage}`;
+      const colorUrl = state.canvasData[pageKey];
+      if (!colorUrl && !activeColorCanvas) return null;
+
+      const comp = document.createElement('canvas');
+      const w = activeColorCanvas ? activeColorCanvas.width : 600;
+      const h = activeColorCanvas ? activeColorCanvas.height : 708;
+      comp.width = w;
+      comp.height = h;
+      const ctx = comp.getContext('2d');
+
+      if (colorUrl) {
+        const img = new Image();
+        img.src = colorUrl;
+        ctx.drawImage(img, 0, 0, w, h);
+      } else if (activeColorCanvas) {
+        ctx.drawImage(activeColorCanvas, 0, 0);
+      }
+
+      if (activeLineOverlay) {
+        ctx.drawImage(activeLineOverlay, 0, 0, w, h);
+      }
+
+      if (state.currentPage === 11 || state.currentPage === 12) {
+        const t = state.textCompletions[state.currentPage];
+        const phrase = (t && (t.userText || t.promptStarter)) || '';
+        if (phrase.trim()) {
+          ctx.save();
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 22px Amiri, serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(phrase.slice(0, 75), w * 0.5, h * 0.89);
+          ctx.restore();
+        }
+      }
+
+      return comp.toDataURL('image/png');
+    }
+
+    function saveArtworkToAthari(customNote = '') {
+      const moodObj = getCurrentMoodObj();
+      const meta = PAGE_META[state.currentPage - 1];
+      const imgData = buildCompositeArtworkDataURL();
+
+      const entry = {
+        id: 'athari-' + Date.now(),
+        date: new Date().toLocaleDateString('ar-SA'),
+        pageNum: state.currentPage,
+        pageTitle: meta ? meta.title : `صفحة ${state.currentPage}`,
+        mood: moodObj.label,
+        intention: state.intention || 'اختيار واعٍ',
+        note: customNote || `تم التلوين بخامة ${getTextureLabel(activeTexture)}.`,
+        imageData: imgData
+      };
+
+      state.athariArchive.unshift(entry);
+      if (state.athariArchive.length > 24) {
+        state.athariArchive = state.athariArchive.slice(0, 24);
+      }
+      saveState();
+      showToast('تم حفظ اللوحة في معرض «أثري» الزمني ✨');
+    }
+
+    function sendPageToGiftCard(pageNum) {
+      captureActiveCanvasToState();
+      state.giftCard.sourcePage = pageNum;
+      saveState();
+      goToPage(14);
+    }
+
+    function getTextureLabel(tex) {
+      if (tex === 'watercolor') return 'ألوان مائية';
+      if (tex === 'pencil') return 'أقلام خشبية';
+      return 'لمعة ذهبية';
+    }
+
+    function updateScrollTextOverlay(pageNum) {
+      const el = document.getElementById('scrollTextOverlay');
+      if (!el) return;
+      const t = state.textCompletions[pageNum];
+      el.textContent = t?.userText || t?.promptStarter || '';
+    }
+
+    // =========================================================================
+    // SHARED TOOLKIT COMPONENT
+    // =========================================================================
+    function renderColoringStudioToolbar() {
+      const moodObj = getCurrentMoodObj();
+      const textures = [
+        { id: 'watercolor', label: 'مائية 💧' },
+        { id: 'pencil', label: 'أقلام خشبية ✏️' },
+        { id: 'gold', label: 'لمعة ذهبية ✨' }
+      ];
+
+      return `
+        <div class="surface-card rounded-2xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold text-teal-700 dark:text-teal-300">لوحة المزاج النشطة: ${moodObj.label}</span>
+              <p class="text-xs text-[var(--text-secondary)]">${moodObj.desc}</p>
+            </div>
+            <button
+              type="button"
+              onclick="openReleaseModal()"
+              class="px-3.5 py-2 rounded-xl bg-[#c86d51] text-white text-xs font-bold shadow-sm hover:opacity-95 transition flex items-center gap-1.5"
+            >
+              <span>🕊️</span>
+              <span>تفريغ وطيّ</span>
+            </button>
+          </div>
+
+          <!-- Mood-Driven Color Swatches + Custom Color Picker -->
+          <div>
+            <div class="text-xs font-semibold mb-2 opacity-80">ألوان متناغمة مع حالتك + لون مخصص:</div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              ${moodObj.palette
+                .map(
+                  hex => `
+                <button
+                  type="button"
+                  onclick="selectPaletteColor('${hex}')"
+                  style="background-color: ${hex}"
+                  class="w-9 h-9 rounded-full border-2 transition transform hover:scale-105 ${
+                    activeColor.toLowerCase() === hex.toLowerCase()
+                      ? 'border-slate-950 dark:border-white scale-110 ring-2 ring-teal-500'
+                      : 'border-white shadow'
+                  }"
+                  aria-label="لون ${hex}"
+                ></button>
+              `
+                )
+                .join('')}
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl surface-subtle text-xs font-semibold cursor-pointer" title="اختر لوناً مخصصاً">
+                <span>🎨</span>
+                <input
+                  type="color"
+                  value="${activeColor}"
+                  oninput="selectPaletteColor(this.value)"
+                  class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0"
+                />
+              </label>
+            </div>
+          </div>
+
+          <!-- Tools: Single-Tap Fill, Freehand Brush, Eraser -->
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onclick="setDrawingTool('fill')"
+              class="py-2 px-2.5 rounded-xl text-xs font-bold border transition ${
+                activeTool === 'fill'
+                  ? 'bg-blue-900 text-white border-blue-900'
+                  : 'surface-subtle text-[var(--text-primary)]'
+              }"
+            >
+              🪣 لمسة واحدة
+            </button>
+            <button
+              type="button"
+              onclick="setDrawingTool('brush')"
+              class="py-2 px-2.5 rounded-xl text-xs font-bold border transition ${
+                activeTool === 'brush'
+                  ? 'bg-blue-900 text-white border-blue-900'
+                  : 'surface-subtle text-[var(--text-primary)]'
+              }"
+            >
+              🖌️ تظليل حر
+            </button>
+            <button
+              type="button"
+              onclick="setDrawingTool('eraser')"
+              class="py-2 px-2.5 rounded-xl text-xs font-bold border transition ${
+                activeTool === 'eraser'
+                  ? 'bg-blue-900 text-white border-blue-900'
+                  : 'surface-subtle text-[var(--text-primary)]'
+              }"
+            >
+              🧽 ممحاة
+            </button>
+          </div>
+
+          <!-- Living Textures -->
+          <div>
+            <div class="text-xs font-semibold mb-2 opacity-80">خامات الألوان الحيّة:</div>
+            <div class="grid grid-cols-3 gap-2">
+              ${textures
+                .map(
+                  t => `
+                <button
+                  type="button"
+                  onclick="setLivingTexture('${t.id}')"
+                  class="py-2 px-2 rounded-xl text-xs font-semibold border transition ${
+                    activeTexture === t.id
+                      ? 'bg-teal-700 text-white border-teal-700'
+                      : 'surface-subtle text-[var(--text-primary)]'
+                  }"
+                >
+                  ${t.label}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <!-- Brush Size & Undo/Reset Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="flex items-center gap-2 text-xs flex-1 min-w-[140px]">
+              <span>سمك الفرشاة:</span>
+              <input
+                type="range"
+                min="4"
+                max="30"
+                value="${brushSize}"
+                oninput="brushSize = Number(this.value)"
+                class="w-full accent-teal-600"
+              />
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="undoCanvasStroke()"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle hover:opacity-80"
+              >
+                ↩️ تراجع
+              </button>
+              <button
+                type="button"
+                onclick="clearActiveCanvas()"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold surface-subtle hover:opacity-80"
+              >
+                إعادة ضبط
+              </button>
+            </div>
+          </div>
+
+          <!-- Breathing Pacer & Offline Nature Sounds -->
+          <div class="border-t border-[var(--border-soft)] pt-3 space-y-3">
+            <div class="flex items-center justify-between gap-3 surface-subtle rounded-xl p-2.5">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-teal-600/25 border border-teal-500/50 flex items-center justify-center breathe-circle">
+                  <div class="w-3.5 h-3.5 rounded-full bg-teal-600"></div>
+                </div>
+                <div>
+                  <div class="text-xs font-bold">مرافق التنفس البصري</div>
+                  <div class="text-[11px] text-[var(--text-secondary)]">شهيق مع التوسّع • زفير مع الانكماش</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-semibold ml-1">أصوات الطبيعة:</span>
+              <button type="button" data-sound-btn="rain" onclick="toggleNatureSound('rain')" class="px-2.5 py-1.5 rounded-xl text-xs surface-subtle font-medium ${activeSoundType === 'rain' ? 'ring-2 ring-teal-500 bg-teal-600/20' : ''}">🌧️ مطر</button>
+              <button type="button" data-sound-btn="waves" onclick="toggleNatureSound('waves')" class="px-2.5 py-1.5 rounded-xl text-xs surface-subtle font-medium ${activeSoundType === 'waves' ? 'ring-2 ring-teal-500 bg-teal-600/20' : ''}">🌊 أمواج</button>
+              <button type="button" data-sound-btn="leaves" onclick="toggleNatureSound('leaves')" class="px-2.5 py-1.5 rounded-xl text-xs surface-subtle font-medium ${activeSoundType === 'leaves' ? 'ring-2 ring-teal-500 bg-teal-600/20' : ''}">🍃 أوراق</button>
+              ${activeSoundType ? `<button type="button" onclick="stopNatureSound()" class="px-2.5 py-1.5 rounded-xl text-xs bg-rose-500/15 text-rose-700 dark:text-rose-300 font-semibold">إيقاف</button>` : ''}
+            </div>
+          </div>
+
+          <!-- Save to Athari & Gift Card CTA -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="button"
+              onclick="saveArtworkToAthari()"
+              class="py-2.5 px-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow transition"
+            >
+              💾 حفظ في معرض «أثري»
+            </button>
+            <button
+              type="button"
+              onclick="sendPageToGiftCard(${state.currentPage})"
+              class="py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold shadow transition"
+            >
+              🎁 تحويل إلى بطاقة إهداء
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectPaletteColor(hex) {
+      activeColor = hex;
+      if (activeTool === 'eraser') activeTool = 'fill';
+      renderApp();
+    }
+
+    function setDrawingTool(tool) {
+      activeTool = tool;
+      renderApp();
+    }
+
+    function setLivingTexture(tex) {
+      activeTexture = tex;
+      renderApp();
+    }
+
+    // =========================================================================
+    // PAGE RENDERERS (PAGES 1 TO 15)
+    // =========================================================================
+    function renderPageContent(page) {
+      if (page === 1) {
+        const currentTheme = COVER_THEMES.find(t => t.id === state.coverTheme) || COVER_THEMES[0];
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div class="lg:col-span-6 rounded-3xl p-6 sm:p-8 text-white bg-gradient-to-br ${currentTheme.bg} shadow-xl flex flex-col justify-between min-h-[380px] relative overflow-hidden">
+              <div class="absolute -left-12 -top-12 w-48 h-48 rounded-full bg-white/10 blur-xl"></div>
+              <div class="absolute -right-10 -bottom-10 w-56 h-56 rounded-full bg-amber-300/15 blur-2xl"></div>
+
+              <div class="relative z-10 flex items-center justify-between">
+                <span class="text-xs px-3 py-1 rounded-full border ${currentTheme.badge} font-semibold">
+                  ${currentTheme.name} • ${currentTheme.fabric}
+                </span>
+                <span class="text-xs opacity-85">15 صفحة تفاعلية</span>
+              </div>
+
+              <div class="relative z-10 my-6 text-center space-y-3">
+                <div class="inline-block px-3.5 py-1 rounded-full bg-white/15 text-xs tracking-wide">
+                  دفتر التلوين وتفريغ الطاقة التفاعلي
+                </div>
+                <h1 class="font-editorial text-4xl sm:text-5xl font-bold leading-tight">
+                  غاية <span class="text-amber-300">|</span> لكل اختيار غاية
+                </h1>
+                <p class="text-sm sm:text-base text-white/85 max-w-md mx-auto leading-relaxed">
+                  مساحة هادئة تجمع بين جمال التلوين، صفاء التفريغ والطيّ، وإكمال النصوص والرسومات بوعي.
+                </p>
+              </div>
+
+              <div class="relative z-10 border-t border-white/20 pt-4 flex items-center justify-between text-xs sm:text-sm">
+                <span>صاحب الدفتر: <strong class="text-amber-200">${escapeHtml(state.userName || 'صديق الغاية')}</strong></span>
+                <span>الإضاءة: ${state.lightingMode === 'night' ? 'ليلي دافئ 🌙' : 'صباحي مشرق ☀️'}</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 surface-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-5">
+              <div class="space-y-5">
+                <div>
+                  <span class="text-xs font-bold text-teal-700 dark:text-teal-300">الصفحة 1 • الغلاف وتخصيص الهوية</span>
+                  <h2 class="text-xl sm:text-2xl font-bold mt-1">خصّص دفترك قبل أن تبدأ</h2>
+                </div>
+
+                <div>
+                  <label for="coverUserName" class="block text-sm font-semibold mb-2">اكتب اسمك على الغلاف</label>
+                  <input
+                    id="coverUserName"
+                    type="text"
+                    value="${escapeHtml(state.userName)}"
+                    oninput="state.userName = this.value; saveState();"
+                    placeholder="أدخل اسمك هنا..."
+                    class="w-full rounded-2xl px-4 py-3 text-sm surface-subtle focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold mb-2">اختر لون الغلاف وخامته</label>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    ${COVER_THEMES.map(
+                      t => `
+                      <button
+                        type="button"
+                        onclick="state.coverTheme = '${t.id}'; saveState(); renderApp();"
+                        class="p-3 rounded-2xl text-right border transition flex items-center justify-between ${
+                          state.coverTheme === t.id
+                            ? 'border-teal-600 ring-2 ring-teal-500/40 bg-teal-600/10'
+                            : 'surface-subtle'
+                        }"
+                      >
+                        <div>
+                          <div class="text-xs sm:text-sm font-bold">${t.name}</div>
+                          <div class="text-[11px] text-[var(--text-secondary)]">${t.fabric}</div>
+                        </div>
+                        <span class="w-6 h-6 rounded-full bg-gradient-to-br ${t.bg} border border-white/50"></span>
+                      </button>
+                    `
+                    ).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold mb-2">وضع الإضاءة</label>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onclick="state.lightingMode = 'morning'; applyLightingMode(); saveState(); renderApp();"
+                      class="py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold border transition ${
+                        state.lightingMode === 'morning'
+                          ? 'bg-amber-500/15 border-amber-500 text-amber-900 dark:text-amber-200'
+                          : 'surface-subtle'
+                      }"
+                    >
+                      ☀️ صباحي مشرق
+                    </button>
+                    <button
+                      type="button"
+                      onclick="state.lightingMode = 'night'; applyLightingMode(); saveState(); renderApp();"
+                      class="py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold border transition ${
+                        state.lightingMode === 'night'
+                          ? 'bg-indigo-500/20 border-indigo-400 text-indigo-100'
+                          : 'surface-subtle'
+                      }"
+                    >
+                      🌙 ليلي دافئ
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 flex justify-end">
+                <button
+                  type="button"
+                  onclick="goToPage(2)"
+                  class="px-6 py-3 rounded-2xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold shadow transition"
+                >
+                  الانتقال إلى النية والمزاج ←
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (page === 2) {
+        const moodObj = getCurrentMoodObj();
+        const intentions = [
+          'العودة إلى اتزاني واختيار خطوة هادئة بوعي',
+          'تفريغ الفائض الذهني وتخفيف ضغط اليوم',
+          'تجديد شغفي وإلهامي بلطف دون استعجال',
+          'لحظة امتنان وصفاء لنفسي أو لمن أحب'
+        ];
+        return `
+          <div class="max-w-3xl mx-auto surface-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <div>
+              <span class="text-xs font-bold text-teal-700 dark:text-teal-300">الصفحة 2 • طقوس النية والمزاج والتفريغ المبدئي</span>
+              <h2 class="text-2xl font-bold mt-1">ما غايتك وحالتك الآن؟</h2>
+              <p class="text-sm text-[var(--text-secondary)] mt-1">
+                اختيارك للمزاج يضبط تلقائياً لوحات الألوان المتناغمة عبر صفحات الدفتر.
+              </p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-2.5">1. اختر حالتك المزاجية الحالية</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${MOODS.map(m => {
+                  const selected = state.mood === m.id;
+                  return `
+                    <button
+                      type="button"
+                      onclick="state.mood = '${m.id}'; activeColor = '${m.palette[0]}'; saveState(); renderApp();"
+                      class="p-4 rounded-2xl text-right border transition space-y-2 ${
+                        selected
+                          ? 'border-teal-600 ring-2 ring-teal-500/40 bg-teal-600/10'
+                          : 'surface-subtle hover:border-teal-500/40'
+                      }"
+                    >
+                      <div class="flex items-center justify-between">
+                        <span class="font-bold text-sm sm:text-base">${m.label}</span>
+                        <div class="flex -space-x-1 space-x-reverse">
+                          ${m.palette.slice(0, 4).map(c => `<span class="w-4 h-4 rounded-full border border-white" style="background:${c}"></span>`).join('')}
+                        </div>
+                      </div>
+                      <p class="text-xs text-[var(--text-secondary)]">${m.desc}</p>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-2">2. غاية هذه الجلسة</label>
+              <div class="flex flex-wrap gap-2 mb-2.5">
+                ${intentions
+                  .map(
+                    txt => `
+                  <button
+                    type="button"
+                    onclick="state.intention = '${escapeAttr(txt)}'; saveState(); renderApp();"
+                    class="px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
+                      state.intention === txt ? 'bg-blue-900 text-white border-blue-900' : 'surface-subtle'
+                    }"
+                  >
+                    ${escapeHtml(txt)}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+              <input
+                type="text"
+                value="${escapeHtml(state.intention)}"
+                oninput="state.intention = this.value; saveState();"
+                placeholder="أو اكتب غايتك الخاصة..."
+                class="w-full rounded-2xl px-4 py-2.5 text-sm surface-subtle focus:outline-none focus:ring-2 focus:ring-teal-600"
+              />
+            </div>
+
+            <div>
+              <label for="initialReleaseInput" class="block text-sm font-bold mb-2">
+                ما يشغل بالي الآن (سطر واحد للتفريغ المبدئي)
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  id="initialReleaseInput"
+                  type="text"
+                  value="${escapeHtml(state.initialReleaseNote)}"
+                  oninput="state.initialReleaseNote = this.value; saveState();"
+                  placeholder="اكتب ما يشغل بالك الآن في سطر واحد لتضعه جانباً..."
+                  class="flex-1 rounded-2xl px-4 py-3 text-sm surface-subtle focus:outline-none focus:ring-2 focus:ring-teal-600"
+                />
+                <button
+                  type="button"
+                  onclick="openReleaseModal()"
+                  class="px-4 py-3 rounded-2xl bg-[#c86d51] text-white text-xs sm:text-sm font-bold whitespace-nowrap"
+                >
+                  🕊️ طيّ وإطلاق
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between">
+              <span class="text-xs text-[var(--text-secondary)]">اللوحة المفعّلة: <strong>${moodObj.label}</strong></span>
+              <button
+                type="button"
+                onclick="goToPage(3)"
+                class="px-6 py-3 rounded-2xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold shadow transition"
+              >
+                ابدأ التلوين التفاعلي ←
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Pages 3–7: 5 Interactive Coloring Pages
+      if (page >= 3 && page <= 7) {
+        const pageConfig = {
+          3: {
+            svgKey: 'spiralMandala',
+            badge: 'تفريغ التوتر والأنماط الدوامية',
+            subtitle: 'دوامات وسداسيات ودوائر وورود متشابكة لتفريغ الفائض الذهني بإيقاع هادئ.',
+            isReveal: false
+          },
+          4: {
+            svgKey: 'nightLantern',
+            badge: 'كشف الرسائل والمناطق المرقمة (1، 2، 3) • مشهد الليل',
+            subtitle: 'لوّن الفانوس، الهلال، قلب النجوم، والتلال تدريجياً لتكشف رسالة السكينة.',
+            isReveal: true,
+            secretQuote: '«في سكون الليل يضيء فانوسُك الداخلي؛ لستَ مطالباً بحلّ كل شيء دفعة واحدة.»'
+          },
+          5: {
+            svgKey: 'sunriseRiver',
+            badge: 'كشف الرسائل والمناطق المرقمة (1، 2، 3) • إشراقة النهر',
+            subtitle: 'لوّن شروق الشمس، الجبال، الطائر، والنهر لتتضح عبارة البداية الواعية.',
+            isReveal: true,
+            secretQuote: '«كما يجري النهر نحو السعة، يجد كل اختيار صادق طريقه نحو الغاية.»'
+          },
+          6: {
+            svgKey: 'floralBouquet',
+            badge: 'خامات حيّة وبطاقة إهداء • باقة الورد والفاوانيا',
+            subtitle: 'جرّب الألوان المائية أو اللمعة الذهبية على باقة الورد والمزهرية ثم حوّلها لبطاقة إهداء.',
+            isReveal: false
+          },
+          7: {
+            svgKey: 'floralFrame',
+            badge: 'خامات حيّة وبطاقة إهداء • إطار الزهور المزخرف',
+            subtitle: 'إطار زهري غني بالتفاصيل بمساحة مركزية رحبة للتلوين الحر أو الإهداء.',
+            isReveal: false
+          }
+        }[page];
+
+        const currentPct = revealProgress[page] || 0;
+
+        return `
+          <div class="space-y-4">
+            <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-teal-700 dark:text-teal-300">الصفحة ${page} • ${pageConfig.badge}</span>
+                <h2 class="text-lg sm:text-xl font-bold mt-0.5">${PAGE_META[page - 1].title}</h2>
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)]">${pageConfig.subtitle}</p>
+              </div>
+            </div>
+
+            ${
+              pageConfig.isReveal
+                ? `
+              <div class="surface-card rounded-2xl p-4 space-y-2.5 border-r-4 border-r-teal-600">
+                <div class="flex items-center justify-between text-xs font-bold">
+                  <span>تقدّم كشف الرسالة (لوّن المساحات ليتضح النص):</span>
+                  <span id="revealProgressText" class="text-teal-700 dark:text-teal-300">${currentPct}%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div id="revealProgressBar" class="h-full bg-teal-600 transition-all duration-300" style="width:${currentPct}%"></div>
+                </div>
+                <p id="revealSecretMessage" class="font-editorial text-lg sm:text-xl text-blue-950 dark:text-amber-200 transition-all duration-500 ${currentPct >= 45 ? 'opacity-100 blur-0' : 'opacity-30 blur-[2px]'}">
+                  ${pageConfig.secretQuote}
+                </p>
+              </div>
+            `
+                : ''
+            }
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-7 surface-card rounded-3xl p-3 sm:p-4">
+                <div class="relative w-full aspect-[1/1.18] rounded-2xl overflow-hidden bg-white">
+                  <canvas id="coloringLayerCanvas" class="w-full h-full block"></canvas>
+                  <div id="artworkSvgOverlay" class="artwork-svg-layer"></div>
+                  <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board opacity-0 z-10"></canvas>
+                </div>
+              </div>
+              <div class="lg:col-span-5">
+                ${renderColoringStudioToolbar()}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Pages 8–10: 3 "نصف رسمة — أكمل النصف الثاني" Pages
+      if (page >= 8 && page <= 10) {
+        const halfConfigByPage = {
+          8: {
+            motif: 'halfFlowerAxis',
+            mirrorHalf: true,
+            hint: 'النصف الأيسر للزهرة والأوراق والساق مرسوم حتى الخط المنقط — أكمل النصف الأيمن المتماثل ولوّن اللوحة كاملة.'
+          },
+          9: {
+            motif: 'halfCupAxis',
+            mirrorHalf: true,
+            hint: 'النصف الأيسر للكوب المزخرف والصحن والبخار مرسوم حتى الخط المنقط — أكمل النصف الأيمن ولوّن المشهد.'
+          },
+          10: {
+            motif: 'openDoorway',
+            mirrorHalf: false,
+            hint: 'أكمل التفاصيل واللفافة في الجانب المقابل ثم لوّن القوس والممر والشروق بألوان مزاجك.'
+          }
+        }[page];
+
+        return `
+          <div class="space-y-4">
+            <div class="surface-card rounded-2xl p-4 sm:p-5">
+              <span class="text-xs font-bold text-[#c86d51]">الصفحة ${page} • نصف رسمة — أكمل النصف الثاني</span>
+              <h2 class="text-lg sm:text-xl font-bold mt-0.5">${PAGE_META[page - 1].title}</h2>
+              <p class="text-xs sm:text-sm text-[var(--text-secondary)]">${halfConfigByPage.hint}</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-7 surface-card rounded-3xl p-3 sm:p-4">
+                <div class="relative w-full aspect-[1/1.18] rounded-2xl overflow-hidden bg-white">
+                  <canvas id="coloringLayerCanvas" class="w-full h-full block"></canvas>
+                  <div id="artworkSvgOverlay" class="artwork-svg-layer"></div>
+                  <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board opacity-0 z-10"></canvas>
+                </div>
+                <p class="text-xs text-[var(--text-secondary)] mt-2.5 text-center">
+                  اختر «تظليل حر 🖌️» لإكمال الخطوط الناقصة، ثم اختر «لمسة واحدة 🪣» لتلوين المساحات.
+                </p>
+              </div>
+              <div class="lg:col-span-5">
+                ${renderColoringStudioToolbar()}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Pages 11–12: 2 "إكمال النص الآخر" Pages
+      if (page === 11 || page === 12) {
+        const svgKey = page === 11 ? 'openDoorway' : 'steppingStonesBook';
+        const textData = state.textCompletions[page];
+
+        return `
+          <div class="space-y-4">
+            <div class="surface-card rounded-2xl p-4 sm:p-5">
+              <span class="text-xs font-bold text-blue-800 dark:text-blue-300">الصفحة ${page} • إكمال النص الآخر</span>
+              <h2 class="text-lg sm:text-xl font-bold mt-0.5">${PAGE_META[page - 1].title}</h2>
+              <p class="text-xs sm:text-sm text-[var(--text-secondary)]">
+                أكمل الجملة المفتوحة لتظهر مباشرة على الشريط/اللفافة في أسفل الرسمة، ولوّن المشهد المحيط بها.
+              </p>
+            </div>
+
+            <div class="surface-card rounded-3xl p-5 space-y-3 border-t-4 border-t-teal-600">
+              <label class="font-editorial text-xl sm:text-2xl font-bold block">
+                ${escapeHtml(textData.promptStarter)}
+              </label>
+              <textarea
+                rows="2"
+                oninput="state.textCompletions[${page}].userText = this.value; saveState(); updateScrollTextOverlay(${page});"
+                placeholder="اكتب إكمالك للنص هنا..."
+                class="w-full rounded-2xl p-3.5 text-sm sm:text-base surface-subtle focus:outline-none focus:ring-2 focus:ring-teal-600"
+              >${escapeHtml(textData.userText)}</textarea>
+              <div class="text-xs text-[var(--text-secondary)] bg-teal-600/10 rounded-xl p-3">
+                💡 تأمل: ${escapeHtml(textData.revealNote)}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-7 surface-card rounded-3xl p-3 sm:p-4">
+                <div class="relative w-full aspect-[1/1.18] rounded-2xl overflow-hidden bg-white">
+                  <canvas id="coloringLayerCanvas" class="w-full h-full block"></canvas>
+                  <div id="artworkSvgOverlay" class="artwork-svg-layer"></div>
+                  <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board opacity-0 z-10"></canvas>
+                  <div id="scrollTextOverlay" class="pointer-events-none absolute inset-x-[14%] bottom-[8%] z-20 text-center px-3 py-1 rounded-xl font-editorial font-bold text-slate-900 text-sm sm:text-lg leading-snug">
+                    ${escapeHtml(textData.userText || textData.promptStarter)}
+                  </div>
+                </div>
+              </div>
+              <div class="lg:col-span-5">
+                ${renderColoringStudioToolbar()}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Page 13: 5-Minute Challenge with 4 mini-motifs on one sheet & 5-minute countdown timer
+      if (page === 13) {
+        const mins = Math.floor(state.challenge5Min.secondsLeft / 60);
+        const secs = state.challenge5Min.secondsLeft % 60;
+        const formattedClock = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        return `
+          <div class="space-y-4">
+            <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="text-xs font-bold text-amber-700 dark:text-amber-300">الصفحة 13 • تحدي «لوحة اليوم في 5 دقائق»</span>
+                <h2 class="text-lg sm:text-xl font-bold mt-0.5">لوحة العناصر الأربع (زهرة • كوب ببخار • هلال و3 نجوم • نبتة)</h2>
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)]">لوّن العناصر المصغّرة الأربع خلال 5 دقائق في أوقات الاستراحة أو الانتظار.</p>
+              </div>
+
+              <div class="flex items-center gap-2.5 surface-subtle px-4 py-2.5 rounded-2xl">
+                <span class="font-mono text-xl font-bold text-teal-700 dark:text-teal-300" id="challengeTimerDisplay">${formattedClock}</span>
+                <button
+                  type="button"
+                  onclick="toggleChallengeTimer()"
+                  class="px-3.5 py-1.5 rounded-xl bg-blue-900 text-white text-xs font-bold"
+                >
+                  ${state.challenge5Min.running ? 'إيقاف مؤقت' : 'ابدأ 5 دقائق'}
+                </button>
+                <button
+                  type="button"
+                  onclick="resetChallengeTimer()"
+                  class="px-2.5 py-1.5 rounded-xl surface-card text-xs font-semibold"
+                >
+                  إعادة
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-7 surface-card rounded-3xl p-3 sm:p-4">
+                <div class="relative w-full aspect-[1/1.18] rounded-2xl overflow-hidden bg-white">
+                  <canvas id="coloringLayerCanvas" class="w-full h-full block"></canvas>
+                  <div id="artworkSvgOverlay" class="artwork-svg-layer"></div>
+                  <canvas id="lineArtOverlayCanvas" class="w-full h-full block absolute inset-0 canvas-board opacity-0 z-10"></canvas>
+                </div>
+              </div>
+              <div class="lg:col-span-5">
+                ${renderColoringStudioToolbar()}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Page 14: Mood Journey Tracker & Gift Card Maker
+      if (page === 14) {
+        const beforeMood = MOODS.find(m => m.id === state.mood) || MOODS[0];
+        const afterMood = MOODS.find(m => m.id === state.postMood) || MOODS[0];
+        const sourceImg = state.canvasData[`page_${state.giftCard.sourcePage}`] || '';
+        const cardStyle = COVER_THEMES.find(t => t.id === state.giftCard.style) || COVER_THEMES[0];
+        const coloredPagesList = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 surface-card rounded-3xl p-6 space-y-5">
+              <div>
+                <span class="text-xs font-bold text-teal-700 dark:text-teal-300">الصفحة 14 • تتبع رحلة المزاج</span>
+                <h2 class="text-xl font-bold mt-1">قبل الجلسة وبعدها</h2>
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)]">راقب أثر التلوين والتفريغ على حالتك الداخلية.</p>
+              </div>
+
+              <div class="surface-subtle rounded-2xl p-4 space-y-1.5">
+                <div class="text-xs text-[var(--text-secondary)]">مزاج البداية (الصفحة 2):</div>
+                <div class="text-base font-bold text-blue-900 dark:text-blue-300">${beforeMood.label}</div>
+                <div class="text-xs text-[var(--text-secondary)]">النية: ${escapeHtml(state.intention || 'صفاء ووعي')}</div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold mb-2">اختر شعورك الآن بعد التفاعل:</label>
+                <div class="grid grid-cols-2 gap-2">
+                  ${MOODS.map(
+                    m => `
+                    <button
+                      type="button"
+                      onclick="state.postMood = '${m.id}'; saveState(); renderApp();"
+                      class="p-2.5 rounded-xl text-xs font-bold border text-right transition ${
+                        state.postMood === m.id ? 'bg-teal-700 text-white border-teal-700' : 'surface-subtle'
+                      }"
+                    >
+                      ${m.label}
+                    </button>
+                  `
+                  ).join('')}
+                </div>
+              </div>
+
+              <div class="rounded-2xl p-4 bg-gradient-to-l from-teal-600/15 to-blue-900/15 border border-teal-600/30 space-y-1">
+                <div class="text-xs font-bold text-teal-800 dark:text-teal-200">خلاصة الأثر:</div>
+                <p class="text-sm leading-relaxed">
+                  انتقلتَ من حالة <strong>«${beforeMood.label}»</strong> إلى حالة <strong>«${afterMood.label}»</strong>
+                  ${state.mood !== state.postMood ? ' — تحوّل إيجابي ملحوظ بوعي وهدوء.' : ' — ثبات هادئ ومستمر.'}
+                </p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold mb-1.5">ملاحظة ختامية قصيرة</label>
+                <textarea
+                  rows="2"
+                  oninput="state.postReflection = this.value; saveState();"
+                  placeholder="ماذا لاحظت في نفسك اليوم؟"
+                  class="w-full rounded-2xl p-3 text-xs sm:text-sm surface-subtle focus:outline-none focus:ring-2 focus:ring-teal-600"
+                >${escapeHtml(state.postReflection)}</textarea>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 surface-card rounded-3xl p-6 space-y-5">
+              <div>
+                <span class="text-xs font-bold text-[#c86d51]">صانع بطاقات الإهداء الملونة</span>
+                <h2 class="text-xl font-bold mt-1">حوّل لوحتك إلى بطاقة إهداء</h2>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold mb-1.5">اختر اللوحة الملونة</label>
+                  <select
+                    onchange="state.giftCard.sourcePage = Number(this.value); saveState(); renderApp();"
+                    class="w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm surface-subtle focus:outline-none"
+                  >
+                    ${coloredPagesList
+                      .map(
+                        p => `<option value="${p}" ${state.giftCard.sourcePage === p ? 'selected' : ''}>صفحة ${p}: ${PAGE_META[p - 1].title}</option>`
+                      )
+                      .join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold mb-1.5">اسم المهدى إليه</label>
+                  <input
+                    type="text"
+                    value="${escapeHtml(state.giftCard.recipientName)}"
+                    oninput="state.giftCard.recipientName = this.value; renderGiftCardPreview();"
+                    placeholder="إلى..."
+                    class="w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm surface-subtle focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold mb-1.5">رسالة الإهداء القصيرة</label>
+                <input
+                  type="text"
+                  value="${escapeHtml(state.giftCard.message)}"
+                  oninput="state.giftCard.message = this.value; renderGiftCardPreview();"
+                  placeholder="اكتب كلمة لطيفة..."
+                  class="w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm surface-subtle focus:outline-none"
+                />
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                ${COVER_THEMES.map(
+                  t => `
+                  <button
+                    type="button"
+                    onclick="state.giftCard.style = '${t.id}'; saveState(); renderApp();"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                      state.giftCard.style === t.id ? 'border-teal-600 bg-teal-600/15' : 'surface-subtle'
+                    }"
+                  >
+                    إطار ${t.name}
+                  </button>
+                `
+                ).join('')}
+              </div>
+
+              <div id="giftCardPreview" class="rounded-3xl p-5 text-white bg-gradient-to-br ${cardStyle.bg} shadow-lg space-y-4">
+                <div class="flex items-center justify-between text-xs border-b border-white/20 pb-2.5">
+                  <span class="font-bold">إهداء خاص إلى: ${escapeHtml(state.giftCard.recipientName || 'من تحب')}</span>
+                  <span class="font-editorial text-amber-200">غاية | لكل اختيار غاية</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                  <div class="sm:col-span-5 bg-white rounded-2xl p-2 aspect-[1/1.15] flex items-center justify-center overflow-hidden">
+                    ${
+                      sourceImg
+                        ? `<img src="${sourceImg}" alt="لوحة الإهداء" class="w-full h-full object-contain rounded-xl" />`
+                        : `<div class="text-slate-600 text-xs text-center p-3">لوّن الصفحة ${state.giftCard.sourcePage} لتظهر هنا أو استخدم اللوحة الجاهزة</div>`
+                    }
+                  </div>
+                  <div class="sm:col-span-7 space-y-3">
+                    <p class="font-editorial text-xl sm:text-2xl leading-relaxed">
+                      «${escapeHtml(state.giftCard.message || 'أهديك لحظة صفاء وجمال.')}»
+                    </p>
+                    <div class="text-xs text-white/80">
+                      من: <strong>${escapeHtml(state.userName || 'صديق الغاية')}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  onclick="downloadGiftCardCanvas()"
+                  class="px-5 py-2.5 rounded-2xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow"
+                >
+                  ⬇️ تحميل بطاقة الإهداء (PNG)
+                </button>
+                <button
+                  type="button"
+                  onclick="saveArtworkToAthari('بطاقة إهداء إلى: ' + (state.giftCard.recipientName || 'عزيز'))"
+                  class="px-4 py-2.5 rounded-2xl surface-subtle text-xs sm:text-sm font-bold"
+                >
+                  💾 حفظ في «أثري»
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Page 15: "أثري" (Athari) Archive
+      if (page === 15) {
+        return `
+          <div class="space-y-5">
+            <div class="surface-card rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="text-xs font-bold text-teal-700 dark:text-teal-300">الصفحة 15 • معرض «أثري» الزمني</span>
+                <h2 class="text-2xl font-bold mt-1">مذكراتك البصرية ولحظاتك المحفوظة</h2>
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)]">
+                  كل لوحة ونص ونية حفظتها تبقى هنا كأثر يذكّرك برحلتك واختياراتك.
+                </p>
+              </div>
+
+              <div class="flex gap-2.5">
+                <button
+                  type="button"
+                  onclick="startNewJournalSession()"
+                  class="px-4 py-2.5 rounded-2xl surface-subtle text-xs sm:text-sm font-bold hover:opacity-85"
+                >
+                  🔄 بدء جلسة جديدة
+                </button>
+                <button
+                  type="button"
+                  onclick="goToPage(1)"
+                  class="px-4 py-2.5 rounded-2xl bg-blue-900 text-white text-xs sm:text-sm font-bold"
+                >
+                  العودة للغلاف
+                </button>
+              </div>
+            </div>
+
+            ${
+              state.athariArchive.length === 0
+                ? `
+              <div class="surface-card rounded-3xl p-10 text-center space-y-3">
+                <div class="text-4xl">🌿</div>
+                <h3 class="text-lg font-bold">لا توجد لوحات محفوظة بعد</h3>
+                <p class="text-sm text-[var(--text-secondary)]">انتقل إلى أي صفحة تلوين أو نص واضغط «حفظ في معرض أثري» لتوثيق أثرك.</p>
+              </div>
+            `
+                : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${state.athariArchive
+                  .map(
+                    item => `
+                  <div class="surface-card rounded-3xl overflow-hidden flex flex-col justify-between">
+                    <div>
+                      <div class="aspect-[4/3] bg-white flex items-center justify-center border-b border-[var(--border-soft)] overflow-hidden">
+                        ${
+                          item.imageData
+                            ? `<img src="${item.imageData}" alt="${escapeAttr(item.pageTitle)}" class="w-full h-full object-contain p-2" />`
+                            : `<div class="p-6 text-center space-y-1 text-slate-700">
+                                <div class="text-3xl">✦</div>
+                                <div class="font-editorial text-lg font-bold">غاية | لكل اختيار غاية</div>
+                                <div class="text-xs text-slate-500">${escapeHtml(item.pageTitle)}</div>
+                              </div>`
+                        }
+                      </div>
+                      <div class="p-4 space-y-2">
+                        <div class="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                          <span>${escapeHtml(item.date)}</span>
+                          <span class="px-2.5 py-0.5 rounded-full bg-teal-600/15 text-teal-800 dark:text-teal-200 font-bold">${escapeHtml(item.mood)}</span>
+                        </div>
+                        <h3 class="font-bold text-sm">${escapeHtml(item.pageTitle)}</h3>
+                        <p class="text-xs text-[var(--text-secondary)]">النية: ${escapeHtml(item.intention)}</p>
+                        <p class="text-xs leading-relaxed pt-1">${escapeHtml(item.note)}</p>
+                      </div>
+                    </div>
+                    <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-[var(--border-soft)]">
+                      ${
+                        item.pageNum
+                          ? `<button type="button" onclick="goToPage(${item.pageNum})" class="text-xs font-bold text-blue-900 dark:text-blue-300 hover:underline">إعادة فتح في اللوحة (${item.pageNum}) ←</button>`
+                          : '<span></span>'
+                      }
+                      <button
+                        type="button"
+                        onclick="deleteAthariEntry('${item.id}')"
+                        class="text-xs text-rose-600 dark:text-rose-400 hover:underline"
+                      >
+                        حذف
+                      </button>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            `
+            }
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    function toggleChallengeTimer() {
+      state.challenge5Min.running = !state.challenge5Min.running;
+      saveState();
+      if (state.challenge5Min.running) {
+        startChallengeInterval();
+      } else {
+        clearInterval(challengeTimerInterval);
+      }
+      renderApp();
+    }
+
+    function resetChallengeTimer() {
+      clearInterval(challengeTimerInterval);
+      state.challenge5Min.running = false;
+      state.challenge5Min.secondsLeft = 300;
+      saveState();
+      renderApp();
+    }
+
+    function startChallengeInterval() {
+      clearInterval(challengeTimerInterval);
+      challengeTimerInterval = setInterval(() => {
+        if (!state.challenge5Min.running) {
+          clearInterval(challengeTimerInterval);
+          return;
+        }
+        if (state.challenge5Min.secondsLeft > 0) {
+          state.challenge5Min.secondsLeft -= 1;
+          saveState();
+          const disp = document.getElementById('challengeTimerDisplay');
+          if (disp) {
+            const m = Math.floor(state.challenge5Min.secondsLeft / 60);
+            const s = state.challenge5Min.secondsLeft % 60;
+            disp.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+          }
+        } else {
+          state.challenge5Min.running = false;
+          clearInterval(challengeTimerInterval);
+          saveState();
+          showToast('اكتملت الدقائق الخمس! أحسنت ✨');
+          renderApp();
+        }
+      }, 1000);
+    }
+
+    function renderGiftCardPreview() {
+      if (state.currentPage === 14) {
+        saveState();
+        renderApp();
+      }
+    }
+
+    function downloadGiftCardCanvas() {
+      const cardCanvas = document.createElement('canvas');
+      cardCanvas.width = 900;
+      cardCanvas.height = 600;
+      const ctx = cardCanvas.getContext('2d');
+
+      const styleMap = {
+        royal: ['#172554', '#1e3a8a'],
+        terracotta: ['#7c2d12', '#c86d51'],
+        sage_turquoise: ['#115e59', '#0d9488'],
+        midnight: ['#090d16', '#1e1b4b']
+      };
+      const [c1, c2] = styleMap[state.giftCard.style] || styleMap.royal;
+      const grad = ctx.createLinearGradient(0, 0, 900, 600);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(1, c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 600);
+
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, 852, 552);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 28px Cairo, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('غاية | لكل اختيار غاية', 840, 80);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px Cairo, sans-serif';
+      ctx.fillText(`إهداء إلى: ${state.giftCard.recipientName || 'من تحب'}`, 840, 165);
+
+      ctx.font = '26px Amiri, serif';
+      ctx.fillText(`«${state.giftCard.message || 'أهديك لحظة صفاء وجمال.'}»`, 840, 235);
+
+      ctx.font = '20px Cairo, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillText(`من: ${state.userName || 'صديق الغاية'}`, 840, 515);
+
+      const srcData = state.canvasData[`page_${state.giftCard.sourcePage}`];
+      const finalizeDownload = () => {
+        const link = document.createElement('a');
+        link.download = `ghayah-gift-card-page-${state.giftCard.sourcePage}.png`;
+        link.href = cardCanvas.toDataURL('image/png');
+        link.click();
+        showToast('تم تنزيل بطاقة الإهداء بنجاح 🎁');
+      };
+
+      if (srcData) {
+        const artImg = new Image();
+        artImg.onload = () => {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(65, 115, 290, 345);
+          ctx.drawImage(artImg, 75, 125, 270, 325);
+          finalizeDownload();
+        };
+        artImg.src = srcData;
+      } else {
+        finalizeDownload();
+      }
+    }
+
+    function deleteAthariEntry(id) {
+      state.athariArchive = state.athariArchive.filter(entry => entry.id !== id);
+      saveState();
+      renderApp();
+      showToast('تم حذف السجل من «أثري»');
+    }
+
+    function startNewJournalSession() {
+      state.initialReleaseNote = '';
+      state.postReflection = '';
+      saveState();
+      goToPage(2);
+      showToast('بدأت جلسة جديدة بصفاء ✨');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // MAIN SHELL RENDERER
+    // =========================================================================
+    function renderApp() {
+      applyLightingMode();
+      const root = document.getElementById('app');
+      const page = state.currentPage;
+      const meta = PAGE_META[page - 1];
+      const progressPct = Math.round((state.visitedPages.length / 15) * 100);
+
+      root.innerHTML = `
+        <header class="sticky top-0 z-30 backdrop-blur-md bg-[var(--bg-page)]/90 border-b border-[var(--border-soft)]">
+          <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <button type="button" onclick="goToPage(1)" class="text-right group flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-2xl bg-blue-900 text-amber-200 flex items-center justify-center font-editorial font-bold text-lg shadow">
+                غ
+              </div>
+              <div>
+                <div class="font-editorial font-bold text-base sm:text-lg leading-none">غاية <span class="text-[#c86d51]">|</span> لكل اختيار غاية</div>
+                <div class="text-[11px] text-[var(--text-secondary)] mt-0.5">صفحة ${page} من 15 • ${meta.section}</div>
+              </div>
+            </button>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+              <div class="hidden md:flex flex-col items-end">
+                <span class="text-[11px] text-[var(--text-secondary)]">تقدّم الرحلة (${state.visitedPages.length}/15)</span>
+                <div class="w-32 h-1.5 rounded-full bg-slate-300/50 dark:bg-slate-700 overflow-hidden mt-1">
+                  <div class="h-full bg-teal-600 transition-all duration-300" style="width:${progressPct}%"></div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="state.lightingMode = state.lightingMode === 'morning' ? 'night' : 'morning'; applyLightingMode(); saveState(); renderApp();"
+                class="p-2.5 rounded-xl surface-subtle text-xs font-bold hover:opacity-85 transition"
+                title="تبديل الإضاءة"
+              >
+                ${state.lightingMode === 'night' ? '☀️' : '🌙'}
+              </button>
+
+              <button
+                type="button"
+                onclick="goToPage(15)"
+                class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold transition"
+              >
+                أثري
+              </button>
+            </div>
+          </div>
+
+          <div class="max-w-6xl mx-auto px-3 sm:px-6 pb-2.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              ${PAGE_META.map(
+                p => `
+                <button
+                  type="button"
+                  onclick="goToPage(${p.num})"
+                  title="${p.title}"
+                  class="px-2.5 py-1 rounded-xl text-xs font-bold shrink-0 transition border ${
+                    p.num === page
+                      ? 'bg-blue-900 text-white border-blue-900 shadow-sm'
+                      : state.visitedPages.includes(p.num)
+                      ? 'bg-teal-600/15 text-teal-900 dark:text-teal-200 border-teal-600/30'
+                      : 'surface-subtle text-[var(--text-secondary)]'
+                  }"
+                >
+                  ${p.num}
+                </button>
+              `
+              ).join('')}
+            </div>
+          </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+          ${renderPageContent(page)}
+        </main>
+
+        <footer class="border-t border-[var(--border-soft)] bg-[var(--bg-card)]/80 backdrop-blur-sm py-3.5 px-3 sm:px-6">
+          <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onclick="goToPage(${page - 1})"
+              ${page <= 1 ? 'disabled' : ''}
+              class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold surface-subtle disabled:opacity-40 transition"
+            >
+              → الصفحة السابقة
+            </button>
+
+            <div class="text-xs font-semibold text-[var(--text-secondary)] text-center truncate">
+              ${escapeHtml(meta.title)}
+            </div>
+
+            <button
+              type="button"
+              onclick="goToPage(${page + 1})"
+              ${page >= 15 ? 'disabled' : ''}
+              class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-blue-900 text-white disabled:opacity-40 transition"
+            >
+              الصفحة التالية ←
+            </button>
+          </div>
+        </footer>
+      `;
+
+      requestAnimationFrame(() => {
+        if (page >= 3 && page <= 7) {
+          const mapSvg = {
+            3: 'spiralMandala',
+            4: 'nightLantern',
+            5: 'sunriseRiver',
+            6: 'floralBouquet',
+            7: 'floralFrame'
+          };
+          initInteractiveArtworkCanvas(`page_${page}`, mapSvg[page], null);
+        } else if (page >= 8 && page <= 10) {
+          const hMap = {
+            8: { motif: 'halfFlowerAxis', mirrorHalf: true },
+            9: { motif: 'halfCupAxis', mirrorHalf: true },
+            10: { motif: 'openDoorway', mirrorHalf: false }
+          };
+          initInteractiveArtworkCanvas(`page_${page}`, hMap[page].motif, {
+            initialHalfOnly: true,
+            mirrorHalf: hMap[page].mirrorHalf
+          });
+        } else if (page === 11 || page === 12) {
+          initInteractiveArtworkCanvas(`page_${page}`, page === 11 ? 'openDoorway' : 'steppingStonesBook', null);
+        } else if (page === 13) {
+          initInteractiveArtworkCanvas(`page_${page}`, 'fourPanelMiniSheet', null);
+          if (state.challenge5Min.running) {
+            startChallengeInterval();
+          }
+        }
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      const p = state.currentPage;
+      if (p >= 3 && p <= 13) {
+        captureActiveCanvasToState();
+        renderApp();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
