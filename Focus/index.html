@@ -401,8 +401,131 @@
      * 2. AUDIO REMOVED BY REQUEST (CLEAN NO-OP HANDLERS)
      *************************************************************************/
     let currentAmbient = null;
-    function playSound(_type) {}
+    let audioCtx = null;
+
+    function getAudioContext() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playSound(type) {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const tone = (freq, startOffset, duration, gainPeak, wave = 'sine') => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.0001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.001, gainPeak), now + startOffset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.03);
+        };
+
+        if (type === 'complete' || type === 'chime') {
+          // Warm multi-note completion melody + gentle double chime
+          tone(523.25, 0.00, 0.32, 0.16, 'triangle'); // C5
+          tone(659.25, 0.16, 0.35, 0.16, 'triangle'); // E5
+          tone(783.99, 0.32, 0.42, 0.18, 'triangle'); // G5
+          tone(1046.50, 0.50, 0.65, 0.20, 'sine');     // C6
+          tone(783.99, 0.85, 0.28, 0.12, 'triangle'); // G5
+          tone(1046.50, 1.02, 0.70, 0.18, 'sine');     // C6
+        } else if (type === 'stamp') {
+          tone(320, 0, 0.09, 0.10, 'triangle');
+          tone(480, 0.05, 0.12, 0.09, 'sine');
+        } else if (type === 'drawer') {
+          tone(220, 0, 0.11, 0.08, 'triangle');
+        } else if (type === 'shred') {
+          tone(190, 0, 0.18, 0.08, 'sawtooth');
+        } else if (type === 'page') {
+          tone(420, 0, 0.06, 0.05, 'sine');
+        } else {
+          tone(580, 0, 0.05, 0.05, 'sine');
+        }
+      } catch (e) {}
+    }
+
     function toggleAmbient(_mode) {}
+
+    function triggerCompletionAlert(title, body) {
+      playSound('complete');
+      showToast('🔔 ' + title + ' — ' + body);
+
+      // Show a crisp non-blocking alert modal/banner inside the app so it's always visible
+      openModal(`
+        <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
+          <h3 class="font-extrabold text-base sm:text-lg">🔔 ${escapeHtml(title)}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
+        </div>
+        <div class="p-5 text-center space-y-3">
+          <div class="text-4xl">✅🔔</div>
+          <p class="text-sm font-bold text-[#3D2618] leading-relaxed">${escapeHtml(body)}</p>
+          <div class="flex justify-center gap-2 pt-1">
+            <button onclick="playSound('complete')" class="btn-cozy bg-[#EFE2C9] text-[#4A2E20] px-4 py-1.5 rounded-full text-xs font-bold">🔊 إعادة الصوت</button>
+            <button onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full text-xs font-bold">حسناً ✨</button>
+          </div>
+        </div>
+      `);
+
+      try {
+        if ('Notification' in window) {
+          if (Notification.permission === 'granted') {
+            new Notification(title, {
+              body: body,
+              dir: 'rtl',
+              lang: 'ar'
+            });
+          } else if (Notification.permission !== 'denied') {
+            Notification.requestPermission().then((perm) => {
+              if (perm === 'granted') {
+                new Notification(title, {
+                  body: body,
+                  dir: 'rtl',
+                  lang: 'ar'
+                });
+              }
+            }).catch(() => {});
+          }
+        }
+      } catch (e) {}
+    }
+
+    function requestNotificationPermissionNow() {
+      try {
+        if (!('Notification' in window)) {
+          showToast('المتصفح لا يدعم إشعارات النظام المباشرة، وسيعمل التنبيه داخل التطبيق مع الصوت');
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          showToast('🔔 الإشعارات والصوت مفعّلان بالفعل');
+          playSound('complete');
+          return;
+        }
+        Notification.requestPermission().then((perm) => {
+          if (perm === 'granted') {
+            showToast('🔔 تم تفعيل الإشعارات والصوت بنجاح');
+            playSound('complete');
+          } else {
+            showToast('سيعمل الصوت والتنبيه داخل الدفتر عند انتهاء المؤقت');
+          }
+        }).catch(() => {});
+      } catch (e) {}
+    }
 
     /*************************************************************************
      * 3. STATE & FULL LOCALSTORAGE PERSISTENCE (Exact 16 Pages)
@@ -513,16 +636,34 @@
           { id: 'stk-2', emoji: '☕', xPct: 82, yPct: 76, pageId: 3 }
         ],
         tasks: [
-          { id: 1, text: 'ترتيب المكتب وإغلاق التبويبات الزائدة', color: 'bg-[#F8E396]', done: false },
-          { id: 2, text: 'جلسة تركيز ٢٥ دقيقة على أهم مهمة', color: 'bg-[#CDE2B8]', done: false },
-          { id: 3, text: 'مراجعة الملاحظات بهدوء', color: 'bg-[#F5C6CB]', done: false }
+          { id: 1, text: 'ترتيب المكتب وإغلاق التبويبات الزائدة', durationMinutes: 10, color: 'bg-[#F8E396]', done: false },
+          { id: 2, text: 'جلسة تركيز على أهم مهمة', durationMinutes: 25, color: 'bg-[#CDE2B8]', done: false },
+          { id: 3, text: 'مراجعة الملاحظات بهدوء', durationMinutes: 15, color: 'bg-[#F5C6CB]', done: false }
         ],
         selectedTaskId: 2,
+        subTasksByTaskId: {
+          1: [
+            { id: 101, text: 'إغلاق التبويبات غير الضرورية', done: true },
+            { id: 102, text: 'تجهيز دفتر ومكان هادئ', done: false }
+          ],
+          2: [
+            { id: 201, text: 'تحضير كوب دافئ وفتح الملف المطلوب', done: true },
+            { id: 202, text: 'البدء بأصغر خطوة مركزة', done: false },
+            { id: 203, text: 'إكمال المسودة الأولى دون مثالية', done: false }
+          ],
+          3: [
+            { id: 301, text: 'قراءة النقاط الأساسية بتركيز', done: false },
+            { id: 302, text: 'تحديد الخطوة التالية', done: false }
+          ]
+        },
         microSteps: [
           { id: 1, text: 'تحضير كوب دافئ وفتح الملف المطلوب', done: true },
           { id: 2, text: 'البدء بأصغر خطوة لمدة ٥ دقائق', done: false },
           { id: 3, text: 'إكمال المسودة الأولى دون مثالية', done: false }
         ],
+        taskTimerTaskId: 2,
+        taskTimerDurationMins: 25,
+        taskTimerSecondsLeft: 25 * 60,
         distractions: [
           { id: 'phone', label: 'الجوال', icon: '📱', stowed: null },
           { id: 'notif', label: 'الإشعارات', icon: '🔔', stowed: null },
@@ -621,6 +762,33 @@
         if (!Array.isArray(merged.placedStickers)) {
           merged.placedStickers = base.placedStickers;
         }
+        if (!Array.isArray(merged.tasks) || merged.tasks.length === 0) {
+          merged.tasks = base.tasks;
+        } else {
+          merged.tasks = merged.tasks.map((t, idx) => ({
+            id: t.id || (idx + 1),
+            text: t.text || 'مهمة',
+            durationMinutes: Math.max(1, Math.min(240, Number(t.durationMinutes) || 25)),
+            color: t.color || 'bg-[#F8E396]',
+            done: Boolean(t.done)
+          }));
+        }
+        if (!merged.subTasksByTaskId || typeof merged.subTasksByTaskId !== 'object') {
+          merged.subTasksByTaskId = Object.assign({}, base.subTasksByTaskId);
+        }
+        merged.tasks.forEach((t) => {
+          if (!Array.isArray(merged.subTasksByTaskId[t.id])) {
+            merged.subTasksByTaskId[t.id] = merged.id === t.id && Array.isArray(merged.microSteps)
+              ? merged.microSteps.slice()
+              : [{ id: Date.now() + t.id, text: 'الخطوة الأولى لـ ' + t.text, done: false }];
+          }
+        });
+        const activeT = merged.tasks.find(t => t.id === merged.selectedTaskId) || merged.tasks[0];
+        merged.selectedTaskId = activeT ? activeT.id : null;
+        merged.taskTimerDurationMins = Math.max(1, Math.min(240, Number(merged.taskTimerDurationMins) || (activeT ? activeT.durationMinutes : 25)));
+        if (typeof merged.taskTimerSecondsLeft !== 'number' || merged.taskTimerSecondsLeft <= 0) {
+          merged.taskTimerSecondsLeft = merged.taskTimerDurationMins * 60;
+        }
         merged.currentPage = Math.max(1, Math.min(16, Number(merged.currentPage) || 1));
         return merged;
       } catch (e) {
@@ -658,11 +826,16 @@
       return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
     }
 
+    let taskInterval = null;
+    let taskLastTickMs = 0;
+
     function syncTimerDisplays() {
       var d1 = document.getElementById('focusTimerDisplay');
       if (d1) d1.textContent = formatTime(state.timerSecondsLeft);
       var d2 = document.getElementById('breakTimerDisplay');
       if (d2) d2.textContent = formatTime(state.breakSecondsLeft);
+      var d3 = document.getElementById('taskTimerDisplay');
+      if (d3) d3.textContent = formatTime(state.taskTimerSecondsLeft);
     }
 
     function stepFocusTimer() {
@@ -681,8 +854,10 @@
         state.sessionsCompleted = (Number(state.sessionsCompleted) || 0) + 1;
         state.timerSecondsLeft = (Number(state.timerDuration) || 25) * 60;
         saveState();
-        playSound('chime');
-        showToast('🎉 اكتملت جلسة التركيز بنجاح!');
+        triggerCompletionAlert(
+          'انتهى مؤقت غرفة التركيز!',
+          'أحسنت! اكتملت جلسة غرفة التركيز (' + (Number(state.timerDuration) || 25) + ' دقيقة).'
+        );
         renderCurrentPage();
       }
     }
@@ -714,11 +889,18 @@
 
     function setTimerPreset(mins) {
       playSound('click');
+      const safeMins = Math.max(1, Math.min(240, Number(mins) || 25));
       if (focusInterval) { clearInterval(focusInterval); focusInterval = null; focusLastTickMs = 0; }
-      state.timerDuration = mins;
-      state.timerSecondsLeft = mins * 60;
+      state.timerDuration = safeMins;
+      state.timerSecondsLeft = safeMins * 60;
       saveState();
       renderCurrentPage();
+    }
+
+    function applyCustomRoomTimerMinutes(val) {
+      const parsed = parseInt(val, 10);
+      if (!parsed || parsed < 1) return;
+      setTimerPreset(parsed);
     }
 
     function resetFocusTimer() {
@@ -726,6 +908,96 @@
       if (focusInterval) { clearInterval(focusInterval); focusInterval = null; focusLastTickMs = 0; }
       state.timerSecondsLeft = (Number(state.timerDuration) || 25) * 60;
       saveState();
+      renderCurrentPage();
+    }
+
+    /* Independent Task Timer (linked to active task & custom user input) */
+    function stepTaskTimer() {
+      var now = Date.now();
+      var elapsedSec = taskLastTickMs ? Math.max(1, Math.floor((now - taskLastTickMs) / 1000)) : 1;
+      taskLastTickMs = now;
+
+      if (state.taskTimerSecondsLeft > elapsedSec) {
+        state.taskTimerSecondsLeft -= elapsedSec;
+        saveState();
+        syncTimerDisplays();
+      } else {
+        clearInterval(taskInterval);
+        taskInterval = null;
+        taskLastTickMs = 0;
+        const tObj = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0];
+        const taskLabel = tObj ? tObj.text : 'المهمة النشطة';
+        const mins = Math.max(1, Number(state.taskTimerDurationMins) || (tObj ? tObj.durationMinutes : 25) || 25);
+        state.taskTimerSecondsLeft = mins * 60;
+        saveState();
+        triggerCompletionAlert(
+          'انتهى مؤقت المهمة!',
+          'انتهى الوقت المحدد للمهمة: «' + taskLabel + '» (' + mins + ' دقيقة).'
+        );
+        renderCurrentPage();
+      }
+    }
+
+    function toggleTaskTimer() {
+      playSound('click');
+      if (taskInterval) {
+        clearInterval(taskInterval);
+        taskInterval = null;
+        taskLastTickMs = 0;
+        saveState();
+        renderCurrentPage();
+        return;
+      }
+      if (!state.taskTimerSecondsLeft || state.taskTimerSecondsLeft <= 0) {
+        state.taskTimerSecondsLeft = (Number(state.taskTimerDurationMins) || 25) * 60;
+      }
+      taskLastTickMs = Date.now();
+      taskInterval = setInterval(stepTaskTimer, 500);
+      saveState();
+      renderCurrentPage();
+    }
+
+    function setTaskTimerMinutes(mins, syncToTask = true) {
+      const safe = Math.max(1, Math.min(240, parseInt(mins, 10) || 1));
+      if (taskInterval) { clearInterval(taskInterval); taskInterval = null; taskLastTickMs = 0; }
+      state.taskTimerDurationMins = safe;
+      state.taskTimerSecondsLeft = safe * 60;
+      if (syncToTask) {
+        const active = state.tasks.find(t => t.id === state.selectedTaskId);
+        if (active) active.durationMinutes = safe;
+      }
+      saveState();
+      renderCurrentPage();
+    }
+
+    function resetTaskTimer() {
+      playSound('click');
+      if (taskInterval) { clearInterval(taskInterval); taskInterval = null; taskLastTickMs = 0; }
+      const active = state.tasks.find(t => t.id === state.selectedTaskId);
+      const mins = Math.max(1, Number(state.taskTimerDurationMins) || (active ? active.durationMinutes : 25) || 25);
+      state.taskTimerDurationMins = mins;
+      state.taskTimerSecondsLeft = mins * 60;
+      saveState();
+      renderCurrentPage();
+    }
+
+    function activateTaskById(taskId, fromDrag = false) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      state.selectedTaskId = task.id;
+      if (!Array.isArray(state.subTasksByTaskId[task.id])) {
+        state.subTasksByTaskId[task.id] = [{ id: Date.now(), text: 'الخطوة الأولى لـ ' + task.text, done: false }];
+      }
+      if (taskInterval) { clearInterval(taskInterval); taskInterval = null; taskLastTickMs = 0; }
+      const mins = Math.max(1, Math.min(240, Number(task.durationMinutes) || 25));
+      state.taskTimerTaskId = task.id;
+      state.taskTimerDurationMins = mins;
+      state.taskTimerSecondsLeft = mins * 60;
+      saveState();
+      playSound(fromDrag ? 'stamp' : 'click');
+      if (fromDrag) {
+        showToast('🎯 تم نقل «' + task.text + '» إلى المهام النشطة (' + mins + ' د)');
+      }
       renderCurrentPage();
     }
 
@@ -744,8 +1016,10 @@
         breakLastTickMs = 0;
         state.breakSecondsLeft = 300;
         saveState();
-        playSound('chime');
-        showToast('☕ انتهت الاستراحة! مستعد للعودة بهدوء؟');
+        triggerCompletionAlert(
+          'انتهت الاستراحة!',
+          '☕ انتهى وقت الاستراحة القصيرة؛ يمكنك العودة لخطوتك القادمة بهدوء.'
+        );
         renderCurrentPage();
       }
     }
@@ -1021,6 +1295,7 @@
       vp.innerHTML = html;
 
       if (p === 3) initStickerDragging('#focusRoomStage');
+      if (p === 4) initTaskDragToActive();
       if (p === 5) initDistractionDragDrop();
       if (p === 13) initScribbleCanvas();
       if (p === 16 && !state.giftScratched) initScratchCardCanvas();
@@ -1343,6 +1618,10 @@
                   <span class="font-mono font-extrabold text-sm sm:text-base">${formatTime(state.timerSecondsLeft)}</span>
                 </div>
                 <div class="flex items-center gap-1.5">
+                  <input type="number" min="1" max="240" value="${Number(state.timerDuration) || 25}" title="أدخل المدة بالدقائق"
+                    onchange="applyCustomRoomTimerMinutes(this.value)"
+                    class="w-12 bg-[#1A2736] text-[#F8E396] border border-[#D5AB63]/60 rounded-lg px-1 py-0.5 text-center text-xs font-extrabold focus:outline-none" />
+                  <span class="text-[10px] text-[#F4DFB6]">د</span>
                   <button onclick="toggleFocusTimer()" class="btn-cozy bg-[#9E3343] text-white px-3 py-1 rounded-full text-xs font-bold">
                     ${isRunning ? 'إيقاف ⏸' : 'تشغيل ▶'}
                   </button>
@@ -1358,121 +1637,350 @@
     }
 
     /* ---------------- PAGE 04: مهمتي الآن ---------------- */
-    function renderPage04() {
-      const activeTask = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0];
-      const doneCount = state.microSteps.filter(s => s.done).length;
-      const pct = state.microSteps.length ? Math.round((doneCount / state.microSteps.length) * 100) : 0;
+    function getTaskSubSteps(taskId) {
+      if (!taskId) return [];
+      if (!Array.isArray(state.subTasksByTaskId[taskId])) {
+        state.subTasksByTaskId[taskId] = [];
+      }
+      return state.subTasksByTaskId[taskId];
+    }
 
+    function renderTaskQueueCard(t, isActive) {
+      const mins = Math.max(1, Number(t.durationMinutes) || 25);
+      const subList = getTaskSubSteps(t.id);
+      const subDone = subList.filter(s => s.done).length;
       return `
-        <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
-          ${renderBinderRings()}
-          ${renderPageHeader('04', 'مهمتي الآن')}
-
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 my-auto">
-            <div class="md:col-span-5 bg-[#EFE2C9] border-2 border-[#CBB089] rounded-2xl p-3.5 flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="bg-[#D99B9B] text-[#4A1C24] font-extrabold text-xs px-3 py-1 rounded-full border border-[#B57373]">📦 صندوق المهام</span>
-                  <span class="text-[11px] text-[#6E4B35]">اختر مهمة</span>
-                </div>
-
-                <div class="space-y-2 max-h-60 overflow-y-auto">
-                  ${state.tasks.map(t => `
-                    <div onclick="state.selectedTaskId=${t.id}; saveState(); playSound('click'); renderCurrentPage();"
-                      class="${t.color} p-2.5 rounded-xl border cursor-pointer flex items-center justify-between gap-2 shadow-sm ${state.selectedTaskId === t.id ? 'ring-2 ring-[#4E1D26]' : 'border-black/10'}">
-                      <div class="flex items-center gap-2 flex-1">
-                        <input type="checkbox" ${t.done ? 'checked' : ''}
-                          onclick="event.stopPropagation(); toggleTaskDone(${t.id})"
-                          class="w-4 h-4 accent-[#4E1D26] cursor-pointer" />
-                        <span class="text-xs sm:text-sm font-bold text-[#3B2316] ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.text)}</span>
-                      </div>
-                      <button onclick="event.stopPropagation(); deleteTask(${t.id})" class="text-xs text-[#7A3B3B] hover:text-red-700 px-1">✕</button>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-
-              <form onsubmit="addNewTask(event)" class="mt-3 flex gap-1.5">
-                <input id="newTaskInput" type="text" placeholder="أضف مهمة جديدة..."
-                  class="flex-1 bg-white/95 border border-[#CBB089] rounded-xl px-2.5 py-1.5 text-xs focus:outline-none" />
-                <button type="submit" class="btn-cozy bg-[#6E2835] text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ أضف</button>
-              </form>
-            </div>
-
-            <div class="md:col-span-7 bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-4 flex flex-col justify-between shadow-sm">
-              <div>
-                <div class="flex items-center justify-between border-b-2 border-[#D5AB63] pb-2 mb-3">
-                  <div>
-                    <span class="text-[11px] font-bold text-[#8C6249]">المهمة النشطة الآن:</span>
-                    <h3 class="font-extrabold text-sm sm:text-base text-[#4E1D26]">${activeTask ? escapeHtml(activeTask.text) : 'اختر مهمة من الصندوق'}</h3>
-                  </div>
-                  <span class="text-xs bg-[#647F5D] text-white px-2.5 py-1 rounded-full font-bold">${pct}%</span>
-                </div>
-
-                <div class="space-y-2 max-h-52 overflow-y-auto">
-                  ${state.microSteps.map((step, idx) => `
-                    <div class="flex items-center gap-2.5 bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl px-3 py-2">
-                      <span class="w-5 h-5 rounded-full bg-[#C99B42] text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
-                      <input type="checkbox" ${step.done ? 'checked' : ''}
-                        onchange="toggleMicroStep(${step.id})"
-                        class="w-4 h-4 accent-[#647F5D] cursor-pointer" />
-                      <span class="text-xs sm:text-sm flex-1 ${step.done ? 'line-through text-[#8C6E58]' : 'text-[#3D2618] font-medium'}">${escapeHtml(step.text)}</span>
-                      <button onclick="deleteMicroStep(${step.id})" class="text-xs text-[#9C7853] hover:text-red-700">✕</button>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-
-              <form onsubmit="addMicroStep(event)" class="mt-3 flex gap-1.5">
-                <input id="newStepInput" type="text" placeholder="أضف خطوة مرقمة صغيرة..."
-                  class="flex-1 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs focus:outline-none" />
-                <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ خطوة</button>
-              </form>
-            </div>
+        <div data-task-card="true" data-task-id="${t.id}"
+          onclick="activateTaskById(${t.id}, false)"
+          class="${t.color} p-2.5 rounded-xl border-2 cursor-grab active:cursor-grabbing flex flex-wrap items-center justify-between gap-2 shadow-sm transition ${
+            isActive ? 'ring-2 ring-[#4E1D26] border-[#4E1D26]' : 'border-black/15 hover:brightness-[0.99]'
+          }">
+          <div class="flex items-center gap-2 flex-1 min-w-[150px]">
+            <span class="text-xs text-[#6E4B35] select-none" title="اسحب إلى المهام النشطة">⠿</span>
+            <input type="checkbox" ${t.done ? 'checked' : ''}
+              onclick="event.stopPropagation(); toggleTaskDone(${t.id})"
+              class="w-4 h-4 accent-[#4E1D26] cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm font-extrabold text-[#3B2316] ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.text)}</span>
           </div>
 
-          <div class="mt-3 bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2.5 flex items-center gap-3">
-            <span class="text-xs font-bold text-[#4A2E20] shrink-0">تقدم الخطوات:</span>
-            <div class="flex-1 h-3.5 bg-[#D9C4A5] rounded-full overflow-hidden border border-[#B5976E]">
-              <div class="h-full bg-gradient-to-l from-[#647F5D] to-[#94AD8C] transition-all duration-300" style="width: ${pct}%"></div>
-            </div>
-            <button onclick="goToPage(6)" class="btn-cozy bg-[#4E1D26] text-[#FDF4E3] px-3 py-1 rounded-full text-xs font-bold shrink-0">ابدأ المؤقت ⏱️</button>
+          <div class="flex items-center gap-1.5" onclick="event.stopPropagation();">
+            <span class="text-[10px] font-bold bg-white/80 text-[#4A2E20] px-2 py-0.5 rounded-md border border-black/10">
+              ${subDone}/${subList.length} أصغر
+            </span>
+            <label class="inline-flex items-center gap-1 bg-white/85 border border-black/15 rounded-lg px-1.5 py-0.5 text-[10px] font-bold text-[#3B2316]">
+              <span>⏱</span>
+              <input type="number" min="1" max="240" value="${mins}"
+                onchange="updateSingleTaskDuration(${t.id}, this.value)"
+                class="w-11 bg-transparent text-center font-extrabold focus:outline-none" />
+              <span>د</span>
+            </label>
+            <button type="button" onclick="activateTaskById(${t.id}, true)"
+              class="bg-[#4E1D26] text-[#FDF4E3] px-2 py-0.5 rounded-lg text-[10px] font-bold">
+              ${isActive ? 'نشطة ✓' : 'تفعيل'}
+            </button>
+            <button type="button" onclick="deleteTask(${t.id})"
+              class="text-xs text-[#7A3B3B] hover:text-red-700 px-1 font-bold" title="حذف المهمة">✕</button>
           </div>
         </div>
       `;
+    }
+
+    function renderPage04() {
+      const activeTask = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0] || null;
+      const activeId = activeTask ? activeTask.id : null;
+      const activeIdx = activeTask ? state.tasks.findIndex(t => t.id === activeId) : -1;
+      const tasksAbove = activeIdx >= 0 ? state.tasks.slice(0, activeIdx) : state.tasks;
+      const tasksBelow = activeIdx >= 0 ? state.tasks.slice(activeIdx + 1) : [];
+
+      const subSteps = activeTask ? getTaskSubSteps(activeTask.id) : [];
+      const doneCount = subSteps.filter(s => s.done).length;
+      const pct = subSteps.length ? Math.round((doneCount / subSteps.length) * 100) : 0;
+      const isTaskTimerRunning = Boolean(taskInterval);
+      const taskMinsVal = Math.max(1, Number(state.taskTimerDurationMins) || (activeTask ? activeTask.durationMinutes : 25) || 25);
+
+      return `
+        <div class="notebook-page rounded-2xl p-3.5 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-2.5">
+          ${renderBinderRings()}
+          ${renderPageHeader('04', 'مهمتي الآن')}
+
+          <!-- Add new task bar with custom minutes -->
+          <form onsubmit="addNewTask(event)" class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2.5 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold text-[#4E1D26] shrink-0">📦 جميع المهام:</span>
+            <input id="newTaskInput" type="text" placeholder="أضف مهمة جديدة..."
+              class="flex-1 min-w-[140px] bg-white/95 border border-[#CBB089] rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none" />
+            <div class="flex items-center gap-1 bg-white/95 border border-[#CBB089] rounded-xl px-2 py-1 text-xs font-bold text-[#4A2E20]">
+              <span>⏱</span>
+              <input id="newTaskMinutesInput" type="number" min="1" max="240" value="20"
+                class="w-12 text-center font-extrabold bg-transparent focus:outline-none" />
+              <span>دقيقة</span>
+            </div>
+            <button type="submit" class="btn-cozy bg-[#6E2835] text-white px-3.5 py-1.5 rounded-xl text-xs font-extrabold">+ أضف مهمة</button>
+          </form>
+
+          <!-- Tasks ABOVE Active Task -->
+          <div class="bg-[#F5EBD6]/80 border border-dashed border-[#CBB089] rounded-2xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between px-1 text-[11px] font-bold text-[#6E4B35]">
+              <span>⬆️ مهام أعلى المهمة النشطة (${tasksAbove.length}) — اسحب أو انقر لتفعيلها</span>
+              <button type="button" onclick="requestNotificationPermissionNow()" class="text-[#4E1D26] underline font-extrabold">🔔 تفعيل الإشعارات والصوت</button>
+            </div>
+            ${tasksAbove.length
+              ? `<div class="space-y-1.5 max-h-28 overflow-y-auto">${tasksAbove.map(t => renderTaskQueueCard(t, false)).join('')}</div>`
+              : `<div class="text-center text-[11px] text-[#8C6E58] py-1">لا توجد مهام أعلى المهمة النشطة حالياً</div>`
+            }
+          </div>
+
+          <!-- ACTIVE TASK ZONE (Drop target + Sub-tasks + Independent Custom Timer) -->
+          <div id="activeTaskDropZone" data-active-drop="true"
+            class="bg-[#FFFDF8] border-2 border-[#6E2835] rounded-2xl p-3 sm:p-4 shadow-md space-y-3 transition-all">
+
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#D5AB63] pb-2">
+              <div>
+                <span class="text-[11px] font-extrabold text-[#6E2835]">🎯 المهام النشطة (اسحب أي مهمة هنا أو فعّلها):</span>
+                <h3 class="font-extrabold text-sm sm:text-base text-[#3B2316]">
+                  ${activeTask ? escapeHtml(activeTask.text) : 'اختر أو اسحب مهمة لتصبح نشطة'}
+                </h3>
+              </div>
+              <span class="text-xs bg-[#647F5D] text-white px-2.5 py-1 rounded-full font-extrabold">إنجاز المهام الأصغر: ${pct}%</span>
+            </div>
+
+            <!-- Independent Task Timer with custom user minutes -->
+            <div class="bg-[#293D52] text-[#FDF4E3] rounded-2xl p-2.5 sm:p-3 border-2 border-[#C99B42] flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-[#E8C474] font-bold">⏱️ مؤقت المهمة:</span>
+                <span id="taskTimerDisplay" class="font-mono font-extrabold text-xl sm:text-2xl tracking-wider">${formatTime(state.taskTimerSecondsLeft)}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label class="inline-flex items-center gap-1 bg-white/15 border border-[#E8C474]/60 rounded-xl px-2 py-1 text-xs font-bold">
+                  <span>المدة:</span>
+                  <input id="customTaskTimerInput" type="number" min="1" max="240" value="${taskMinsVal}"
+                    onchange="setTaskTimerMinutes(this.value, true)"
+                    class="w-12 bg-[#1A2736] text-[#F8E396] rounded px-1 py-0.5 text-center font-extrabold focus:outline-none" />
+                  <span>د</span>
+                </label>
+
+                <button type="button" onclick="toggleTaskTimer()"
+                  class="btn-cozy bg-[#9E3343] hover:bg-[#B53B4D] text-white border border-[#F8E396] px-3.5 py-1 rounded-full text-xs font-extrabold">
+                  ${isTaskTimerRunning ? 'إيقاف ⏸' : 'بدء ▶'}
+                </button>
+                <button type="button" onclick="resetTaskTimer()"
+                  class="btn-cozy bg-[#EFE2C9] text-[#3B2316] px-2.5 py-1 rounded-full text-xs font-bold">
+                  ↺
+                </button>
+              </div>
+            </div>
+
+            <!-- Sub-tasks (مهام أصغر مقسمة لكل مهمة) -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold text-[#4E1D26]">🧩 تقسيم المهمة إلى مهام أصغر:</div>
+              <div class="space-y-1.5 max-h-36 overflow-y-auto">
+                ${subSteps.length ? subSteps.map((step, idx) => `
+                  <div class="flex items-center gap-2 bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl px-2.5 py-1.5">
+                    <span class="w-5 h-5 rounded-full bg-[#C99B42] text-white text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <input type="checkbox" ${step.done ? 'checked' : ''}
+                      onchange="toggleSubTaskDone(${activeTask.id}, ${step.id})"
+                      class="w-4 h-4 accent-[#647F5D] cursor-pointer shrink-0" />
+                    <span class="text-xs flex-1 ${step.done ? 'line-through text-[#8C6E58]' : 'text-[#3D2618] font-bold'}">${escapeHtml(step.text)}</span>
+                    <button type="button" onclick="deleteSubTask(${activeTask.id}, ${step.id})" class="text-xs text-[#9C7853] hover:text-red-700">✕</button>
+                  </div>
+                `).join('') : `<div class="text-xs text-[#8C6E58] bg-[#F9F4E8] rounded-xl p-2 text-center">أضف مهام أصغر لتقسيم هذه المهمة</div>`}
+              </div>
+
+              <form onsubmit="addSubTaskForActive(event)" class="flex gap-1.5 pt-1">
+                <input id="newSubTaskInput" type="text" placeholder="أضف مهمة أصغر تابعة لهذه المهمة..."
+                  class="flex-1 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none" />
+                <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">+ مهمة أصغر</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Tasks BELOW Active Task -->
+          <div class="bg-[#F5EBD6]/80 border border-dashed border-[#CBB089] rounded-2xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between px-1 text-[11px] font-bold text-[#6E4B35]">
+              <span>⬇️ مهام أسفل المهمة النشطة (${tasksBelow.length}) — اسحب أو انقر لتفعيلها</span>
+              <span>${pct}% مكتمل</span>
+            </div>
+            ${tasksBelow.length
+              ? `<div class="space-y-1.5 max-h-28 overflow-y-auto">${tasksBelow.map(t => renderTaskQueueCard(t, false)).join('')}</div>`
+              : `<div class="text-center text-[11px] text-[#8C6E58] py-1">لا توجد مهام أسفل المهمة النشطة حالياً</div>`
+            }
+          </div>
+
+          <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2 flex items-center gap-3">
+            <span class="text-xs font-bold text-[#4A2E20] shrink-0">تقدم المهمة الأصغر:</span>
+            <div class="flex-1 h-3 bg-[#D9C4A5] rounded-full overflow-hidden border border-[#B5976E]">
+              <div class="h-full bg-gradient-to-l from-[#647F5D] to-[#94AD8C] transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            <button type="button" onclick="goToPage(3)" class="btn-cozy bg-[#4E1D26] text-[#FDF4E3] px-3 py-1 rounded-full text-xs font-bold shrink-0">غرفة التركيز 🪟</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function initTaskDragToActive() {
+      const dropZone = document.getElementById('activeTaskDropZone');
+      const cards = document.querySelectorAll('[data-task-card="true"]');
+      const ghost = document.getElementById('dragGhost');
+      if (!dropZone || !cards.length) return;
+
+      const isOverDropZone = (clientX, clientY) => {
+        const r = dropZone.getBoundingClientRect();
+        return clientX >= r.left - 12 && clientX <= r.right + 12 && clientY >= r.top - 12 && clientY <= r.bottom + 12;
+      };
+
+      cards.forEach(card => {
+        const tid = Number(card.getAttribute('data-task-id'));
+        const taskObj = state.tasks.find(t => t.id === tid);
+
+        const beginDrag = (clientX, clientY, e) => {
+          if (e && e.target && e.target.closest('button, input, label')) return;
+          let moved = false;
+          let active = true;
+
+          const onMove = (mx, my, me) => {
+            if (!active) return;
+            if (Math.abs(mx - clientX) > 6 || Math.abs(my - clientY) > 6) {
+              moved = true;
+            }
+            if (!moved) return;
+            if (me && me.cancelable) me.preventDefault();
+            if (ghost) {
+              ghost.textContent = '🎯';
+              ghost.style.left = mx + 'px';
+              ghost.style.top = my + 'px';
+              ghost.classList.remove('hidden');
+            }
+            if (isOverDropZone(mx, my)) {
+              dropZone.classList.add('ring-4', 'ring-[#D5AB63]');
+            } else {
+              dropZone.classList.remove('ring-4', 'ring-[#D5AB63]');
+            }
+          };
+
+          const finish = (ux, uy) => {
+            if (!active) return;
+            active = false;
+            if (ghost) ghost.classList.add('hidden');
+            dropZone.classList.remove('ring-4', 'ring-[#D5AB63]');
+            window.removeEventListener('pointermove', onPtrMove);
+            window.removeEventListener('pointerup', onPtrUp);
+            window.removeEventListener('pointercancel', onPtrUp);
+            window.removeEventListener('touchmove', onTchMove);
+            window.removeEventListener('touchend', onTchUp);
+            window.removeEventListener('touchcancel', onTchUp);
+
+            if (moved && isOverDropZone(ux, uy) && taskObj) {
+              activateTaskById(tid, true);
+            }
+          };
+
+          const onPtrMove = (pe) => onMove(pe.clientX, pe.clientY, pe);
+          const onPtrUp = (pe) => finish(pe.clientX, pe.clientY);
+          const onTchMove = (te) => {
+            if (te.touches && te.touches[0]) onMove(te.touches[0].clientX, te.touches[0].clientY, te);
+          };
+          const onTchUp = (te) => {
+            const touch = (te.changedTouches && te.changedTouches[0]) || { clientX: clientX, clientY: clientY };
+            finish(touch.clientX, touch.clientY);
+          };
+
+          window.addEventListener('pointermove', onPtrMove, { passive: false });
+          window.addEventListener('pointerup', onPtrUp);
+          window.addEventListener('pointercancel', onPtrUp);
+          window.addEventListener('touchmove', onTchMove, { passive: false });
+          window.addEventListener('touchend', onTchUp);
+          window.addEventListener('touchcancel', onTchUp);
+        };
+
+        card.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          beginDrag(e.clientX, e.clientY, e);
+        });
+        card.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) beginDrag(e.touches[0].clientX, e.touches[0].clientY, e);
+        }, { passive: false });
+      });
+    }
+
+    function updateSingleTaskDuration(taskId, minsVal) {
+      const safe = Math.max(1, Math.min(240, parseInt(minsVal, 10) || 1));
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.durationMinutes = safe;
+      if (state.selectedTaskId === taskId) {
+        if (taskInterval) { clearInterval(taskInterval); taskInterval = null; taskLastTickMs = 0; }
+        state.taskTimerDurationMins = safe;
+        state.taskTimerSecondsLeft = safe * 60;
+      }
+      saveState();
+      playSound('click');
+      renderCurrentPage();
     }
 
     function toggleTaskDone(id) {
       const t = state.tasks.find(x => x.id === id);
       if (t) { t.done = !t.done; saveState(); playSound('click'); renderCurrentPage(); }
     }
+
     function deleteTask(id) {
       state.tasks = state.tasks.filter(x => x.id !== id);
-      saveState(); renderCurrentPage();
+      if (state.subTasksByTaskId) delete state.subTasksByTaskId[id];
+      if (state.selectedTaskId === id) {
+        const nextT = state.tasks[0] || null;
+        state.selectedTaskId = nextT ? nextT.id : null;
+        if (nextT) {
+          state.taskTimerDurationMins = Math.max(1, Number(nextT.durationMinutes) || 25);
+          state.taskTimerSecondsLeft = state.taskTimerDurationMins * 60;
+        }
+      }
+      saveState(); playSound('click'); renderCurrentPage();
     }
+
     function addNewTask(e) {
       e.preventDefault();
       const inp = document.getElementById('newTaskInput');
+      const minsInp = document.getElementById('newTaskMinutesInput');
       if (!inp || !inp.value.trim()) return;
+      const mins = Math.max(1, Math.min(240, parseInt(minsInp && minsInp.value, 10) || 20));
       const colors = ['bg-[#F8E396]', 'bg-[#CDE2B8]', 'bg-[#F5C6CB]', 'bg-[#C5DFEA]'];
-      const obj = { id: Date.now(), text: inp.value.trim(), color: colors[state.tasks.length % colors.length], done: false };
+      const newId = Date.now();
+      const obj = {
+        id: newId,
+        text: inp.value.trim(),
+        durationMinutes: mins,
+        color: colors[state.tasks.length % colors.length],
+        done: false
+      };
       state.tasks.push(obj);
-      state.selectedTaskId = obj.id;
+      state.subTasksByTaskId[newId] = [
+        { id: newId + 1, text: 'الخطوة الأولى لـ ' + obj.text, done: false }
+      ];
+      state.selectedTaskId = newId;
+      if (taskInterval) { clearInterval(taskInterval); taskInterval = null; taskLastTickMs = 0; }
+      state.taskTimerDurationMins = mins;
+      state.taskTimerSecondsLeft = mins * 60;
       saveState(); playSound('click'); renderCurrentPage();
     }
-    function toggleMicroStep(id) {
-      const s = state.microSteps.find(x => x.id === id);
+
+    function toggleSubTaskDone(taskId, subId) {
+      const list = getTaskSubSteps(taskId);
+      const s = list.find(x => x.id === subId);
       if (s) { s.done = !s.done; saveState(); playSound('click'); renderCurrentPage(); }
     }
-    function deleteMicroStep(id) {
-      state.microSteps = state.microSteps.filter(x => x.id !== id);
-      saveState(); renderCurrentPage();
+
+    function deleteSubTask(taskId, subId) {
+      state.subTasksByTaskId[taskId] = getTaskSubSteps(taskId).filter(x => x.id !== subId);
+      saveState(); playSound('click'); renderCurrentPage();
     }
-    function addMicroStep(e) {
+
+    function addSubTaskForActive(e) {
       e.preventDefault();
-      const inp = document.getElementById('newStepInput');
+      const activeTask = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0];
+      if (!activeTask) return;
+      const inp = document.getElementById('newSubTaskInput');
       if (!inp || !inp.value.trim()) return;
-      state.microSteps.push({ id: Date.now(), text: inp.value.trim(), done: false });
+      const list = getTaskSubSteps(activeTask.id);
+      list.push({ id: Date.now(), text: inp.value.trim(), done: false });
       saveState(); playSound('click'); renderCurrentPage();
     }
 
@@ -1619,20 +2127,30 @@
           ${renderPageHeader('06', 'مؤقت التركيز')}
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-center my-auto">
-            <div class="md:col-span-3 flex md:flex-col justify-center gap-2.5">
-              ${[15, 25, 45].map(m => `
+            <div class="md:col-span-3 flex flex-wrap md:flex-col justify-center gap-2">
+              ${[10, 15, 25, 45].map(m => `
                 <button onclick="setTimerPreset(${m})"
-                  class="btn-cozy w-16 h-16 rounded-full border-2 font-extrabold text-base flex flex-col items-center justify-center mx-auto ${
+                  class="btn-cozy w-14 h-14 rounded-full border-2 font-extrabold text-sm flex flex-col items-center justify-center mx-auto ${
                     state.timerDuration === m
                       ? 'bg-[#6E2835] text-[#FDF4E3] border-[#D5AB63] scale-105'
                       : 'bg-[#EFE2C9] text-[#4A2E20] border-[#CBB089]'
                   }">
                   <span>${m}</span>
-                  <span class="text-[10px] font-normal">دقيقة</span>
+                  <span class="text-[9px] font-normal">دقيقة</span>
                 </button>
               `).join('')}
 
-              <button onclick="openBreathingModal()" class="btn-cozy bg-[#F2C6CE] hover:bg-[#E8B2BC] border-2 border-[#B57384] text-[#4E1D26] px-3 py-2.5 rounded-2xl text-xs font-extrabold flex flex-col items-center justify-center mx-auto">
+              <div class="bg-[#FFFDF8] border border-[#CBB089] rounded-xl p-1.5 text-center mx-auto w-24">
+                <label class="block text-[10px] font-bold text-[#5C3A28] mb-0.5">مدة مخصصة</label>
+                <div class="flex items-center justify-center gap-1">
+                  <input type="number" min="1" max="240" value="${Number(state.timerDuration) || 25}"
+                    onchange="applyCustomRoomTimerMinutes(this.value)"
+                    class="w-12 bg-[#F9F4E8] border border-[#CBB089] rounded text-center text-xs font-extrabold focus:outline-none" />
+                  <span class="text-[10px] font-bold">د</span>
+                </div>
+              </div>
+
+              <button onclick="openBreathingModal()" class="btn-cozy bg-[#F2C6CE] hover:bg-[#E8B2BC] border-2 border-[#B57384] text-[#4E1D26] px-3 py-2 rounded-2xl text-xs font-extrabold flex flex-col items-center justify-center mx-auto">
                 <span class="text-lg">🪷</span>
                 <span>تنفس</span>
               </button>
@@ -2938,6 +3456,7 @@
     document.addEventListener('visibilitychange', function() {
       if (!document.hidden) {
         if (focusInterval) stepFocusTimer();
+        if (taskInterval) stepTaskTimer();
         if (breakInterval) stepBreakTimer();
         syncTimerDisplays();
       }
