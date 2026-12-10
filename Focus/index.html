@@ -4,18 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#4E1D26" />
-  <meta name="description" content="دفتر استعادة التركيز التفاعلي — ١٦ صفحة لتنظيم المهام، مؤقت التركيز، تفريغ المشتتات، ولوحة التقدم والمكافأة." />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="دفتر التركيز" />
-  <title>دفتر استعادة التركيز — ١٦ صفحة PWA</title>
+  <meta name="description" content="دفتر استعادة التركيز — النسخة الكاملة من زاهي | zahi box • زاهي | تفاصيل تزهو بك @zahibox" />
+  <title>دفتر استعادة التركيز — النسخة الكاملة | زاهي • zahi box</title>
 
-  <!-- Arabic Typography: Tajawal & Amiri -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -53,7 +48,6 @@
       user-select: text;
     }
 
-    /* Warm Leather Cover & Cream Notebook Page */
     .leather-frame {
       background: linear-gradient(145deg, #5B3826 0%, #3B2114 100%);
       border: 3px solid #28150C;
@@ -72,7 +66,6 @@
       position: relative;
     }
 
-    /* Spiral Binder Rings */
     .binder-spine {
       position: absolute;
       top: 24px;
@@ -141,67 +134,46 @@
     }
     .breathing-orb { animation: breatheCycle 10s ease-in-out infinite; }
 
-    @keyframes shredStripAnim {
-      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(80px) rotate(12deg); opacity: 0; }
-    }
-    .shred-strip { animation: shredStripAnim 1.05s ease-in forwards; }
-
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    @media print {
-      body { background: #FFF !important; }
-      header, footer, .binder-spine, button { display: none !important; }
-      .leather-frame { border: none; box-shadow: none; padding: 0; background: none; }
-    }
   </style>
 </head>
 <body class="flex flex-col items-center justify-between min-h-screen py-2 px-2 sm:px-4 md:py-3">
 
-  <!-- Top Navigation & Status Bar -->
+  <!-- Top Navigation Bar -->
   <header class="w-full max-w-4xl lg:max-w-5xl flex flex-wrap items-center justify-between gap-2 mb-2 px-1 z-30">
-    <div class="flex items-center gap-2 bg-[#4E1D26] border-2 border-[#D5AB63] text-[#FDF4E3] px-3 py-1 rounded-full shadow-lg">
-      <h1 class="font-extrabold text-xs sm:text-sm tracking-wide">دفتر استعادة التركيز • غاية | لكل اختيار غاية</h1>
-      <span id="pwaStatusBadge" class="hidden sm:inline-flex items-center gap-1 bg-white/15 text-[#F8E396] text-[10px] font-bold px-2 py-0.5 rounded-full">
-        PWA جاهز
+    <div class="flex items-center gap-2 bg-[#4E1D26] border-2 border-[#D5AB63] text-[#FDF4E3] px-3.5 py-1 rounded-full shadow-lg">
+      <h1 class="font-extrabold text-xs sm:text-sm tracking-wide">دفتر استعادة التركيز • زاهي | zahi box</h1>
+      <span class="bg-[#F8E396] text-[#3B1C10] text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full">
+        النسخة الكاملة (١٦ صفحة)
       </span>
     </div>
 
-    <div class="flex items-center gap-1.5 sm:gap-2">
-      <button onclick="toggleIndexModal()" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4A2E20] border border-[#C6A678] px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5">
-        <span>📑</span>
-        <span>الفهرس (<span id="topPageIndicator">01</span>/16)</span>
-      </button>
-
-      <button onclick="installPWA()" title="تثبيت التطبيق على الجهاز" class="btn-cozy bg-[#647F5D] hover:bg-[#556E4F] text-white border border-[#D5AB63] px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1">
-        <span>📲</span>
-        <span class="hidden sm:inline">تثبيت</span>
-      </button>
-
-      <button onclick="exportNotebookBackup()" title="تصدير نسخة احتياطية" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4A2E20] border border-[#C6A678] px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <button type="button" onclick="exportBackupJson()" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4A2E20] border border-[#C6A678] px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1" title="تصدير نسخة احتياطية">
         <span>💾</span>
         <span class="hidden sm:inline">تصدير</span>
       </button>
 
-      <label title="استعادة نسخة احتياطية" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4A2E20] border border-[#C6A678] px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 cursor-pointer">
+      <button type="button" onclick="triggerImportBackup()" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4A2E20] border border-[#C6A678] px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1" title="استيراد نسخة احتياطية">
         <span>📂</span>
-        <span class="hidden sm:inline">استعادة</span>
-        <input type="file" accept=".json,application/json" onchange="importNotebookBackup(event)" class="hidden" />
-      </label>
+        <span class="hidden sm:inline">استيراد</span>
+      </button>
+      <input type="file" id="backupFileInput" accept=".json,application/json" class="hidden" onchange="handleImportBackup(event)" />
 
-      <button onclick="confirmResetAllData()" title="إعادة ضبط شاملة" class="btn-cozy bg-[#6E2835] hover:bg-[#571D28] text-[#FDF4E3] border border-[#D5AB63] px-3 py-1.5 rounded-full text-xs font-bold">
-        إعادة ضبط شاملة
+      <button type="button" onclick="toggleIndexModal()" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4A2E20] border border-[#C6A678] px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5">
+        <span>📑</span>
+        <span>الفهرس (<span id="topPageIndicator">01</span>/16)</span>
       </button>
     </div>
   </header>
 
   <!-- Main Notebook Viewport -->
   <main class="w-full max-w-4xl lg:max-w-5xl flex-1 flex items-center justify-center relative my-1 px-8 sm:px-10 lg:px-12">
-    <button onclick="nextPage()" aria-label="الصفحة التالية" title="التالي" class="flex btn-cozy absolute right-1 sm:-right-3 lg:-right-11 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#6E2835] hover:bg-[#571D28] border-2 border-[#D5AB63] text-[#FDF4E3] items-center justify-center text-base sm:text-lg font-bold">
+    <button type="button" onclick="nextPage()" aria-label="الصفحة التالية" title="التالي" class="flex btn-cozy absolute right-1 sm:-right-3 lg:-right-11 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#6E2835] hover:bg-[#571D28] border-2 border-[#D5AB63] text-[#FDF4E3] items-center justify-center text-base sm:text-lg font-bold">
       &lt;
     </button>
-    <button onclick="prevPage()" aria-label="الصفحة السابقة" title="السابق" class="flex btn-cozy absolute left-1 sm:-left-3 lg:-left-11 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F9F4E8] hover:bg-white border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-base sm:text-lg font-bold">
+    <button type="button" onclick="prevPage()" aria-label="الصفحة السابقة" title="السابق" class="flex btn-cozy absolute left-1 sm:-left-3 lg:-left-11 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F9F4E8] hover:bg-white border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-base sm:text-lg font-bold">
       &gt;
     </button>
 
@@ -213,14 +185,14 @@
   <!-- Bottom Page Strip -->
   <footer class="w-full max-w-4xl lg:max-w-5xl mt-2 px-1 z-30">
     <div class="bg-[#2B170D]/90 backdrop-blur-md border border-[#8C6249]/50 rounded-2xl p-2 flex items-center justify-between gap-2 shadow-xl">
-      <button onclick="prevPage()" class="btn-cozy bg-[#F9F4E8] text-[#4A2E20] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 shrink-0">
+      <button type="button" onclick="prevPage()" class="btn-cozy bg-[#F9F4E8] text-[#4A2E20] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 shrink-0">
         <span>❮</span>
         <span>السابق</span>
       </button>
 
-      <div id="pageStrip" class="flex items-center gap-1 overflow-x-auto py-1 px-1 no-scrollbar"></div>
+      <div id="pageStrip" class="flex items-center gap-1.5 overflow-x-auto py-1 px-1 no-scrollbar"></div>
 
-      <button onclick="nextPage()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 shrink-0">
+      <button type="button" onclick="nextPage()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 shrink-0">
         <span>التالي</span>
         <span>❯</span>
       </button>
@@ -229,15 +201,15 @@
 
   <!-- Page Index Modal -->
   <div id="indexModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-6">
-    <div class="bg-[#F9F4E8] border-2 border-[#C6A678] rounded-3xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-[#F9F4E8] border-2 border-[#C6A678] rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
-        <h2 class="font-extrabold text-base sm:text-lg">📖 فهرس الصفحات الـ ١٦</h2>
-        <button onclick="toggleIndexModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold">✕</button>
+        <h2 class="font-extrabold text-base sm:text-lg">📖 فهرس النسخة الكاملة (١٦ صفحة)</h2>
+        <button type="button" onclick="toggleIndexModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold">✕</button>
       </div>
-      <div id="indexGrid" class="p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 overflow-y-auto"></div>
-      <div class="bg-[#EFE2C9] px-4 py-2.5 border-t border-[#CBB089] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C3A28]">
-        <span>✨ حفظ تلقائي محلي على جهازك (localStorage)</span>
-        <button onclick="installPWA()" class="font-bold text-[#6E2835] underline">📲 تثبيت التطبيق على الجهاز</button>
+      <div id="indexGrid" class="p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 overflow-y-auto"></div>
+      <div class="bg-[#EFE2C9] px-4 py-2.5 border-t border-[#CBB089] flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#5C3A28]">
+        <span>زاهي | تفاصيل تزهو بك • @zahibox</span>
+        <button type="button" onclick="resetAllProgress()" class="text-[#9E3343] underline font-extrabold">إعادة ضبط كل البيانات ↺</button>
       </div>
     </div>
   </div>
@@ -254,275 +226,50 @@
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#4E1D26] text-[#FDF4E3] border border-[#D5AB63] px-4 py-2 rounded-full shadow-2xl text-xs sm:text-sm font-bold z-50 opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
   <script>
-    /*************************************************************************
-     * 1. EMBEDDED PWA MANIFEST (BLOB/DATA URL) & SAFE SERVICE WORKER
-     *************************************************************************/
-    (function setupEmbeddedPWA() {
-      try {
-        const svgIcon = [
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">',
-          '<rect width="512" height="512" rx="112" fill="#4E1D26"/>',
-          '<rect x="30" y="30" width="452" height="452" rx="90" fill="none" stroke="#D5AB63" stroke-width="14"/>',
-          '<circle cx="256" cy="215" r="82" fill="#F9F4E8"/>',
-          '<text x="256" y="242" font-size="88" text-anchor="middle" fill="#4E1D26">🌿</text>',
-          '<text x="256" y="368" font-size="44" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#FDF4E3">دفتر استعادة التركيز</text>',
-          '</svg>'
-        ].join('');
+    const STORAGE_KEY = 'zahi_box_focus_notebook_full_v1';
 
-        const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-
-        // Apple touch icon link
-        const appleLink = document.createElement('link');
-        appleLink.rel = 'apple-touch-icon';
-        appleLink.href = svgDataUrl;
-        document.head.appendChild(appleLink);
-
-        // Web App Manifest via Blob URL
-        const manifestObj = {
-          name: 'دفتر استعادة التركيز',
-          short_name: 'دفتر التركيز',
-          description: 'دفتر استعادة التركيز التفاعلي — ١٦ صفحة لتنظيم المهام، مؤقت التركيز، وتفريغ المشتتات',
-          start_url: './',
-          scope: './',
-          display: 'standalone',
-          orientation: 'portrait-primary',
-          background_color: '#F9F4E8',
-          theme_color: '#4E1D26',
-          dir: 'rtl',
-          lang: 'ar',
-          icons: [
-            {
-              src: svgDataUrl,
-              sizes: 'any',
-              type: 'image/svg+xml',
-              purpose: 'any maskable'
-            }
-          ]
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
-        const manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = manifestUrl;
-        document.head.appendChild(manifestLink);
-      } catch (err) {
-        // Safely ignore manifest creation restrictions
-      }
-
-      // Service Worker registration wrapped in try/catch for file:// and sandboxed origins
-      try {
-        const isLocalFile = window.location.protocol === 'file:' || window.location.href.startsWith('blob:');
-        if ('serviceWorker' in navigator && window.isSecureContext && !isLocalFile) {
-          const swScript = [
-            "const CACHE_NAME = 'focus-recovery-notebook-pwa-v16';",
-            "self.addEventListener('install', (event) => {",
-            "  event.waitUntil(",
-            "    caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href])).catch(() => {})",
-            "  );",
-            "  self.skipWaiting();",
-            "});",
-            "self.addEventListener('activate', (event) => {",
-            "  event.waitUntil(",
-            "    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).catch(() => {})",
-            "  );",
-            "  self.clients.claim();",
-            "});",
-            "self.addEventListener('fetch', (event) => {",
-            "  if (event.request.method !== 'GET') return;",
-            "  event.respondWith(",
-            "    caches.match(event.request).then((cached) => {",
-            "      if (cached) return cached;",
-            "      return fetch(event.request).then((response) => {",
-            "        if (response && response.status === 200 && response.type === 'basic') {",
-            "          const clone = response.clone();",
-            "          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});",
-            "        }",
-            "        return response;",
-            "      }).catch(() => cached);",
-            "    })",
-            "  );",
-            "});"
-          ].join('\n');
-
-          const swBlob = new Blob([swScript], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).then(() => {
-            const badge = document.getElementById('pwaStatusBadge');
-            if (badge) badge.textContent = 'PWA نشط';
-          }).catch(() => {});
-        }
-      } catch (err) {
-        // Gracefully handle restricted origins without throwing
-      }
-    })();
-
-    let deferredInstallPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const badge = document.getElementById('pwaStatusBadge');
-      if (badge) badge.textContent = 'قابل للتثبيت';
-    });
-
-    async function installPWA() {
-      playSound('click');
-      if (deferredInstallPrompt) {
-        try {
-          deferredInstallPrompt.prompt();
-          await deferredInstallPrompt.userChoice;
-          deferredInstallPrompt = null;
-        } catch (err) {}
-        return;
-      }
-
-      const isHttps = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
-      openModal(`
-        <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex justify-between items-center border-b-2 border-[#D5AB63]">
-          <h3 class="font-bold text-base">📲 تثبيت التطبيق على الجهاز</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
-        </div>
-        <div class="p-5 space-y-3 text-xs sm:text-sm text-[#3D2618] leading-relaxed">
-          ${!isHttps ? `
-            <div class="bg-[#F8E396]/70 border border-[#C99B42] rounded-xl p-2.5 text-xs font-bold text-[#4A2E20]">
-              💡 للحصول على تجربة تثبيت PWA كاملة وتلقائية على الجوال والكمبيوتر، يُنصح بفتح الملف عبر رابط استضافة <strong>HTTPS</strong>.
-            </div>
-          ` : ''}
-          <p>• <strong>آيفون (Safari):</strong> اضغط زر <strong>المشاركة</strong> ⬆️ ثم اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</p>
-          <p>• <strong>أندرويد وكمبيوتر (Chrome / Edge):</strong> افتح قائمة المتصفح (⋮ أو ⋯) واختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</p>
-          <div class="text-left pt-2">
-            <button onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full font-bold">حسناً ✨</button>
-          </div>
-        </div>
-      `);
-    }
-
-    /*************************************************************************
-     * 2. AUDIO REMOVED BY REQUEST (CLEAN NO-OP HANDLERS)
-     *************************************************************************/
-    let currentAmbient = null;
-    function playSound(_type) {}
-    function toggleAmbient(_mode) {}
-
-    /*************************************************************************
-     * 3. STATE & FULL LOCALSTORAGE PERSISTENCE (Exact 16 Pages)
-     *************************************************************************/
-
-    const STORAGE_KEY = 'focus_recovery_notebook_pwa_v16';
-
-    // Exact 16-page sequence: Page 15 = لوحة التقدم, Page 16 = ظرف المكافأة
     const PAGES_META = [
-      { id: 1,  num: '01', title: 'الغلاف', icon: '📕' },
-      { id: 2,  num: '02', title: 'هذه النسخة تخص', icon: '🪪' },
-      { id: 3,  num: '03', title: 'غرفة التركيز', icon: '🪟' },
-      { id: 4,  num: '04', title: 'مهمتي الآن', icon: '📌' },
-      { id: 5,  num: '05', title: 'درج المشتتات', icon: '🗄️' },
-      { id: 6,  num: '06', title: 'مؤقت التركيز', icon: '⏱️' },
-      { id: 7,  num: '07', title: 'البلانر الأسبوعي', icon: '🗓️' },
-      { id: 8,  num: '08', title: 'حالة العقل اليوم', icon: '🌤️' },
-      { id: 9,  num: '09', title: 'البلانر اليومي وخطوات الإنجاز', icon: '✅' },
+      { id: 1, num: '01', title: 'الغلاف', icon: '📕' },
+      { id: 2, num: '02', title: 'هذه النسخة تخص', icon: '🪪' },
+      { id: 3, num: '03', title: 'غرفة التركيز', icon: '🪟' },
+      { id: 4, num: '04', title: 'مهمتي الآن', icon: '🎯' },
+      { id: 5, num: '05', title: 'درج المشتتات', icon: '🗄️' },
+      { id: 6, num: '06', title: 'مؤقت التركيز', icon: '⏱️' },
+      { id: 7, num: '07', title: 'البلانر الأسبوعي', icon: '📅' },
+      { id: 8, num: '08', title: 'حالة العقل اليوم', icon: '🌤️' },
+      { id: 9, num: '09', title: 'البلانر اليومي', icon: '📌' },
       { id: 10, num: '10', title: 'بطاقات الاستراحة', icon: '🃏' },
       { id: 11, num: '11', title: 'افتح عندما', icon: '✉️' },
-      { id: 12, num: '12', title: 'ثلاثة متجاورة', icon: '🎯' },
-      { id: 13, num: '13', title: 'الصراخ الصامت', icon: '🖍️' },
-      { id: 14, num: '14', title: 'آلة الأعذار', icon: '🎰' },
-      { id: 15, num: '15', title: 'لوحة التقدم', icon: '🌿' },
-      { id: 16, num: '16', title: 'ظرف المكافأة', icon: '🏆' }
+      { id: 12, num: '12', title: 'ثلاثة متجاورة', icon: '🧩' },
+      { id: 13, num: '13', title: 'الصراخ الصامت', icon: '🫧' },
+      { id: 14, num: '14', title: 'آلة الأعذار', icon: '🎭' },
+      { id: 15, num: '15', title: 'لوحة التقدم', icon: '📊' },
+      { id: 16, num: '16', title: 'ظرف المكافأة', icon: '🎁' }
     ];
 
-    const STICKER_PALETTE = ['🌿', '☕', '⭐', '🌸', '✨', '🕯️', '🌱', '💛'];
-
-    const BINGO_REWARD_OPTIONS = [
-      '☕ استمتع بكوب قهوتك أو مشروبك المفضل دون أي تأنيب ضمير',
-      '🌿 خذ نزهة قصيرة أو استراحة ١٠ دقائق بعيداً عن الشاشات',
-      '🍰 دلّل نفسك بحلوى خفيفة أو وجبة تحبها بعد الإنجاز',
-      '🎧 اسمع مقطوعتك الهادئة المفضلة أو اقرأ فصلاً من كتاب ممتع'
-    ];
-
-    const EXCUSE_SCENARIOS = [
-      {
-        reason: 'تراكم المهام وبداية ثقيلة',
-        excuse: 'تراكمت المهام فجأة واحتجت أبدأ بنقطة صغيرة حتى لا أشعر بثقل القائمة.',
-        gentleReplies: [
-          'لا تحتاج إنهاء القائمة كاملة؛ اختر خطوة واحدة فقط لمدة ٥ دقائق وستجد أن البداية تخفف الثقل تلقائياً.',
-          'الشعور بالثقل طبيعي عند كثرة المهام؛ قسّمها إلى نقطة واحدة واضحة وابدأ بها بهدوء.'
-        ]
-      },
-      {
-        reason: 'مقاطعة الإشعارات والرسائل',
-        excuse: 'الإشعارات سحبت انتباهي وأنا في نص الصفحة فخرجت عن إيقاع التركيز.',
-        gentleReplies: [
-          'خروج الانتباه للحظات لا يلغي تقدمك؛ فعّل وضع التركيز الآن وارجع لخطوتك الحالية دون لوم.',
-          'خذ نفساً هادئاً وأغلق التنبيهات غير الضرورية؛ العودة البسيطة أهم من الكمال المستمر.'
-        ]
-      },
-      {
-        reason: 'انخفاض الطاقة الذهنية والتوتر',
-        excuse: 'طاقتي الذهنية منخفضة والضغط يرفع التوتر في ذهني أثناء المحاولة.',
-        gentleReplies: [
-          'حين تنخفض الطاقة يكون الحل في التلطف والراحة القصيرة لا الضغط؛ خذ استراحة قصيرة ثم عد بخطوة خفيفة.',
-          'التوتر يستهلك تركيزك أسرع من الجهد نفسه؛ هدّئ وتيرتك واجعل هدف الجلسة مريحاً ومحدداً.'
-        ]
-      },
-      {
-        reason: 'تردد البداية والرغبة في الكمال',
-        excuse: 'ترددت في البدء لأنني أردت أن تكون الخطوة الأولى مرتبة ومثالية منذ اللحظة الأولى.',
-        gentleReplies: [
-          'بداية بسيطة وغير مثالية تتفوق على فكرة مؤجلة؛ ابدأ بمسودة مبدئية ثم حسّنها بعد خطوتك الأولى.',
-          'اسمح لنفسك بالبدء ببطء ووضوح؛ الخطوة الصغيرة الحقيقية تفتح الطريق لما بعدها.'
-        ]
-      }
-    ];
-
-    const OUTRO_REWARD_POOL = [
-      {
-        title: 'استراحة بالغة الهدوء ☕',
-        voucher: 'ساعة كاملة من الاسترخاء التام ومشروبي المفضل بلا أي شعور بالذنب!',
-        gift: 'هديتك المتغيرة: جلسة استرخاء هادئة + حرية اختيار نشاطك المفضل اليوم.'
-      },
-      {
-        title: 'مكافأة الترفيه المستحق 🎬',
-        voucher: 'مشاهدة حلقة أو فيلم مفضل بعد إتمام أهدافي اليومية بكل رضا!',
-        gift: 'هديتك المتغيرة: وقت ترفيهي نقي دون تفكير في المهام المؤجلة.'
-      },
-      {
-        title: 'مكافأة العناية بالذات 🌿',
-        voucher: 'نزهة مسائية أو عناية هادئة بنفسي احتفاءً باستعادة تركيزي!',
-        gift: 'هديتك المتغيرة: لحظة عناية وامتنان لنفسك على كل خطوة أنجزتها.'
-      },
-      {
-        title: 'مكافأة الإبداع الحر 🎨',
-        voucher: 'مساحة حرة لتجربة هواية أحبها أو كتابة أفكاري الجديدة بحرية!',
-        gift: 'هديتك المتغيرة: ساعة كاملة لهوايتك المفضلة كمكافأة على التزامك.'
-      }
-    ];
-
-    function createInitialState() {
+    function createDefaultState() {
       return {
         currentPage: 1,
-        ownerName: '',
-        fromName: '',
-        toName: '',
-        ownerDate: new Date().toLocaleDateString('ar-EG'),
-        dedicationText: 'إلى نفسي العزيزة.. تذكري أن كل خطوة هادئة تقربك من صفاء ذهنك وإنجازك.',
-        polaroidAvatar: '🏔️',
-        polaroidPhotoDataUrl: '',
-        // Draggable/placeable stickers on pages/room
-        placedStickers: [
-          { id: 'stk-1', emoji: '🌿', xPct: 16, yPct: 18, pageId: 3 },
-          { id: 'stk-2', emoji: '☕', xPct: 82, yPct: 76, pageId: 3 }
+        owner: {
+          name: '',
+          note: 'خطوة صغيرة هادئة اليوم أفضل من تأجيل طويل.',
+          date: new Date().toISOString().split('T')[0],
+          photoDataUrl: ''
+        },
+        roomStickers: [
+          { id: 's1', emoji: '🌿', label: 'هدوء', x: 18, y: 26 },
+          { id: 's2', emoji: '☕', label: 'دفء', x: 74, y: 32 },
+          { id: 's3', emoji: '✨', label: 'تركيز', x: 24, y: 74 }
         ],
-        tasks: [
-          { id: 1, text: 'ترتيب المكتب وإغلاق التبويبات الزائدة', color: 'bg-[#F8E396]', done: false },
-          { id: 2, text: 'جلسة تركيز ٢٥ دقيقة على أهم مهمة', color: 'bg-[#CDE2B8]', done: false },
-          { id: 3, text: 'مراجعة الملاحظات بهدوء', color: 'bg-[#F5C6CB]', done: false }
-        ],
-        selectedTaskId: 2,
-        microSteps: [
-          { id: 1, text: 'تحضير كوب دافئ وفتح الملف المطلوب', done: true },
-          { id: 2, text: 'البدء بأصغر خطوة لمدة ٥ دقائق', done: false },
-          { id: 3, text: 'إكمال المسودة الأولى دون مثالية', done: false }
-        ],
+        nowTask: {
+          title: '',
+          steps: [
+            { text: '', done: false },
+            { text: '', done: false },
+            { text: '', done: false },
+            { text: '', done: false }
+          ]
+        },
         distractions: [
           { id: 'phone', label: 'الجوال', icon: '📱', stowed: null },
           { id: 'notif', label: 'الإشعارات', icon: '🔔', stowed: null },
@@ -530,101 +277,107 @@
           { id: 'food', label: 'الأكل', icon: '🍽️', stowed: null },
           { id: 'tangle', label: 'الأفكار المتشابكة', icon: '🌀', stowed: null }
         ],
-        laterBoxNote: '',
-        timerDuration: 25,
+        laterBrainDump: '',
+        timerPresetSec: 25 * 60,
         timerSecondsLeft: 25 * 60,
+        completedSessions: 0,
         sessionNote: '',
-        sessionsCompleted: 1,
-        weeklyNotes: {
-          'الأحد': 'بداية أسبوع هادئة',
-          'الإثنين': 'جلسة تركيز صباحية',
-          'الثلاثاء': '',
-          'الأربعاء': 'مراجعة منتصف الأسبوع',
-          'الخميس': '',
-          'الجمعة': 'استراحة وتجديد طاقة',
-          'السبت': 'تخطيط لطيف للأسبوع'
+        weeklyPlanner: {
+          السبت: '',
+          الأحد: '',
+          الاثنين: '',
+          الثلاثاء: '',
+          الأربعاء: '',
+          الخميس: '',
+          الجمعة: '',
+          priorities: ['', '', ''],
+          notes: ''
         },
-        priorities: [
-          { text: 'إنجاز المهمة الأساسية', done: true },
-          { text: 'تقليل تصفح الجوال', done: false },
-          { text: 'نوم مبكر ومريح', done: false }
-        ],
-        plannerNote: '',
-        // Mood & weather selection menus (no static labels, no focus scale)
-        mindWeatherChoice: 'وضوح الذهن',
-        moodChoice: 'هدوء متوازن',
-        energyLevel: 4,
-        todayMemories: '',
-        dailyGoalText: 'إنهاء الخطوة الأهم بهدوء دون تشتت',
-        dailyBlocks: [
-          { id: 1, slot: 'الصباح', plan: 'مهمة التركيز الأولى (٢٥ دقيقة)', done: true },
-          { id: 2, slot: 'الظهيرة', plan: 'مراجعة الخطوات وتفريغ المشتتات', done: false },
-          { id: 3, slot: 'المساء', plan: 'تلخيص الإنجاز وأخذ استراحة مريحة', done: false }
-        ],
-        microWins: [
-          { id: 1, text: 'بدأت بالخطوة الأولى دون تأجيل طويل', done: true },
-          { id: 2, text: 'أغلقت الإشعارات أثناء العمل', done: false }
-        ],
+        mindState: {
+          weather: 'صافٍ وهادئ',
+          feeling: 'مطمئن',
+          energy: 70,
+          journal: ''
+        },
+        dailyPlanner: {
+          goal: '',
+          morning: '',
+          afternoon: '',
+          evening: '',
+          wins: [
+            { text: '', done: false },
+            { text: '', done: false },
+            { text: '', done: false }
+          ]
+        },
         breakDeckIndex: 0,
         breakSecondsLeft: 300,
         openWhenLetters: [
-          { id: 'preset-0', trigger: 'عندما أشتت كثيراً', message: 'توقف لثوانٍ، خذ نفساً عميقاً، واختر شيئاً واحداً صغيراً فقط لتفعله الآن.', isCustom: false },
-          { id: 'preset-1', trigger: 'عندما أفقد الحماس', message: 'الحماس غالباً يأتي بعد البدء لا قبله؛ ابدأ بخطوة دقيقة واحدة فقط ودع الاستمرارية تتبعها.', isCustom: false },
-          { id: 'preset-2', trigger: 'عندما أشعر بالضغط', message: 'أنت لست مطالباً بإنهاء كل شيء اليوم. خفف العبء عن كتفيك وابدأ بخطوة واحدة هادئة.', isCustom: false },
-          { id: 'preset-3', trigger: 'عندما أحتاج للهدوء', message: 'هدّئ وتيرتك الآن؛ اجلس باستقامة، أرخِ كتفيك، وتنفس ببطء قبل أي قرار أو مهمة.', isCustom: false }
+          {
+            trigger: 'عندما أشتت كثيراً',
+            message: 'توقف لثوانٍ، خذ نفساً عميقاً، واختر شيئاً واحداً صغيراً فقط لتفعله الآن.'
+          },
+          {
+            trigger: 'عندما أشعر بالضغط',
+            message: 'أنت لست مطالباً بإنهاء كل شيء اليوم. خفف العبء عن كتفيك وابدأ بخطوة واحدة هادئة.'
+          },
+          {
+            trigger: 'عندما أفقد الحماس',
+            message: 'الحماس يأتي بعد الحركة لا قبلها؛ ابدأ بدقيقتين فقط وسترى كيف يتغير شعورك.'
+          },
+          {
+            trigger: 'عندما أحتاج للهدوء',
+            message: 'ليس مطلوباً منك حل كل شيء دفعة واحدة. خذ نفساً، ابتعد عن الضجيج، وعد خطوة بخطوة.'
+          }
         ],
-        selectedInkColor: '#6E2835',
-        bingoStamps: Array(9).fill(null),
-        bingoRewardIndex: 0,
-        bingoCustomReward: '',
-        scribbleColor: '#4E1D26',
-        scribbleSize: 4,
+        habitGrid: Array(9).fill(false),
+        habitLabels: [
+          'شرب ماء', 'تنفس عميق', 'تركيز ٢٥د',
+          'إبعاد الجوال', 'استراحة قصيرة', 'خطوة منجزة',
+          'امتنان بسيط', 'ترتيب المكتب', 'نوم مبكر'
+        ],
+        inkColor: '#6E2835',
         excuseIndex: 0,
-        gentleReplyIndex: 0,
-        focusMilestones: [
-          { id: 'm1', label: 'تحديد مهمة واحدة واضحة وتقليل المشتتات', done: true },
-          { id: 'm2', label: 'إتمام جلستي تركيز مركزتين اليوم', done: false },
-          { id: 'm3', label: 'مراجعة حالة العقل وأخذ استراحة مريحة', done: false }
-        ],
-        outroRewardIndex: 0,
-        outroCustomVoucher: '',
-        outroCustomGift: '',
-        giftScratched: false,
-        envelopeOpened: false
+        shredCount: 0,
+        scratchRevealed: false,
+        claimedRewards: []
       };
     }
 
     let state = loadState();
 
     function loadState() {
-      const base = createInitialState();
+      const def = createDefaultState();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return base;
+        if (!raw) return def;
         const parsed = JSON.parse(raw);
-        const merged = Object.assign(base, parsed || {});
-        if (!Array.isArray(merged.openWhenLetters) || merged.openWhenLetters.length === 0) {
-          merged.openWhenLetters = base.openWhenLetters;
-        }
-        if (!Array.isArray(merged.focusMilestones) || merged.focusMilestones.length === 0) {
-          merged.focusMilestones = base.focusMilestones;
-        }
-        if (!Array.isArray(merged.bingoStamps) || merged.bingoStamps.length !== 9) {
-          merged.bingoStamps = Array(9).fill(null);
-        }
-        if (!Array.isArray(merged.dailyBlocks) || merged.dailyBlocks.length === 0) {
-          merged.dailyBlocks = base.dailyBlocks;
-        }
-        if (!Array.isArray(merged.microWins)) {
-          merged.microWins = base.microWins;
-        }
-        if (!Array.isArray(merged.placedStickers)) {
-          merged.placedStickers = base.placedStickers;
-        }
-        merged.currentPage = Math.max(1, Math.min(16, Number(merged.currentPage) || 1));
-        return merged;
+        return {
+          ...def,
+          ...parsed,
+          owner: { ...def.owner, ...(parsed.owner || {}) },
+          nowTask: {
+            ...def.nowTask,
+            ...(parsed.nowTask || {}),
+            steps: Array.isArray(parsed.nowTask?.steps) && parsed.nowTask.steps.length ? parsed.nowTask.steps : def.nowTask.steps
+          },
+          weeklyPlanner: {
+            ...def.weeklyPlanner,
+            ...(parsed.weeklyPlanner || {}),
+            priorities: Array.isArray(parsed.weeklyPlanner?.priorities) && parsed.weeklyPlanner.priorities.length === 3 ? parsed.weeklyPlanner.priorities : def.weeklyPlanner.priorities
+          },
+          mindState: { ...def.mindState, ...(parsed.mindState || {}) },
+          dailyPlanner: {
+            ...def.dailyPlanner,
+            ...(parsed.dailyPlanner || {}),
+            wins: Array.isArray(parsed.dailyPlanner?.wins) && parsed.dailyPlanner.wins.length === 3 ? parsed.dailyPlanner.wins : def.dailyPlanner.wins
+          },
+          habitGrid: Array.isArray(parsed.habitGrid) && parsed.habitGrid.length === 9 ? parsed.habitGrid : def.habitGrid,
+          habitLabels: Array.isArray(parsed.habitLabels) && parsed.habitLabels.length === 9 ? parsed.habitLabels : def.habitLabels,
+          claimedRewards: Array.isArray(parsed.claimedRewards) ? parsed.claimedRewards : []
+        };
       } catch (e) {
-        return base;
+        return def;
       }
     }
 
@@ -640,12 +393,64 @@
       el.textContent = msg;
       el.style.opacity = '1';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2300);
+      window._toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
     }
 
-    /*************************************************************************
-     * 4. TIMERS (POMODORO FOCUS + BREAK)
-     *************************************************************************/
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'zahi-box-focus-notebook-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('💾 تم تصدير النسخة الاحتياطية بنجاح');
+    }
+
+    function triggerImportBackup() {
+      const inp = document.getElementById('backupFileInput');
+      if (inp) inp.click();
+    }
+
+    function handleImportBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(String(reader.result || '{}'));
+          const def = createDefaultState();
+          state = {
+            ...def,
+            ...imported,
+            owner: { ...def.owner, ...(imported.owner || {}) },
+            nowTask: { ...def.nowTask, ...(imported.nowTask || {}) },
+            weeklyPlanner: { ...def.weeklyPlanner, ...(imported.weeklyPlanner || {}) },
+            mindState: { ...def.mindState, ...(imported.mindState || {}) },
+            dailyPlanner: { ...def.dailyPlanner, ...(imported.dailyPlanner || {}) }
+          };
+          saveState();
+          renderCurrentPage();
+          updateNavStrip();
+          showToast('📂 تم استيراد البيانات بنجاح');
+        } catch (err) {
+          showToast('⚠️ تعذّر قراءة ملف النسخة الاحتياطية');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function resetAllProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createDefaultState();
+      toggleIndexModal();
+      renderCurrentPage();
+      updateNavStrip();
+      showToast('↺ تمت إعادة ضبط جميع البيانات');
+    }
+
+    /* ---------------- TIMERS ---------------- */
     let focusInterval = null;
     let breakInterval = null;
     let focusLastTickMs = 0;
@@ -659,84 +464,78 @@
     }
 
     function syncTimerDisplays() {
-      var d1 = document.getElementById('focusTimerDisplay');
+      const d1 = document.getElementById('focusTimerDisplay');
       if (d1) d1.textContent = formatTime(state.timerSecondsLeft);
-      var d2 = document.getElementById('breakTimerDisplay');
+      const d2 = document.getElementById('breakTimerDisplay');
       if (d2) d2.textContent = formatTime(state.breakSecondsLeft);
     }
 
-    function stepFocusTimer() {
-      var now = Date.now();
-      var elapsedSec = focusLastTickMs ? Math.max(1, Math.floor((now - focusLastTickMs) / 1000)) : 1;
-      focusLastTickMs = now;
-
-      if (state.timerSecondsLeft > elapsedSec) {
-        state.timerSecondsLeft -= elapsedSec;
-        saveState();
-        syncTimerDisplays();
-      } else {
-        clearInterval(focusInterval);
-        focusInterval = null;
-        focusLastTickMs = 0;
-        state.sessionsCompleted = (Number(state.sessionsCompleted) || 0) + 1;
-        state.timerSecondsLeft = (Number(state.timerDuration) || 25) * 60;
-        saveState();
-        playSound('chime');
-        showToast('🎉 اكتملت جلسة التركيز بنجاح!');
-        renderCurrentPage();
-      }
-    }
-
-    function startFocusTimerIfIdle() {
-      if (focusInterval) return;
-      if (!state.timerSecondsLeft || state.timerSecondsLeft <= 0) {
-        state.timerSecondsLeft = (Number(state.timerDuration) || 25) * 60;
-      }
-      focusLastTickMs = Date.now();
-      focusInterval = setInterval(stepFocusTimer, 500);
-      syncTimerDisplays();
-    }
-
-    function toggleFocusTimer() {
-      playSound('click');
+    function setTimerPreset(mins) {
       if (focusInterval) {
         clearInterval(focusInterval);
         focusInterval = null;
         focusLastTickMs = 0;
-        saveState();
-        renderCurrentPage();
-        return;
       }
-      startFocusTimerIfIdle();
-      saveState();
-      renderCurrentPage();
-    }
-
-    function setTimerPreset(mins) {
-      playSound('click');
-      if (focusInterval) { clearInterval(focusInterval); focusInterval = null; focusLastTickMs = 0; }
-      state.timerDuration = mins;
+      state.timerPresetSec = mins * 60;
       state.timerSecondsLeft = mins * 60;
       saveState();
       renderCurrentPage();
     }
 
+    function stepFocusTimer() {
+      const now = Date.now();
+      const elapsedSec = focusLastTickMs ? Math.max(1, Math.floor((now - focusLastTickMs) / 1000)) : 1;
+      focusLastTickMs = now;
+
+      if (state.timerSecondsLeft > elapsedSec) {
+        state.timerSecondsLeft -= elapsedSec;
+        syncTimerDisplays();
+      } else {
+        clearInterval(focusInterval);
+        focusInterval = null;
+        focusLastTickMs = 0;
+        state.completedSessions = (state.completedSessions || 0) + 1;
+        state.timerSecondsLeft = state.timerPresetSec || 25 * 60;
+        saveState();
+        showToast('🎉 اكتملت جلسة التركيز! أحسنت');
+        renderCurrentPage();
+      }
+    }
+
+    function toggleFocusTimer() {
+      if (focusInterval) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+        focusLastTickMs = 0;
+        renderCurrentPage();
+        return;
+      }
+      if (!state.timerSecondsLeft || state.timerSecondsLeft <= 0) {
+        state.timerSecondsLeft = state.timerPresetSec || 25 * 60;
+      }
+      focusLastTickMs = Date.now();
+      focusInterval = setInterval(stepFocusTimer, 500);
+      renderCurrentPage();
+    }
+
     function resetFocusTimer() {
-      playSound('click');
-      if (focusInterval) { clearInterval(focusInterval); focusInterval = null; focusLastTickMs = 0; }
-      state.timerSecondsLeft = (Number(state.timerDuration) || 25) * 60;
+      if (focusInterval) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+        focusLastTickMs = 0;
+      }
+      state.timerSecondsLeft = state.timerPresetSec || 25 * 60;
       saveState();
       renderCurrentPage();
     }
 
     function stepBreakTimer() {
-      var now = Date.now();
-      var elapsedSec = breakLastTickMs ? Math.max(1, Math.floor((now - breakLastTickMs) / 1000)) : 1;
+      const now = Date.now();
+      const elapsedSec = breakLastTickMs ? Math.max(1, Math.floor((now - breakLastTickMs) / 1000)) : 1;
       breakLastTickMs = now;
 
       if (state.breakSecondsLeft > elapsedSec) {
         state.breakSecondsLeft -= elapsedSec;
-        saveState();
         syncTimerDisplays();
       } else {
         clearInterval(breakInterval);
@@ -744,14 +543,12 @@
         breakLastTickMs = 0;
         state.breakSecondsLeft = 300;
         saveState();
-        playSound('chime');
         showToast('☕ انتهت الاستراحة! مستعد للعودة بهدوء؟');
         renderCurrentPage();
       }
     }
 
     function toggleBreakTimer() {
-      playSound('click');
       if (breakInterval) {
         clearInterval(breakInterval);
         breakInterval = null;
@@ -767,26 +564,20 @@
       renderCurrentPage();
     }
 
-    /*************************************************************************
-     * 5. NAVIGATION (16 Pages)
-     *************************************************************************/
+    /* ---------------- NAVIGATION ---------------- */
     const TOTAL_PAGES = 16;
 
-    function goToPage(num, options = {}) {
+    function goToPage(num) {
       const target = Math.max(1, Math.min(TOTAL_PAGES, Number(num) || 1));
-      if (target !== state.currentPage) playSound('page');
       state.currentPage = target;
       saveState();
-      if (options.autoStartFocusTimer && target === 6) {
-        startFocusTimerIfIdle();
-      }
       renderCurrentPage();
       updateNavStrip();
     }
 
     function nextPage() {
       if (state.currentPage < TOTAL_PAGES) goToPage(state.currentPage + 1);
-      else showToast('وصلت إلى الصفحة الأخيرة (١٦) 🏆');
+      else showToast('وصلت إلى نهاية الدفتر ✨');
     }
 
     function prevPage() {
@@ -800,13 +591,13 @@
       const strip = document.getElementById('pageStrip');
       if (!strip) return;
       strip.innerHTML = PAGES_META.map(p => `
-        <button onclick="goToPage(${p.id})"
-          class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+        <button type="button" onclick="goToPage(${p.id})"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all ${
             p.id === state.currentPage
               ? 'bg-[#E8C474] text-[#3B1C10] scale-105 shadow'
               : 'bg-white/10 text-[#F9F4E8]/80 hover:bg-white/20'
           }">
-          ${p.num}
+          ${p.num} • ${p.title}
         </button>
       `).join('');
       const activeBtn = strip.children[state.currentPage - 1];
@@ -814,158 +605,12 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
       if (e.key === 'ArrowLeft') nextPage();
       if (e.key === 'ArrowRight') prevPage();
     });
 
-    let swipeStartX = 0, swipeStartY = 0;
-    document.addEventListener('touchstart', (e) => {
-      if (e.target.closest('canvas') || e.target.closest('[data-draggable]') || e.target.closest('[data-sticker-id]')) return;
-      swipeStartX = e.changedTouches[0].screenX;
-      swipeStartY = e.changedTouches[0].screenY;
-    }, { passive: true });
-
-    document.addEventListener('touchend', (e) => {
-      if (!swipeStartX) return;
-      const dx = e.changedTouches[0].screenX - swipeStartX;
-      const dy = e.changedTouches[0].screenY - swipeStartY;
-      swipeStartX = 0;
-      if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.55) {
-        if (dx > 0) nextPage();
-        else prevPage();
-      }
-    }, { passive: true });
-
-    /*************************************************************************
-     * 6. DRAGGABLE / PLACEABLE STICKERS ENGINE
-     *************************************************************************/
-    function addStickerToCurrentPage(emoji) {
-      playSound('stamp');
-      const pageStickers = state.placedStickers.filter(s => s.pageId === state.currentPage);
-      const offset = (pageStickers.length * 9) % 45;
-      state.placedStickers.push({
-        id: 'stk-' + Date.now() + '-' + Math.floor(Math.random() * 100),
-        emoji,
-        xPct: 22 + offset,
-        yPct: 24 + ((pageStickers.length * 11) % 42),
-        pageId: state.currentPage
-      });
-      saveState();
-      showToast(`تمت إضافة ملصق ${emoji} — يمكنك سحبه لأي مكان`);
-      renderCurrentPage();
-    }
-
-    function removeSticker(stickerId) {
-      playSound('click');
-      state.placedStickers = state.placedStickers.filter(s => s.id !== stickerId);
-      saveState();
-      renderCurrentPage();
-    }
-
-    function renderStickerTray() {
-      return `
-        <div class="bg-[#EFE2C9]/90 border border-[#CBB089] rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-[#4E1D26]">✨ ملصقات قابلة للسحب والإضافة:</span>
-          <div class="flex flex-wrap items-center gap-1.5">
-            ${STICKER_PALETTE.map(em => `
-              <button type="button" onclick="addStickerToCurrentPage('${em}')" title="أضف ملصق ${em}"
-                class="w-7 h-7 rounded-lg bg-[#FFFDF8] hover:bg-white border border-[#CBB089] flex items-center justify-center text-base shadow-sm transition hover:scale-110">
-                ${em}
-              </button>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderPlacedStickersForPage(pageId) {
-      const items = state.placedStickers.filter(s => s.pageId === pageId);
-      if (!items.length) return '';
-      return items.map(s => `
-        <div data-sticker-id="${s.id}"
-          style="left: ${s.xPct}%; top: ${s.yPct}%;"
-          title="اسحب لتحريك الملصق أو انقر مزدوجاً لإزالته"
-          ondblclick="removeSticker('${s.id}')"
-          class="absolute -translate-x-1/2 -translate-y-1/2 z-20 cursor-grab active:cursor-grabbing text-2xl sm:text-3xl drop-shadow-md select-none touch-none hover:scale-110 transition-transform">
-          ${s.emoji}
-        </div>
-      `).join('');
-    }
-
-    function initStickerDragging(stageSelector) {
-      const stage = document.querySelector(stageSelector);
-      if (!stage) return;
-      const stickers = stage.querySelectorAll('[data-sticker-id]');
-      stickers.forEach(el => {
-        const sid = el.getAttribute('data-sticker-id');
-
-        const startDrag = (clientX, clientY, e) => {
-          if (e && e.cancelable) e.preventDefault();
-          playSound('click');
-          el.style.zIndex = '40';
-
-          const moveHandler = (mx, my, me) => {
-            if (me && me.cancelable) me.preventDefault();
-            const r = stage.getBoundingClientRect();
-            if (!r.width || !r.height) return;
-            const xPct = Math.max(6, Math.min(94, ((mx - r.left) / r.width) * 100));
-            const yPct = Math.max(6, Math.min(94, ((my - r.top) / r.height) * 100));
-            el.style.left = xPct + '%';
-            el.style.top = yPct + '%';
-            const st = state.placedStickers.find(item => item.id === sid);
-            if (st) {
-              st.xPct = Math.round(xPct * 10) / 10;
-              st.yPct = Math.round(yPct * 10) / 10;
-            }
-          };
-
-          const onPointerMove = (pe) => moveHandler(pe.clientX, pe.clientY, pe);
-          const onMouseMove = (me) => moveHandler(me.clientX, me.clientY, me);
-          const onTouchMove = (te) => {
-            if (te.touches && te.touches[0]) moveHandler(te.touches[0].clientX, te.touches[0].clientY, te);
-          };
-
-          const finishDrag = () => {
-            el.style.zIndex = '20';
-            window.removeEventListener('pointermove', onPointerMove);
-            window.removeEventListener('pointerup', finishDrag);
-            window.removeEventListener('pointercancel', finishDrag);
-            window.removeEventListener('mousemove', onMouseMove);
-            window.removeEventListener('mouseup', finishDrag);
-            window.removeEventListener('touchmove', onTouchMove);
-            window.removeEventListener('touchend', finishDrag);
-            window.removeEventListener('touchcancel', finishDrag);
-            saveState();
-          };
-
-          window.addEventListener('pointermove', onPointerMove, { passive: false });
-          window.addEventListener('pointerup', finishDrag);
-          window.addEventListener('pointercancel', finishDrag);
-          window.addEventListener('mousemove', onMouseMove);
-          window.addEventListener('mouseup', finishDrag);
-          window.addEventListener('touchmove', onTouchMove, { passive: false });
-          window.addEventListener('touchend', finishDrag);
-          window.addEventListener('touchcancel', finishDrag);
-        };
-
-        el.addEventListener('pointerdown', (e) => {
-          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-          startDrag(e.clientX, e.clientY, e);
-        });
-        el.addEventListener('mousedown', (e) => {
-          if (e.button !== 0) return;
-          startDrag(e.clientX, e.clientY, e);
-        });
-        el.addEventListener('touchstart', (e) => {
-          if (e.touches && e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY, e);
-        }, { passive: false });
-      });
-    }
-
-    /*************************************************************************
-     * 7. PAGE RENDERING (EXACT 16 PAGES)
-     *************************************************************************/
+    /* ---------------- SHARED UI ---------------- */
     function renderBinderRings() {
       return `
         <div class="binder-spine" aria-hidden="true">
@@ -981,13 +626,13 @@
 
     function renderPageHeader(numStr, titleStr) {
       return `
-        <div class="flex items-center justify-between gap-2 mb-3 sm:mb-4">
-          <button onclick="prevPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="السابق">&gt;</button>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <button type="button" onclick="prevPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="السابق">&gt;</button>
           <div class="page-header-pill px-4 sm:px-6 py-1 rounded-full flex items-center gap-2">
             <span class="bg-[#D5AB63] text-[#3B1C10] text-xs font-extrabold px-2 py-0.5 rounded-full">${numStr}</span>
             <h2 class="font-extrabold text-sm sm:text-lg tracking-wide">${titleStr}</h2>
           </div>
-          <button onclick="nextPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="التالي">&lt;</button>
+          <button type="button" onclick="nextPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="التالي">&lt;</button>
         </div>
       `;
     }
@@ -995,361 +640,207 @@
     function renderCurrentPage() {
       const vp = document.getElementById('notebookViewport');
       if (!vp) return;
-      const p = state.currentPage;
-      let html = '';
-
-      switch (p) {
-        case 1:  html = renderPage01(); break;
-        case 2:  html = renderPage02(); break;
-        case 3:  html = renderPage03(); break;
-        case 4:  html = renderPage04(); break;
-        case 5:  html = renderPage05(); break;
-        case 6:  html = renderPage06(); break;
-        case 7:  html = renderPage07(); break;
-        case 8:  html = renderPage08(); break;
-        case 9:  html = renderPage09(); break;
-        case 10: html = renderPage10(); break;
-        case 11: html = renderPage11(); break;
-        case 12: html = renderPage12(); break;
-        case 13: html = renderPage13(); break;
-        case 14: html = renderPage14(); break;
-        case 15: html = renderPage15(); break;
-        case 16: html = renderPage16(); break;
-        default: html = renderPage01();
+      switch (state.currentPage) {
+        case 1: vp.innerHTML = renderPage01(); break;
+        case 2: vp.innerHTML = renderPage02(); break;
+        case 3: vp.innerHTML = renderPage03(); initRoomStickerDrag(); break;
+        case 4: vp.innerHTML = renderPage04(); break;
+        case 5: vp.innerHTML = renderPage05(); initDistractionDragDrop(); break;
+        case 6: vp.innerHTML = renderPage06(); break;
+        case 7: vp.innerHTML = renderPage07(); break;
+        case 8: vp.innerHTML = renderPage08(); break;
+        case 9: vp.innerHTML = renderPage09(); break;
+        case 10: vp.innerHTML = renderPage10(); break;
+        case 11: vp.innerHTML = renderPage11(); break;
+        case 12: vp.innerHTML = renderPage12(); break;
+        case 13: vp.innerHTML = renderPage13(); initSilentScreamCanvas(); break;
+        case 14: vp.innerHTML = renderPage14(); break;
+        case 15: vp.innerHTML = renderPage15(); break;
+        case 16: vp.innerHTML = renderPage16(); initScratchCard(); break;
+        default: vp.innerHTML = renderPage01();
       }
-
-      vp.innerHTML = html;
-
-      if (p === 3) initStickerDragging('#focusRoomStage');
-      if (p === 5) initDistractionDragDrop();
-      if (p === 13) initScribbleCanvas();
-      if (p === 16 && !state.giftScratched) initScratchCardCanvas();
+      syncTimerDisplays();
     }
 
-    /* ---------------- PAGE 01: الغلاف ---------------- */
+    /* 01: الغلاف */
     function renderPage01() {
       const quickTabs = [
-        { page: 3,  num: '03', label: 'غرفة التركيز', bg: '#F2C6CE' },
-        { page: 6,  num: '06', label: 'المؤقت', bg: '#CDE2B8' },
-        { page: 15, num: '15', label: 'لوحة التقدم', bg: '#F8E396' },
-        { page: 16, num: '16', label: 'ظرف المكافأة', bg: '#D8C7E8' }
+        { page: 2, num: '02', label: 'تخص من؟', bg: '#F2C6CE' },
+        { page: 3, num: '03', label: 'غرفة التركيز', bg: '#CDE2B8' },
+        { page: 6, num: '06', label: 'مؤقت التركيز', bg: '#F8E396' },
+        { page: 15, num: '15', label: 'لوحة التقدم', bg: '#D8C7E8' }
       ];
-
       return `
         <div class="rounded-2xl p-3 sm:p-5 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between relative overflow-hidden"
           style="background: radial-gradient(circle at 25% 20%, rgba(255, 226, 168, 0.2), transparent 52%), linear-gradient(145deg, #5E3B26 0%, #3E2416 100%);">
-
           <div class="flex flex-wrap items-center justify-between gap-2 z-10 mb-2">
             <span class="bg-[#4E1D26] border border-[#D5AB63] text-[#FDF4E3] px-3.5 py-1 rounded-full text-xs font-extrabold shadow">
-              01 • الغلاف • غاية | لكل اختيار غاية
+              01 • الغلاف • زاهي | zahi box
             </span>
-            <div class="inline-flex items-center gap-2 bg-[#FFFDF8]/95 border border-[#D4BC98] text-[#4A2E20] px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold shadow">
-              <span>غاية</span>
-            </div>
+            <span class="bg-[#E8C474] text-[#3B1C10] px-3 py-1 rounded-full text-xs font-extrabold shadow">
+              النسخة الكاملة • حفظ تلقائي
+            </span>
           </div>
 
           <div class="my-auto mx-auto w-full max-w-2xl z-10">
             <div class="grid grid-cols-12 rounded-2xl overflow-hidden border-2 border-[#C8AE86] shadow-2xl bg-[#F9F4E8]">
-
-              <div class="col-span-4 sm:col-span-3 bg-gradient-to-b from-[#6B2734] via-[#541C27] to-[#3B1119] border-l-2 border-[#D5AB63] p-2.5 sm:p-3 flex flex-col justify-between relative">
+              <div class="col-span-4 sm:col-span-3 bg-gradient-to-b from-[#6B2734] via-[#541C27] to-[#3B1119] border-l-2 border-[#D5AB63] p-2.5 sm:p-3 flex flex-col justify-between">
                 <div class="text-[11px] text-[#E8C474] font-bold text-right">✦ فواصل سريعة</div>
-
                 <div class="flex flex-col gap-2 my-3">
                   ${quickTabs.map(t => `
-                    <button onclick="goToPage(${t.page})"
-                      style="background-color: ${t.bg};"
-                      class="btn-cozy w-full py-1.5 px-2 rounded-xl border border-[#4A2E20]/40 text-right flex items-center justify-between gap-1 hover:brightness-105 transition">
+                    <button type="button" onclick="goToPage(${t.page})" style="background-color: ${t.bg};"
+                      class="btn-cozy w-full py-1.5 px-2 rounded-xl border border-[#4A2E20]/40 text-right flex items-center justify-between gap-1">
                       <span class="text-[11px] sm:text-xs font-extrabold text-[#3B1E12] truncate">${t.label}</span>
                       <span class="text-[10px] font-black bg-white/75 text-[#4E1D26] px-1.5 py-0.5 rounded-md shrink-0">${t.num}</span>
                     </button>
                   `).join('')}
                 </div>
-
-                <div class="text-[10px] text-[#F4DFB6]/85 font-serif text-right">حفظ تلقائي</div>
+                <button type="button" onclick="toggleIndexModal()" class="text-[10px] text-[#F8E396] underline font-bold text-right">
+                  كل الصفحات (١٦) ❮
+                </button>
               </div>
 
               <div class="col-span-8 sm:col-span-9 relative p-4 sm:p-6 flex flex-col justify-between min-h-[385px] sm:min-h-[420px]"
                 style="background-image: radial-gradient(rgba(145, 108, 70, 0.08) 1px, transparent 0), linear-gradient(135deg, #FCF8EE 0%, #F2E5CE 100%); background-size: 16px 16px, 100% 100%;">
-
-                <svg viewBox="0 0 400 320" class="absolute inset-0 w-full h-full pointer-events-none">
-                  <path d="M388,14 Q340,18 308,52" fill="none" stroke="#647F5D" stroke-width="2.5" stroke-linecap="round"/>
-                  <ellipse cx="362" cy="18" rx="12" ry="5.5" transform="rotate(-15 362 18)" fill="#647F5D"/>
-                  <ellipse cx="336" cy="28" rx="11" ry="5" transform="rotate(-30 336 28)" fill="#8FA888"/>
-                  <circle cx="378" cy="30" r="5" fill="#D5AB63"/>
-                  <path d="M26,14 Q74,18 106,52" fill="none" stroke="#647F5D" stroke-width="2.5" stroke-linecap="round"/>
-                  <ellipse cx="52" cy="18" rx="12" ry="5.5" transform="rotate(15 52 18)" fill="#647F5D"/>
-                  <ellipse cx="78" cy="28" rx="11" ry="5" transform="rotate(30 78 28)" fill="#8FA888"/>
-                  <circle cx="36" cy="30" r="5" fill="#C97B63"/>
-                  <rect x="26" y="18" width="356" height="284" rx="16" fill="none" stroke="#C99B42" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.55"/>
-                </svg>
-
                 <div class="flex justify-center pt-1 z-10">
                   <span class="bg-[#FFFDF8]/95 border border-[#D8C2A0] text-[#566E4F] px-3.5 py-1 rounded-full text-xs font-bold shadow-sm">
-                    🌿 مساحة هادئة لاستعادة صفاء الذهن
+                    🌿 زاهي | تفاصيل تزهو بك • @zahibox
                   </span>
                 </div>
 
                 <div class="my-auto mx-auto w-full max-w-xs sm:max-w-sm bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-4 sm:p-5 text-center shadow-md z-10">
-                  <div class="flex justify-center mb-2">
-                    </div>
-                  <div class="text-xs font-extrabold text-[#7A222E] tracking-wide mb-1">غاية | لكل اختيار غاية</div>
+                  <div class="text-xs font-extrabold text-[#7A222E] tracking-wide mb-1">زاهي | zahi box</div>
                   <h2 class="font-serif font-bold text-2xl sm:text-4xl text-[#3E2416] leading-snug">
                     دفتر استعادة التركيز
                   </h2>
+                  <div class="text-[11px] font-bold text-[#647F5D] mt-1">زاهي | تفاصيل تزهو بك</div>
                   <div class="w-24 h-0.5 bg-gradient-to-r from-transparent via-[#C99B42] to-transparent mx-auto my-2.5"></div>
                   <p class="text-xs text-[#6E4B35] mb-3.5 leading-relaxed">
-                    ١٦ صفحة تفاعلية للتخطيط الهادئ، مؤقت التركيز، وتفريغ المشتتات
+                    النسخة الكاملة التفاعلية • ١٦ صفحة مع حفظ تلقائي ونسخ احتياطي
                   </p>
-                  <button onclick="goToPage(2)" class="btn-cozy bg-[#6E2835] hover:bg-[#571D28] text-[#FDF4E3] border border-[#D5AB63] px-6 py-2 rounded-full text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
+                  <button type="button" onclick="goToPage(2)" class="btn-cozy bg-[#6E2835] hover:bg-[#571D28] text-[#FDF4E3] border border-[#D5AB63] px-6 py-2 rounded-full text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
                     <span>افتح الدفتر</span>
                     <span>❮</span>
                   </button>
                 </div>
 
-                <div class="flex items-end justify-between pt-2 px-1 z-10">
-                  <button onclick="toggleIndexModal()" class="text-xs font-bold text-[#6E2835] hover:underline">
-                    استعراض الفهرس 📑
-                  </button>
-                  <div class="flex items-center gap-1.5 bg-[#EFE2C9] border border-[#C99B42] px-3 py-1 rounded-full shadow-sm animate-float">
-                    <span class="text-base">☕</span>
-                    <span class="text-[11px] font-bold text-[#4A2E20]">رفيق تركيزك</span>
-                  </div>
+                <div class="text-[11px] text-center text-[#5C3A28] font-bold">
+                  ${state.owner.name ? `مخصص لـ: ${escapeHtml(state.owner.name)}` : 'يمكنك تخصيص بياناتك في الصفحة الثانية'}
                 </div>
               </div>
             </div>
           </div>
 
           <div class="mt-2 bg-[#2B170D]/75 border border-[#D5AB63]/55 rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-[#F4DFB6] z-10">
-            <span class="font-bold text-[#F8E396]">للمزيد من الدفاتر التفاعلية لدى غاية</span>
-            <span>© جميع حقوق النشر محفوظة — غاية | لكل اختيار غاية | لكل اختيار غاية</span>
+            <span class="font-bold text-[#F8E396]">زاهي | تفاصيل تزهو بك • zahi box (@zahibox)</span>
+            <span>© جميع حقوق النشر محفوظة — زاهي | zahi box</span>
           </div>
         </div>
       `;
     }
 
-    /* ---------------- PAGE 02: هذه النسخة تخص ---------------- */
+    /* 02: هذه النسخة تخص */
     function renderPage02() {
-      const avatars = ['🏔️', '☕', '🌿', '📚', '🌸', '🐱', '🎨'];
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('02', 'هذه النسخة تخص')}
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-center my-auto">
-            <div class="md:col-span-5 flex flex-col items-center">
-              <div class="bg-white p-3.5 pb-5 rounded-xl shadow-lg border border-[#D6C2A5] -rotate-1 hover:rotate-0 transition-transform w-56 sm:w-64">
-                <div class="w-full h-40 sm:h-44 rounded-lg bg-gradient-to-b from-[#DCE8F2] via-[#F4DEC8] to-[#B5C49B] flex flex-col items-center justify-center relative overflow-hidden border border-[#E0D2BC]">
-                  ${state.polaroidPhotoDataUrl
-                    ? `<img src="${state.polaroidPhotoDataUrl}" alt="صورة شخصية" onerror="this.style.display='none'" class="w-full h-full object-cover" />`
-                    : `<span class="text-6xl drop-shadow animate-float">${state.polaroidAvatar}</span>`
-                  }
-                  <label class="absolute bottom-2 left-2 bg-[#4A2E20]/85 hover:bg-[#4A2E20] text-[#FDF4E3] text-[11px] font-bold px-2.5 py-1 rounded-full cursor-pointer shadow">
-                    📷 رفع صورة
-                    <input type="file" accept="image/*" onchange="handlePolaroidUpload(event)" class="hidden" />
-                  </label>
-                </div>
-                <div class="mt-2.5 text-center font-serif font-bold text-[#4A2E20] text-base">
-                  ${escapeHtml(state.ownerName) || 'صاحب الدفتر المميز'}
-                </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center my-auto max-w-3xl w-full mx-auto">
+            <div class="md:col-span-5 bg-[#FFFDF8] border-2 border-[#C99B42] rounded-3xl p-4 text-center shadow-md flex flex-col items-center">
+              <div class="w-32 h-32 rounded-2xl bg-[#EFE2C9] border-2 border-dashed border-[#B99668] flex items-center justify-center overflow-hidden mb-3">
+                ${state.owner.photoDataUrl
+                  ? `<img src="${state.owner.photoDataUrl}" alt="صورة شخصية" class="w-full h-full object-cover" />`
+                  : `<span class="text-4xl">🌿</span>`
+                }
               </div>
-
-              <div class="flex flex-wrap justify-center gap-1 mt-3 bg-[#EFE2C9] p-1.5 rounded-2xl border border-[#D4BC98]">
-                ${avatars.map(av => `
-                  <button onclick="state.polaroidAvatar='${av}'; state.polaroidPhotoDataUrl=''; saveState(); playSound('click'); renderCurrentPage();"
-                    class="w-7 h-7 rounded-lg flex items-center justify-center text-base hover:bg-white ${!state.polaroidPhotoDataUrl && state.polaroidAvatar === av ? 'bg-white ring-2 ring-[#6E2835]' : ''}">
-                    ${av}
-                  </button>
-                `).join('')}
-              </div>
+              <label class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer">
+                <span>📷 اختيار صورة</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleOwnerPhoto(event)" />
+              </label>
+              <div class="text-[11px] text-[#6E4B35] mt-2 font-bold">زاهي | zahi box</div>
             </div>
 
-            <div class="md:col-span-7 flex flex-col gap-3.5">
-              <div class="bg-[#FFFDF8] border border-[#D6BE9C] rounded-2xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center gap-2 border-b border-dashed border-[#CBB089] pb-1.5">
-                  <label class="font-bold text-[#5C3A28] w-16 shrink-0">الاسم:</label>
-                  <input type="text" value="${escapeHtml(state.ownerName)}" placeholder="اكتب اسمك هنا..."
-                    oninput="state.ownerName=this.value; saveState();"
-                    class="w-full bg-transparent focus:outline-none text-[#3D2314] font-bold" />
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div class="flex items-center gap-2 border-b border-dashed border-[#CBB089] pb-1.5">
-                    <label class="font-bold text-[#5C3A28] shrink-0">من:</label>
-                    <input type="text" value="${escapeHtml(state.fromName)}" placeholder="اسم المُهدي"
-                      oninput="state.fromName=this.value; saveState();"
-                      class="w-full bg-transparent focus:outline-none text-[#3D2314]" />
-                  </div>
-                  <div class="flex items-center gap-2 border-b border-dashed border-[#CBB089] pb-1.5">
-                    <label class="font-bold text-[#5C3A28] shrink-0">إلى:</label>
-                    <input type="text" value="${escapeHtml(state.toName)}" placeholder="اسم المُهدى إليه"
-                      oninput="state.toName=this.value; saveState();"
-                      class="w-full bg-transparent focus:outline-none text-[#3D2314]" />
-                  </div>
-                </div>
+            <div class="md:col-span-7 bg-[#FFFDF8] border-2 border-[#D4BC98] rounded-3xl p-4 sm:p-5 space-y-3 shadow-md">
+              <div>
+                <label class="block text-xs font-extrabold text-[#4E1D26] mb-1">الاسم</label>
+                <input type="text" value="${escapeHtml(state.owner.name)}" oninput="state.owner.name = this.value; saveState();" placeholder="اكتب اسمك هنا..."
+                  class="w-full bg-[#F9F4E8] border border-[#C6A678] rounded-xl px-3 py-2 text-sm font-bold text-[#3E2416]" />
               </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                <button onclick="openDedicationModal()" class="sm:col-span-7 btn-cozy bg-gradient-to-br from-[#F2C6CE] to-[#E09FA9] border-2 border-[#B87B84] rounded-2xl p-4 flex items-center justify-between text-right">
-                  <div>
-                    <div class="font-extrabold text-[#4E1D26] text-base">رسالة إهداء 💌</div>
-                    <div class="text-xs text-[#632934] mt-0.5">اضغط لفتح الظرف وقراءة أو تعديل الرسالة</div>
-                  </div>
-                  <div class="wax-seal w-11 h-11 rounded-full flex items-center justify-center text-[#FDF4E3] font-bold text-sm shrink-0">♥</div>
-                </button>
-
-                <div class="sm:col-span-5 bg-[#EFE2C9] border-2 border-dashed border-[#B6976C] rounded-2xl p-3 text-center">
-                  <div class="text-xs font-bold text-[#7A543C] mb-1">📅 التاريخ</div>
-                  <input type="text" value="${escapeHtml(state.ownerDate)}"
-                    oninput="state.ownerDate=this.value; saveState();"
-                    class="w-full text-center font-extrabold text-sm bg-white/80 rounded-lg py-1 px-2 border border-[#D4BC98] focus:outline-none" />
-                </div>
+              <div>
+                <label class="block text-xs font-extrabold text-[#4E1D26] mb-1">رسالة أو نية هذه الفترة</label>
+                <textarea rows="3" oninput="state.owner.note = this.value; saveState();" placeholder="اكتب كلمة لنفسك أو لمن أهديته الدفتر..."
+                  class="w-full bg-[#F9F4E8] border border-[#C6A678] rounded-xl px-3 py-2 text-xs sm:text-sm text-[#3E2416]">${escapeHtml(state.owner.note)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-[#4E1D26] mb-1">التاريخ</label>
+                <input type="date" value="${escapeHtml(state.owner.date)}" onchange="state.owner.date = this.value; saveState();"
+                  class="w-full bg-[#F9F4E8] border border-[#C6A678] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-[#3E2416]" />
               </div>
             </div>
           </div>
 
-          <div class="flex justify-center gap-4 text-xl mt-2">
-            <span>🌸</span><span>🌱</span><span>⭐</span>
+          <div class="text-center text-xs text-[#6E4B35] font-bold">
+            زاهي | تفاصيل تزهو بك • @zahibox
           </div>
         </div>
       `;
     }
 
-    function handlePolaroidUpload(e) {
-      const file = e.target.files && e.target.files[0];
+    function handleOwnerPhoto(e) {
+      const file = e.target.files?.[0];
       if (!file) return;
-      if (file.size > 1800000) {
-        showToast('اختر صورة أصغر حجماً لسهولة الحفظ التلقائي');
-        return;
-      }
       const reader = new FileReader();
-      reader.onload = function(ev) {
-        state.polaroidPhotoDataUrl = ev.target.result || '';
+      reader.onload = () => {
+        state.owner.photoDataUrl = String(reader.result || '');
         saveState();
-        playSound('stamp');
         renderCurrentPage();
+        showToast('📷 تم تحديث الصورة بنجاح');
       };
       reader.readAsDataURL(file);
     }
 
-    function openDedicationModal() {
-      playSound('page');
-      openModal(`
-        <div class="bg-[#6E2835] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
-          <h3 class="font-bold text-base sm:text-lg">💌 رسالة الإهداء الخاصة</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
-        </div>
-        <div class="p-5 space-y-3">
-          <textarea id="dedicationInput" rows="4" class="w-full bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 text-sm leading-relaxed focus:outline-none">${escapeHtml(state.dedicationText)}</textarea>
-          <div class="flex justify-end gap-2">
-            <button onclick="closeModal()" class="px-4 py-1.5 rounded-full bg-[#EFE2C9] text-xs font-bold">إغلاق</button>
-            <button onclick="state.dedicationText=document.getElementById('dedicationInput').value; saveState(); closeModal(); showToast('تم حفظ رسالة الإهداء 💌');" class="btn-cozy px-5 py-1.5 rounded-full bg-[#647F5D] text-white text-xs font-bold">حفظ الرسالة</button>
-          </div>
-        </div>
-      `);
-    }
-
-    /* ---------------- PAGE 03: غرفة التركيز (Illustrated Room + Timer Gateway + Ambient + Stickers) ---------------- */
+    /* 03: غرفة التركيز مع ملصقات قابلة للسحب */
     function renderPage03() {
       const isRunning = Boolean(focusInterval);
       return `
-        <div class="notebook-page rounded-2xl p-3 sm:p-5 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-2.5">
+        <div class="notebook-page rounded-2xl p-3 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('03', 'غرفة التركيز')}
 
-          ${renderStickerTray()}
+          <div class="max-w-md w-full mx-auto rounded-3xl overflow-hidden border-4 border-[#5C3A28] shadow-2xl relative my-auto bg-[#F3E6D2]">
+            <div id="roomSceneBox" class="relative w-full h-[360px] sm:h-[385px] overflow-hidden" style="background: linear-gradient(180deg, #F6EAD8 0%, #EAD6BC 58%, #7D4C2B 58%, #5A351C 100%);">
+              <div class="text-center pt-3 px-3 pointer-events-none">
+                <div class="font-serif font-bold text-xl sm:text-2xl text-[#4E1620]">ركّز على خطوة واحدة، والباقي يأتي بعدها..</div>
+              </div>
 
-          <div id="focusRoomStage" class="max-w-md w-full mx-auto rounded-3xl overflow-hidden border-4 border-[#5C3A28] shadow-2xl relative my-auto bg-[#F3E6D2]">
-            ${renderPlacedStickersForPage(3)}
+              <div class="absolute top-14 left-6 w-28 h-32 rounded-md border-4 border-[#5A3923] shadow-inner pointer-events-none"
+                style="background: linear-gradient(180deg, #8C99B8 0%, #E5A28A 55%, #F7CA88 100%);"></div>
 
-            <svg viewBox="0 0 420 590" class="w-full h-auto block select-none">
-              <defs>
-                <linearGradient id="creamBannerGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#F6EAD8"/>
-                  <stop offset="100%" stop-color="#E7D4BA"/>
-                </linearGradient>
-                <linearGradient id="sunsetWindowGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#8C99B8"/>
-                  <stop offset="48%" stop-color="#E5A28A"/>
-                  <stop offset="82%" stop-color="#F7CA88"/>
-                  <stop offset="100%" stop-color="#556B4E"/>
-                </linearGradient>
-                <linearGradient id="woodDeskGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#8F5934"/>
-                  <stop offset="55%" stop-color="#A86D43"/>
-                  <stop offset="100%" stop-color="#754524"/>
-                </linearGradient>
-                <radialGradient id="lampWarmGlow" cx="50%" cy="22%" r="65%">
-                  <stop offset="0%" stop-color="#FFE699" stop-opacity="0.72"/>
-                  <stop offset="60%" stop-color="#FFD166" stop-opacity="0.22"/>
-                  <stop offset="100%" stop-color="#FFD166" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
+              <div class="absolute top-16 right-5 w-16 h-24 rounded-lg bg-[#6D4124] border-2 border-[#472814] pointer-events-none"></div>
 
-              <!-- Banner Header -->
-              <rect x="0" y="0" width="420" height="168" fill="url(#creamBannerGrad)"/>
-              <line x1="0" y1="168" x2="420" y2="168" stroke="#C5A678" stroke-width="2"/>
-              <text x="210" y="72" text-anchor="middle" fill="#4E1620" font-family="Amiri, serif" font-size="27" font-weight="bold">
-                ركّز على خطوة واحدة،
-              </text>
-              <text x="210" y="116" text-anchor="middle" fill="#4E1620" font-family="Amiri, serif" font-size="27" font-weight="bold">
-                والباقي يأتي بعدها..
-              </text>
-              <line x1="88" y1="142" x2="332" y2="142" stroke="#C69D4E" stroke-width="1.5"/>
-
-              <!-- Room Wall & Floor -->
-              <rect x="0" y="170" width="420" height="335" fill="#EAD6BC"/>
-              <polygon points="0,502 420,502 420,590 0,590" fill="#5D3A22"/>
-
-              <!-- Bookshelf -->
-              <rect x="336" y="170" width="84" height="334" fill="#6D4124" stroke="#472814" stroke-width="2"/>
-              <rect x="344" y="220" width="76" height="8" fill="#4E2D17"/>
-              <rect x="344" y="300" width="76" height="8" fill="#4E2D17"/>
-              <rect x="344" y="380" width="76" height="8" fill="#4E2D17"/>
-              <rect x="344" y="460" width="76" height="8" fill="#4E2D17"/>
-              <rect x="352" y="264" width="9" height="36" rx="1.5" fill="#8C4A32"/>
-              <rect x="363" y="268" width="8" height="32" rx="1.5" fill="#D5C5AA"/>
-              <rect x="373" y="262" width="10" height="38" rx="1.5" fill="#546E58"/>
-              <rect x="385" y="266" width="9" height="34" rx="1.5" fill="#A67B5B"/>
-
-              <!-- Window & Curtains -->
-              <rect x="64" y="188" width="132" height="224" rx="4" fill="url(#sunsetWindowGrad)" stroke="#5A3923" stroke-width="7"/>
-              <line x1="130" y1="188" x2="130" y2="412" stroke="#5A3923" stroke-width="5"/>
-              <line x1="64" y1="286" x2="196" y2="286" stroke="#5A3923" stroke-width="5"/>
-              <rect x="14" y="170" width="54" height="332" fill="#FBF5EA" opacity="0.88"/>
-              <rect x="12" y="174" width="58" height="8" rx="4" fill="#9E7349"/>
-
-              <!-- Warm Lamp Cone -->
-              <polygon points="258,298 145,465 375,465" fill="url(#lampWarmGlow)"/>
-
-              <!-- Desk -->
-              <rect x="34" y="410" width="328" height="20" rx="4" fill="url(#woodDeskGrad)" stroke="#4A2B16" stroke-width="2"/>
-              <rect x="46" y="430" width="304" height="28" fill="#7D4C2B" stroke="#4A2B16" stroke-width="1.5"/>
-              <rect x="52" y="458" width="16" height="52" fill="#5A351C"/>
-              <rect x="328" y="458" width="16" height="52" fill="#5A351C"/>
-
-              <!-- Mug & Laptop & Lamp -->
-              <rect x="138" y="382" width="26" height="28" rx="6" fill="#F5EFE4" stroke="#A68C70" stroke-width="1.5"/>
-              <path d="M164,388 Q174,388 174,396 Q174,404 164,404" fill="none" stroke="#F5EFE4" stroke-width="3.5"/>
-              <polygon points="195,402 314,402 322,410 188,410" fill="#C9CFD6" stroke="#7E8691" stroke-width="1.5"/>
-              <path d="M268,408 L286,342 L252,302" stroke="#C89D48" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-              <polygon points="234,290 268,280 278,310 242,316" fill="#D8AF58" stroke="#8C6A28" stroke-width="1.5"/>
-            </svg>
-
-            <!-- Integrated Pomodoro Quick Control Bar & Gateway to Page 06 -->
-            <div class="bg-gradient-to-b from-[#664128] to-[#4A2D19] px-3.5 py-3 flex flex-col gap-2 border-t-2 border-[#8F6240]">
-              <div class="flex items-center justify-between gap-2 bg-[#2B170D]/75 px-3 py-1.5 rounded-2xl border border-[#D5AB63]/60 text-[#FDF4E3]">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs text-[#E8C474] font-bold">⏱️ مؤقت الجلسة:</span>
-                  <span class="font-mono font-extrabold text-sm sm:text-base">${formatTime(state.timerSecondsLeft)}</span>
+              ${state.roomStickers.map(st => `
+                <div data-room-sticker="${st.id}"
+                  style="left: ${st.x}%; top: ${st.y}%;"
+                  class="absolute -translate-x-1/2 -translate-y-1/2 bg-[#FFFDF8]/95 border-2 border-[#C99B42] rounded-2xl px-2.5 py-1.5 shadow-md cursor-grab active:cursor-grabbing flex items-center gap-1 z-10">
+                  <span class="text-lg pointer-events-none">${st.emoji}</span>
+                  <span class="text-[11px] font-extrabold text-[#4E1D26] pointer-events-none">${escapeHtml(st.label)}</span>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <button onclick="toggleFocusTimer()" class="btn-cozy bg-[#9E3343] text-white px-3 py-1 rounded-full text-xs font-bold">
-                    ${isRunning ? 'إيقاف ⏸' : 'تشغيل ▶'}
-                  </button>
-                  <button onclick="goToPage(6, { autoStartFocusTimer: true })" class="btn-cozy bg-[#F8E396] text-[#3B1C10] px-3 py-1 rounded-full text-xs font-extrabold">
-                    فتح المؤقت الكامل ❮
-                  </button>
-                </div>
+              `).join('')}
+            </div>
+
+            <div class="bg-gradient-to-b from-[#664128] to-[#4A2D19] px-3.5 py-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#8F6240]">
+              <div class="flex items-center gap-2 bg-[#2B170D]/80 px-3 py-1.5 rounded-2xl border border-[#D5AB63]/60 text-[#FDF4E3]">
+                <span class="text-xs text-[#E8C474] font-bold">⏱️ جلسة:</span>
+                <span id="focusTimerDisplay" class="font-mono font-extrabold text-base">${formatTime(state.timerSecondsLeft)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleFocusTimer()" class="btn-cozy bg-[#9E3343] text-white px-3 py-1.5 rounded-full text-xs font-bold">
+                  ${isRunning ? 'إيقاف ⏸' : 'ابدأ ▶'}
+                </button>
+                <button type="button" onclick="resetRoomStickers()" class="btn-cozy bg-[#EFE2C9] text-[#3B2316] px-2.5 py-1.5 rounded-full text-xs font-bold">
+                  ملصقات ↺
+                </button>
               </div>
             </div>
           </div>
@@ -1357,190 +848,132 @@
       `;
     }
 
-    /* ---------------- PAGE 04: مهمتي الآن ---------------- */
-    function renderPage04() {
-      const activeTask = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0];
-      const doneCount = state.microSteps.filter(s => s.done).length;
-      const pct = state.microSteps.length ? Math.round((doneCount / state.microSteps.length) * 100) : 0;
+    function resetRoomStickers() {
+      const def = createDefaultState();
+      state.roomStickers = def.roomStickers;
+      saveState();
+      renderCurrentPage();
+      showToast('↺ تمت إعادة ترتيب الملصقات');
+    }
 
+    function initRoomStickerDrag() {
+      const box = document.getElementById('roomSceneBox');
+      if (!box) return;
+      box.querySelectorAll('[data-room-sticker]').forEach(el => {
+        const id = el.getAttribute('data-room-sticker');
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const onMove = (ev) => {
+            const r = box.getBoundingClientRect();
+            const px = Math.max(12, Math.min(88, ((ev.clientX - r.left) / r.width) * 100));
+            const py = Math.max(18, Math.min(88, ((ev.clientY - r.top) / r.height) * 100));
+            el.style.left = px + '%';
+            el.style.top = py + '%';
+            const st = state.roomStickers.find(x => x.id === id);
+            if (st) { st.x = Math.round(px); st.y = Math.round(py); }
+          };
+          const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            saveState();
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        });
+      });
+    }
+
+    /* 04: مهمتي الآن */
+    function renderPage04() {
+      const doneCount = state.nowTask.steps.filter(s => s.done).length;
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('04', 'مهمتي الآن')}
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 my-auto">
-            <div class="md:col-span-5 bg-[#EFE2C9] border-2 border-[#CBB089] rounded-2xl p-3.5 flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="bg-[#D99B9B] text-[#4A1C24] font-extrabold text-xs px-3 py-1 rounded-full border border-[#B57373]">📦 صندوق المهام</span>
-                  <span class="text-[11px] text-[#6E4B35]">اختر مهمة</span>
-                </div>
-
-                <div class="space-y-2 max-h-60 overflow-y-auto">
-                  ${state.tasks.map(t => `
-                    <div onclick="state.selectedTaskId=${t.id}; saveState(); playSound('click'); renderCurrentPage();"
-                      class="${t.color} p-2.5 rounded-xl border cursor-pointer flex items-center justify-between gap-2 shadow-sm ${state.selectedTaskId === t.id ? 'ring-2 ring-[#4E1D26]' : 'border-black/10'}">
-                      <div class="flex items-center gap-2 flex-1">
-                        <input type="checkbox" ${t.done ? 'checked' : ''}
-                          onclick="event.stopPropagation(); toggleTaskDone(${t.id})"
-                          class="w-4 h-4 accent-[#4E1D26] cursor-pointer" />
-                        <span class="text-xs sm:text-sm font-bold text-[#3B2316] ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.text)}</span>
-                      </div>
-                      <button onclick="event.stopPropagation(); deleteTask(${t.id})" class="text-xs text-[#7A3B3B] hover:text-red-700 px-1">✕</button>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-
-              <form onsubmit="addNewTask(event)" class="mt-3 flex gap-1.5">
-                <input id="newTaskInput" type="text" placeholder="أضف مهمة جديدة..."
-                  class="flex-1 bg-white/95 border border-[#CBB089] rounded-xl px-2.5 py-1.5 text-xs focus:outline-none" />
-                <button type="submit" class="btn-cozy bg-[#6E2835] text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ أضف</button>
-              </form>
+          <div class="max-w-2xl w-full mx-auto my-auto space-y-4">
+            <div class="bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-4 shadow-sm">
+              <label class="block text-xs font-extrabold text-[#4E1D26] mb-1.5">🎯 المهمة الواحدة التي سأركز عليها الآن</label>
+              <input type="text" value="${escapeHtml(state.nowTask.title)}" oninput="state.nowTask.title = this.value; saveState();" placeholder="مثال: إنهاء مراجعة الفصل الأول..."
+                class="w-full bg-[#F9F4E8] border border-[#C6A678] rounded-xl px-3.5 py-2 text-sm font-bold text-[#3E2416]" />
             </div>
 
-            <div class="md:col-span-7 bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-4 flex flex-col justify-between shadow-sm">
-              <div>
-                <div class="flex items-center justify-between border-b-2 border-[#D5AB63] pb-2 mb-3">
-                  <div>
-                    <span class="text-[11px] font-bold text-[#8C6249]">المهمة النشطة الآن:</span>
-                    <h3 class="font-extrabold text-sm sm:text-base text-[#4E1D26]">${activeTask ? escapeHtml(activeTask.text) : 'اختر مهمة من الصندوق'}</h3>
-                  </div>
-                  <span class="text-xs bg-[#647F5D] text-white px-2.5 py-1 rounded-full font-bold">${pct}%</span>
-                </div>
-
-                <div class="space-y-2 max-h-52 overflow-y-auto">
-                  ${state.microSteps.map((step, idx) => `
-                    <div class="flex items-center gap-2.5 bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl px-3 py-2">
-                      <span class="w-5 h-5 rounded-full bg-[#C99B42] text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
-                      <input type="checkbox" ${step.done ? 'checked' : ''}
-                        onchange="toggleMicroStep(${step.id})"
-                        class="w-4 h-4 accent-[#647F5D] cursor-pointer" />
-                      <span class="text-xs sm:text-sm flex-1 ${step.done ? 'line-through text-[#8C6E58]' : 'text-[#3D2618] font-medium'}">${escapeHtml(step.text)}</span>
-                      <button onclick="deleteMicroStep(${step.id})" class="text-xs text-[#9C7853] hover:text-red-700">✕</button>
-                    </div>
-                  `).join('')}
-                </div>
+            <div class="bg-[#FFFDF8] border-2 border-[#D4BC98] rounded-2xl p-4 space-y-2.5 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-extrabold text-[#4E1D26]">
+                <span>الخطوات الصغيرة للمهمة</span>
+                <span class="bg-[#EFE2C9] px-2.5 py-0.5 rounded-full">${doneCount} / ${state.nowTask.steps.length} منجزة</span>
               </div>
 
-              <form onsubmit="addMicroStep(event)" class="mt-3 flex gap-1.5">
-                <input id="newStepInput" type="text" placeholder="أضف خطوة مرقمة صغيرة..."
-                  class="flex-1 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs focus:outline-none" />
-                <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ خطوة</button>
-              </form>
+              ${state.nowTask.steps.map((st, idx) => `
+                <div class="flex items-center gap-2 bg-[#F9F4E8] border border-[#E2CFAF] rounded-xl px-3 py-2">
+                  <input type="checkbox" ${st.done ? 'checked' : ''} onchange="toggleNowStep(${idx}, this.checked)" class="w-4 h-4 accent-[#647F5D]" />
+                  <span class="text-xs font-extrabold text-[#6E2835]">${idx + 1}.</span>
+                  <input type="text" value="${escapeHtml(st.text)}" oninput="state.nowTask.steps[${idx}].text = this.value; saveState();" placeholder="خطوة صغيرة واضحة..."
+                    class="flex-1 bg-transparent text-xs sm:text-sm ${st.done ? 'line-through text-[#8C735B]' : 'text-[#3E2416] font-medium'} outline-none" />
+                </div>
+              `).join('')}
             </div>
           </div>
 
-          <div class="mt-3 bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2.5 flex items-center gap-3">
-            <span class="text-xs font-bold text-[#4A2E20] shrink-0">تقدم الخطوات:</span>
-            <div class="flex-1 h-3.5 bg-[#D9C4A5] rounded-full overflow-hidden border border-[#B5976E]">
-              <div class="h-full bg-gradient-to-l from-[#647F5D] to-[#94AD8C] transition-all duration-300" style="width: ${pct}%"></div>
-            </div>
-            <button onclick="goToPage(6)" class="btn-cozy bg-[#4E1D26] text-[#FDF4E3] px-3 py-1 rounded-full text-xs font-bold shrink-0">ابدأ المؤقت ⏱️</button>
-          </div>
+          <div class="text-center text-xs text-[#6E4B35] font-bold">زاهي | تفاصيل تزهو بك • @zahibox</div>
         </div>
       `;
     }
 
-    function toggleTaskDone(id) {
-      const t = state.tasks.find(x => x.id === id);
-      if (t) { t.done = !t.done; saveState(); playSound('click'); renderCurrentPage(); }
-    }
-    function deleteTask(id) {
-      state.tasks = state.tasks.filter(x => x.id !== id);
-      saveState(); renderCurrentPage();
-    }
-    function addNewTask(e) {
-      e.preventDefault();
-      const inp = document.getElementById('newTaskInput');
-      if (!inp || !inp.value.trim()) return;
-      const colors = ['bg-[#F8E396]', 'bg-[#CDE2B8]', 'bg-[#F5C6CB]', 'bg-[#C5DFEA]'];
-      const obj = { id: Date.now(), text: inp.value.trim(), color: colors[state.tasks.length % colors.length], done: false };
-      state.tasks.push(obj);
-      state.selectedTaskId = obj.id;
-      saveState(); playSound('click'); renderCurrentPage();
-    }
-    function toggleMicroStep(id) {
-      const s = state.microSteps.find(x => x.id === id);
-      if (s) { s.done = !s.done; saveState(); playSound('click'); renderCurrentPage(); }
-    }
-    function deleteMicroStep(id) {
-      state.microSteps = state.microSteps.filter(x => x.id !== id);
-      saveState(); renderCurrentPage();
-    }
-    function addMicroStep(e) {
-      e.preventDefault();
-      const inp = document.getElementById('newStepInput');
-      if (!inp || !inp.value.trim()) return;
-      state.microSteps.push({ id: Date.now(), text: inp.value.trim(), done: false });
-      saveState(); playSound('click'); renderCurrentPage();
+    function toggleNowStep(idx, checked) {
+      state.nowTask.steps[idx].done = checked;
+      saveState();
+      renderCurrentPage();
     }
 
-    /* ---------------- PAGE 05: درج المشتتات ---------------- */
+    /* 05: درج المشتتات + تدوين الأفكار للاحقاً */
     function renderPage05() {
       const activeItems = state.distractions.filter(d => !d.stowed);
       const laterCount = state.distractions.filter(d => d.stowed === 'later').length;
       const dismissCount = state.distractions.filter(d => d.stowed === 'dismiss').length;
 
       return `
-        <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
+        <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('05', 'درج المشتتات')}
 
-          <p class="text-center text-xs sm:text-sm text-[#6E4B35] -mt-1 mb-2">
-            اضغط على الأزرار لنقل المشتت أو اسحبه نحو <strong>درج التجاهل</strong> أو <strong>لاحقاً</strong> 🗄️
-          </p>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 my-auto min-h-[175px]">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
             ${activeItems.length === 0 ? `
-              <div class="col-span-full bg-[#E4EEDC] border-2 border-[#8AA87D] rounded-2xl p-5 text-center flex flex-col items-center justify-center">
-                <div class="text-3xl mb-1">🌿✨</div>
-                <div class="font-extrabold text-[#354A30] text-sm">تم تفريغ جميع المشتتات بنجاح!</div>
-                <button onclick="restoreDistractions()" class="mt-2 text-xs text-[#6E2835] underline font-bold">إعادة المشتتات للأعلى ↺</button>
+              <div class="col-span-full bg-[#E4EEDC] border-2 border-[#8AA87D] rounded-2xl p-3 text-center">
+                <span class="text-xs font-extrabold text-[#354A30]">🌿 تم تفريغ المشتتات!</span>
+                <button type="button" onclick="restoreDistractions()" class="mr-2 text-xs text-[#6E2835] underline font-bold">استعادة ↺</button>
               </div>
             ` : activeItems.map(item => `
               <div data-draggable="true" data-distraction-id="${item.id}" data-icon="${item.icon}"
-                class="bg-[#FFFDF8] border-2 border-[#D4BC98] rounded-2xl p-2.5 flex flex-col items-center justify-between text-center shadow-sm transition">
-                <div class="text-3xl mb-1 pointer-events-none">${item.icon}</div>
-                <div class="text-xs font-extrabold text-[#4A2E20] mb-2 pointer-events-none">${item.label}</div>
+                class="bg-[#FFFDF8] border-2 border-[#D4BC98] rounded-2xl p-2 flex flex-col items-center justify-between text-center shadow-sm cursor-grab">
+                <div class="text-2xl pointer-events-none">${item.icon}</div>
+                <div class="text-[11px] font-extrabold text-[#4A2E20] my-1 pointer-events-none">${item.label}</div>
                 <div class="flex gap-1 w-full">
-                  <button onclick="stowDistraction('${item.id}', 'dismiss')" class="flex-1 bg-[#EFE2C9] hover:bg-[#E0CEAE] text-[#4A2E20] rounded-lg py-1 text-[10px] font-bold">تجاهل</button>
-                  <button onclick="stowDistraction('${item.id}', 'later')" class="flex-1 bg-[#F8E396] hover:bg-[#F0D675] text-[#4A2E20] rounded-lg py-1 text-[10px] font-bold">لاحقاً</button>
+                  <button type="button" onclick="stowDistraction('${item.id}', 'dismiss')" class="flex-1 bg-[#EFE2C9] text-[#4A2E20] rounded-lg py-0.5 text-[10px] font-bold">تجاهل</button>
+                  <button type="button" onclick="stowDistraction('${item.id}', 'later')" class="flex-1 bg-[#F8E396] text-[#4A2E20] rounded-lg py-0.5 text-[10px] font-bold">لاحقاً</button>
                 </div>
               </div>
             `).join('')}
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mt-4">
-            <div id="dropZoneDismiss" data-drop-target="dismiss"
-              class="md:col-span-4 bg-gradient-to-b from-[#7D5234] to-[#593821] border-2 border-dashed border-[#E8C474] rounded-2xl p-3.5 text-[#FDF4E3] shadow-inner flex flex-col justify-between transition-all">
-              <div class="flex items-center justify-between">
-                <span class="font-extrabold text-sm">🗄️ درج التجاهل</span>
-                <span class="bg-black/35 px-2.5 py-0.5 rounded-full text-xs font-bold">${dismissCount}</span>
-              </div>
-              <div class="w-16 h-2 bg-[#D5AB63] rounded-full mx-auto my-2"></div>
-              <div class="flex justify-between items-center text-[11px] text-[#F4DFB6]">
-                <span>مشتتات مستبعدة الآن</span>
-                <button onclick="restoreDistractions()" class="underline hover:text-white">استعادة ↺</button>
-              </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-2">
+            <div id="dropZoneDismiss" data-drop-target="dismiss" class="bg-gradient-to-b from-[#7D5234] to-[#593821] border-2 border-dashed border-[#E8C474] rounded-2xl p-3 text-[#FDF4E3] flex items-center justify-between">
+              <span class="font-extrabold text-xs sm:text-sm">🗄️ درج التجاهل</span>
+              <span class="bg-black/35 px-2.5 py-0.5 rounded-full text-xs font-bold">${dismissCount}</span>
             </div>
+            <div id="dropZoneLater" data-drop-target="later" class="bg-gradient-to-b from-[#966642] to-[#6E482C] border-2 border-dashed border-[#E8C474] rounded-2xl p-3 text-[#FDF4E3] flex items-center justify-between">
+              <span class="font-extrabold text-xs sm:text-sm">📥 لاحقاً</span>
+              <span class="bg-black/35 px-2.5 py-0.5 rounded-full text-xs font-bold">${laterCount}</span>
+            </div>
+          </div>
 
-            <div id="dropZoneLater" data-drop-target="later"
-              class="md:col-span-4 bg-gradient-to-b from-[#966642] to-[#6E482C] border-2 border-dashed border-[#E8C474] rounded-2xl p-3.5 text-[#FDF4E3] shadow-inner flex flex-col justify-between transition-all">
-              <div class="flex items-center justify-between">
-                <span class="font-extrabold text-sm">📥 لاحقاً</span>
-                <span class="bg-black/35 px-2.5 py-0.5 rounded-full text-xs font-bold">${laterCount} مؤجلة</span>
-              </div>
-              <div class="w-16 h-2 bg-[#D5AB63] rounded-full mx-auto my-2"></div>
-              <div class="text-[11px] text-center text-[#F4DFB6]">لوقت الاستراحة اللاحق</div>
+          <div class="bg-[#FFFDF8] border-2 border-[#D4BC98] rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-extrabold text-[#4E1D26]">✍️ تفريغ الأفكار العابرة للاحقاً</label>
+              <button type="button" onclick="restoreDistractions()" class="text-[11px] text-[#6E2835] underline font-bold">استعادة البطاقات ↺</button>
             </div>
-
-            <div class="md:col-span-4 bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-2.5">
-              <div class="text-xs font-bold text-[#5C3A28] mb-1">📝 فكرة عابرة للاحقاً:</div>
-              <textarea rows="2" placeholder="اكتب الفكرة هنا وأغلق عليها الدرج..."
-                oninput="state.laterBoxNote=this.value; saveState();"
-                class="w-full bg-transparent text-xs focus:outline-none resize-none">${escapeHtml(state.laterBoxNote)}</textarea>
-            </div>
+            <textarea rows="3" oninput="state.laterBrainDump = this.value; saveState();" placeholder="اكتب أي فكرة خطرَت ببالك الآن لتعود إليها لاحقاً..."
+              class="w-full bg-[#F9F4E8] border border-[#C6A678] rounded-xl p-2.5 text-xs sm:text-sm text-[#3E2416]">${escapeHtml(state.laterBrainDump)}</textarea>
           </div>
         </div>
       `;
@@ -1551,8 +984,13 @@
       if (!item) return;
       item.stowed = target;
       saveState();
-      playSound('drawer');
-      showToast(target === 'later' ? `📥 نُقل "${item.label}" إلى لاحقاً` : `🗄️ نُقل "${item.label}" إلى درج التجاهل`);
+      showToast(target === 'later' ? `📥 نُقل "${item.label}" إلى لاحقاً` : `🗄️ نُقل "${item.label}" إلى التجاهل`);
+      renderCurrentPage();
+    }
+
+    function restoreDistractions() {
+      state.distractions.forEach(d => d.stowed = null);
+      saveState();
       renderCurrentPage();
     }
 
@@ -1565,8 +1003,7 @@
       cards.forEach(card => {
         const id = card.getAttribute('data-distraction-id');
         const icon = card.getAttribute('data-icon');
-
-        card.addEventListener('mousedown', (e) => {
+        card.addEventListener('pointerdown', (e) => {
           if (e.target.closest('button')) return;
           e.preventDefault();
           let active = true;
@@ -1585,9 +1022,8 @@
             if (!active) return;
             active = false;
             ghost.classList.add('hidden');
-            window.removeEventListener('mousemove', onMove);
-            window.removeEventListener('mouseup', onUp);
-
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
             [dzDismiss, dzLater].forEach(dz => {
               if (!dz) return;
               const r = dz.getBoundingClientRect();
@@ -1597,92 +1033,71 @@
             });
           };
 
-          window.addEventListener('mousemove', onMove);
-          window.addEventListener('mouseup', onUp);
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
         });
       });
     }
 
-    function restoreDistractions() {
-      state.distractions.forEach(d => d.stowed = null);
-      saveState();
-      playSound('drawer');
-      renderCurrentPage();
-    }
-
-    /* ---------------- PAGE 06: مؤقت التركيز ---------------- */
+    /* 06: مؤقت التركيز الكامل */
     function renderPage06() {
       const isRunning = Boolean(focusInterval);
+      const presets = [15, 25, 45];
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('06', 'مؤقت التركيز')}
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-center my-auto">
-            <div class="md:col-span-3 flex md:flex-col justify-center gap-2.5">
-              ${[15, 25, 45].map(m => `
-                <button onclick="setTimerPreset(${m})"
-                  class="btn-cozy w-16 h-16 rounded-full border-2 font-extrabold text-base flex flex-col items-center justify-center mx-auto ${
-                    state.timerDuration === m
-                      ? 'bg-[#6E2835] text-[#FDF4E3] border-[#D5AB63] scale-105'
-                      : 'bg-[#EFE2C9] text-[#4A2E20] border-[#CBB089]'
+          <div class="max-w-xl w-full mx-auto my-auto bg-[#FFFDF8] border-2 border-[#C99B42] rounded-3xl p-5 text-center space-y-4 shadow-md">
+            <div class="flex justify-center gap-2">
+              ${presets.map(m => `
+                <button type="button" onclick="setTimerPreset(${m})"
+                  class="btn-cozy px-4 py-1.5 rounded-full text-xs font-extrabold border ${
+                    state.timerPresetSec === m * 60
+                      ? 'bg-[#6E2835] text-[#FDF4E3] border-[#D5AB63]'
+                      : 'bg-[#EFE2C9] text-[#4A2E20] border-[#C6A678]'
                   }">
-                  <span>${m}</span>
-                  <span class="text-[10px] font-normal">دقيقة</span>
+                  ${m} دقيقة
                 </button>
               `).join('')}
+            </div>
 
-              <button onclick="openBreathingModal()" class="btn-cozy bg-[#F2C6CE] hover:bg-[#E8B2BC] border-2 border-[#B57384] text-[#4E1D26] px-3 py-2.5 rounded-2xl text-xs font-extrabold flex flex-col items-center justify-center mx-auto">
-                <span class="text-lg">🪷</span>
-                <span>تنفس</span>
+            <div id="focusTimerDisplay" class="font-mono text-5xl sm:text-6xl font-extrabold text-[#4E1D26] py-2">
+              ${formatTime(state.timerSecondsLeft)}
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2">
+              <button type="button" onclick="toggleFocusTimer()" class="btn-cozy bg-[#9E3343] text-white px-5 py-2 rounded-full text-xs sm:text-sm font-bold">
+                ${isRunning ? 'إيقاف مؤقت ⏸' : 'ابدأ الجلسة ▶'}
+              </button>
+              <button type="button" onclick="resetFocusTimer()" class="btn-cozy bg-[#EFE2C9] text-[#3B2316] px-4 py-2 rounded-full text-xs sm:text-sm font-bold">
+                إعادة ضبط ↺
+              </button>
+              <button type="button" onclick="openBreathingModal()" class="btn-cozy bg-[#F2C6CE] text-[#4E1D26] border border-[#B57384] px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold">
+                🪷 تنفس
               </button>
             </div>
 
-            <div class="md:col-span-6 flex flex-col items-center">
-              <div class="w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-gradient-to-b from-[#293D52] to-[#1A2736] border-[8px] border-[#C99B42] shadow-2xl flex flex-col items-center justify-center">
-                <div class="text-xs text-[#E8C474] font-bold mb-1">${isRunning ? 'الجلسة جارية الآن' : 'جلسة تركيز هادئة'}</div>
-                <div id="focusTimerDisplay" class="text-4xl sm:text-5xl font-extrabold text-[#FDF4E3] tracking-wider font-mono">
-                  ${formatTime(state.timerSecondsLeft)}
-                </div>
-
-                <div class="flex items-center gap-3 mt-4">
-                  <button onclick="toggleFocusTimer()" class="btn-cozy w-12 h-12 rounded-full bg-[#9E3343] hover:bg-[#B53B4D] border-2 border-[#F4DFB6] text-white flex items-center justify-center text-lg shadow-lg">
-                    ${isRunning ? '⏸' : '▶'}
-                  </button>
-                  <button onclick="resetFocusTimer()" title="إعادة ضبط" class="btn-cozy w-10 h-10 rounded-full bg-[#EFE2C9] text-[#3B2316] font-bold flex items-center justify-center text-sm">
-                    ↺
-                  </button>
-                </div>
+            <div class="bg-[#F9F4E8] border border-[#D4BC98] rounded-2xl p-3 text-right space-y-2">
+              <div class="flex items-center justify-between text-xs font-extrabold text-[#4E1D26]">
+                <span>ملاحظة الجلسة</span>
+                <span class="bg-[#E8C474] text-[#3B1C10] px-2.5 py-0.5 rounded-full">الجلسات المنجزة: ${state.completedSessions}</span>
               </div>
-              <div class="mt-2.5 text-xs font-bold text-[#647F5D]">
-                🏅 الجلسات المكتملة: ${state.sessionsCompleted}
-              </div>
-            </div>
-
-            <div class="md:col-span-3 bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-3 flex flex-col justify-center items-center text-center gap-1.5">
-              <span class="text-xl">🌿</span>
-              <div class="text-xs font-extrabold text-[#4E1D26]">تركيز هادئ</div>
-              <div class="text-[11px] text-[#6E4B35] leading-relaxed">جلسة مركزة دون مشتتات أو أصوات</div>
+              <input type="text" value="${escapeHtml(state.sessionNote)}" oninput="state.sessionNote = this.value; saveState();" placeholder="ما الذي ستنجزه خلال هذه الجلسة؟"
+                class="w-full bg-white border border-[#C6A678] rounded-xl px-3 py-1.5 text-xs sm:text-sm text-[#3E2416]" />
             </div>
           </div>
 
-          <div class="mt-3 bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 flex items-center gap-2">
-            <span class="text-lg">📋</span>
-            <label class="text-xs font-bold text-[#5C3A28] shrink-0">ملاحظة الجلسة:</label>
-            <input type="text" value="${escapeHtml(state.sessionNote)}" placeholder="ما هدفك من هذه الجلسة؟"
-              oninput="state.sessionNote=this.value; saveState();"
-              class="w-full bg-transparent text-xs sm:text-sm focus:outline-none border-b border-dashed border-[#CBB089] pb-0.5" />
-          </div>
+          <div class="text-center text-xs text-[#6E4B35] font-bold">زاهي | تفاصيل تزهو بك • @zahibox</div>
         </div>
       `;
     }
 
     function openBreathingModal() {
-      playSound('chime');
       openModal(`
         <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
           <h3 class="font-bold text-base sm:text-lg">🪷 تمرين التنفس الهادئ</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
         </div>
         <div class="p-6 text-center space-y-4">
           <div class="flex justify-center gap-2 text-xs font-extrabold text-[#6E2835]">
@@ -1695,254 +1110,142 @@
               🪷
             </div>
           </div>
-          <button onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-6 py-2 rounded-full text-sm font-bold">أشعر بهدوء الآن ✨</button>
+          <button type="button" onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-6 py-2 rounded-full text-sm font-bold">أشعر بهدوء الآن ✨</button>
         </div>
       `);
     }
 
-    /* ---------------- PAGE 07: البلانر الأسبوعي ---------------- */
+    /* 07: البلانر الأسبوعي */
     function renderPage07() {
-      const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-      const stickyColors = ['bg-[#F8E396]', 'bg-[#F5C6CB]', 'bg-[#CDE2B8]', 'bg-[#C5DFEA]', 'bg-[#F8E396]', 'bg-[#E3D2F2]', 'bg-[#CDE2B8]'];
-
+      const days = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
       return `
-        <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
+        <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('07', 'البلانر الأسبوعي')}
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 my-auto">
-            ${days.map((day, i) => `
-              <div class="bg-[#FFFDF8] border border-[#CBB089] rounded-xl p-2 flex flex-col min-h-[145px]">
-                <div class="bg-[#EFE2C9] text-[#4A2E20] font-extrabold text-xs text-center py-1 rounded-lg mb-1.5">${day}</div>
-                <textarea placeholder="مهمة..."
-                  oninput="state.weeklyNotes['${day}']=this.value; saveState();"
-                  class="${stickyColors[i]} flex-1 w-full rounded-lg p-1.5 text-[11px] leading-relaxed text-[#3B2316] resize-none focus:outline-none shadow-sm">${escapeHtml(state.weeklyNotes[day] || '')}</textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 my-auto">
+            ${days.map(d => `
+              <div class="bg-[#FFFDF8] border border-[#D4BC98] rounded-2xl p-2.5 shadow-sm">
+                <div class="text-xs font-extrabold text-[#6E2835] mb-1">${d}</div>
+                <textarea rows="2" oninput="state.weeklyPlanner['${d}'] = this.value; saveState();" placeholder="أهم خطوة في ${d}..."
+                  class="w-full bg-[#F9F4E8] border border-[#E2CFAF] rounded-xl p-2 text-xs text-[#3E2416]">${escapeHtml(state.weeklyPlanner[d] || '')}</textarea>
               </div>
             `).join('')}
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mt-4">
-            <div class="md:col-span-6 bg-[#FFFDF8] border border-[#CBB089] rounded-2xl p-3">
-              <div class="text-xs font-extrabold text-[#4E1D26] mb-2">⭐ الأولويات</div>
-              <div class="space-y-1.5">
-                ${state.priorities.map((pr, idx) => `
-                  <div class="flex items-center gap-1.5">
-                    <input type="checkbox" ${pr.done ? 'checked' : ''}
-                      onchange="state.priorities[${idx}].done=this.checked; saveState(); playSound('click'); renderCurrentPage();"
-                      class="w-3.5 h-3.5 accent-[#647F5D]" />
-                    <input type="text" value="${escapeHtml(pr.text)}"
-                      oninput="state.priorities[${idx}].text=this.value; saveState();"
-                      class="w-full text-xs bg-transparent border-b border-dashed border-[#D4BC98] focus:outline-none ${pr.done ? 'line-through opacity-60' : ''}" />
-                  </div>
-                `).join('')}
-              </div>
+            <div class="bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-2.5 shadow-sm">
+              <div class="text-xs font-extrabold text-[#4E1D26] mb-1">⭐ أولويات الأسبوع</div>
+              ${[0, 1, 2].map(i => `
+                <input type="text" value="${escapeHtml(state.weeklyPlanner.priorities[i] || '')}" oninput="state.weeklyPlanner.priorities[${i}] = this.value; saveState();" placeholder="أولوية ${i + 1}"
+                  class="w-full bg-[#F9F4E8] border border-[#E2CFAF] rounded-lg px-2 py-1 text-xs mb-1 text-[#3E2416]" />
+              `).join('')}
             </div>
 
-            <div class="md:col-span-6 bg-[#F5D5A8] border border-[#C99E67] rounded-2xl p-3">
-              <div class="text-xs font-extrabold text-[#4A2E20] mb-1">📌 ملاحظات</div>
-              <textarea rows="3" placeholder="ملاحظات عامة للأسبوع..."
-                oninput="state.plannerNote=this.value; saveState();"
-                class="w-full bg-transparent text-xs focus:outline-none resize-none">${escapeHtml(state.plannerNote)}</textarea>
+            <div class="bg-[#FFFDF8] border border-[#D4BC98] rounded-2xl p-2.5 shadow-sm">
+              <div class="text-xs font-extrabold text-[#4E1D26] mb-1">📝 ملاحظات الأسبوع</div>
+              <textarea rows="3" oninput="state.weeklyPlanner.notes = this.value; saveState();" placeholder="ملاحظات عامة..."
+                class="w-full bg-[#F9F4E8] border border-[#E2CFAF] rounded-xl p-2 text-xs text-[#3E2416]">${escapeHtml(state.weeklyPlanner.notes || '')}</textarea>
             </div>
           </div>
+
+          <div class="text-center text-xs text-[#6E4B35] font-bold">زاهي | تفاصيل تزهو بك • @zahibox</div>
         </div>
       `;
     }
 
-    /* ---------------- PAGE 08: حالة العقل اليوم (Mood/Weather Menus, No Focus Scale) ---------------- */
+    /* 08: حالة العقل اليوم */
     function renderPage08() {
-      const weatherOptions = [
-        { label: 'وضوح الذهن', icon: '☀️' },
-        { label: 'تشتت عابر', icon: '🌬️' },
-        { label: 'ضغط نفسي', icon: '⛈️' },
-        { label: 'إرهاق ذهني', icon: '🌧️' },
-        { label: 'هدوء متوازن', icon: '⛅' }
-      ];
-
-      const moods = [
-        { icon: '😫', label: 'إرهاق ذهني' },
-        { icon: '😟', label: 'ضغط نفسي' },
-        { icon: '🌀', label: 'تشتت عابر' },
-        { icon: '🙂', label: 'هدوء متوازن' },
-        { icon: '✨', label: 'وضوح الذهن' }
-      ];
-
+      const weathers = ['صافٍ وهادئ', 'غائم قليلاً', 'مزدحم بالأفكار', 'مشرق ومتفائل'];
+      const feelings = ['مطمئن', 'متعب قليلاً', 'متحمس', 'متوتر', 'ممتن'];
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('08', 'حالة العقل اليوم')}
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 my-auto">
-            <div class="md:col-span-8 flex flex-col gap-3">
-              <div class="rounded-2xl border-2 border-[#CBB089] p-3.5 bg-[#FFFDF8] shadow-sm space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <label for="weatherMenuSelect" class="text-xs font-extrabold text-[#4E1D26]">🌤️ قائمة طقس الذهن وحالة العقل:</label>
-                  <select id="weatherMenuSelect" onchange="state.mindWeatherChoice=this.value; saveState(); playSound('click'); renderCurrentPage();"
-                    class="bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1 text-xs font-bold text-[#3D2618] focus:outline-none">
-                    ${weatherOptions.map(w => `<option value="${w.label}" ${state.mindWeatherChoice === w.label ? 'selected' : ''}>${w.icon} ${w.label}</option>`).join('')}
-                  </select>
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                  ${weatherOptions.map(opt => {
-                    const active = state.mindWeatherChoice === opt.label;
-                    return `
-                      <button type="button" onclick="state.mindWeatherChoice='${opt.label}'; saveState(); playSound('click'); renderCurrentPage();"
-                        class="btn-cozy p-2 rounded-xl border-2 text-center flex flex-col items-center justify-center transition ${
-                          active
-                            ? 'bg-[#6E2835] text-[#FDF4E3] border-[#D5AB63] scale-105'
-                            : 'bg-[#F9F4E8] hover:bg-[#EFE2C9] text-[#3D2618] border-[#D4BC98]'
-                        }">
-                        <span class="text-xl mb-0.5">${opt.icon}</span>
-                        <span class="text-[11px] font-extrabold leading-tight">${opt.label}</span>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
+          <div class="max-w-2xl w-full mx-auto my-auto bg-[#FFFDF8] border-2 border-[#D4BC98] rounded-3xl p-4 sm:p-5 space-y-4 shadow-md">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-[#4E1D26] mb-1">🌤️ طقس الذهن</label>
+                <select onchange="state.mindState.weather = this.value; saveState();" class="w-full bg-[#F9F4E8] border border-[#C6A678] rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[#3E2416]">
+                  ${weathers.map(w => `<option value="${w}" ${state.mindState.weather === w ? 'selected' : ''}>${w}</option>`).join('')}
+                </select>
               </div>
-
-              <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 shadow-sm space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <label for="moodMenuSelect" class="text-xs font-extrabold text-[#4E1D26]">🙂 قائمة الشعور الفوري:</label>
-                  <select id="moodMenuSelect" onchange="state.moodChoice=this.value; saveState(); playSound('click'); renderCurrentPage();"
-                    class="bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1 text-xs font-bold text-[#3D2618] focus:outline-none">
-                    ${moods.map(m => `<option value="${m.label}" ${state.moodChoice === m.label ? 'selected' : ''}>${m.icon} ${m.label}</option>`).join('')}
-                  </select>
-                </div>
-
-                <div class="grid grid-cols-5 gap-1.5">
-                  ${moods.map(m => {
-                    const selected = state.moodChoice === m.label;
-                    return `
-                      <button type="button" onclick="state.moodChoice='${m.label}'; saveState(); playSound('click'); renderCurrentPage();"
-                        class="p-2 rounded-xl border flex flex-col items-center justify-center text-center transition ${
-                          selected
-                            ? 'bg-[#F8E396] border-2 border-[#4E1D26] shadow-sm'
-                            : 'bg-[#F9F4E8] hover:bg-[#EFE2C9] border-[#E0CCB0]'
-                        }">
-                        <span class="text-xl">${m.icon}</span>
-                        <span class="text-[10px] font-bold text-[#3D2618] mt-1 leading-tight">${m.label}</span>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-
-              <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 flex flex-col justify-between text-center shadow-sm">
-                <div class="text-xs font-extrabold text-[#4A2E20]">🔋 مستوى الطاقة والهدوء (${state.energyLevel}/6)</div>
-                <div class="flex gap-1.5 justify-center my-2">
-                  ${[1, 2, 3, 4, 5, 6].map(lvl => `
-                    <button type="button" onclick="state.energyLevel=${lvl}; saveState(); playSound('click'); renderCurrentPage();"
-                      class="h-8 flex-1 rounded-lg border border-[#9C7853] transition ${lvl <= state.energyLevel ? 'bg-[#647F5D]' : 'bg-[#EFE2C9]'}"></button>
-                  `).join('')}
-                </div>
-                <div class="text-[11px] text-[#7A543C]">المحدد: ${escapeHtml(state.mindWeatherChoice)} • ${escapeHtml(state.moodChoice)}</div>
+              <div>
+                <label class="block text-xs font-extrabold text-[#4E1D26] mb-1">💛 شعوري الآن</label>
+                <select onchange="state.mindState.feeling = this.value; saveState();" class="w-full bg-[#F9F4E8] border border-[#C6A678] rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[#3E2416]">
+                  ${feelings.map(f => `<option value="${f}" ${state.mindState.feeling === f ? 'selected' : ''}>${f}</option>`).join('')}
+                </select>
               </div>
             </div>
 
-            <div class="md:col-span-4 flex flex-col gap-2.5">
-              <div class="bg-[#FFFDF8] border border-[#CBB089] rounded-2xl p-3 flex-1">
-                <div class="text-xs font-extrabold text-[#4E1D26] mb-1">📖 ذكريات وتدوين اليوم</div>
-                <textarea rows="6" placeholder="اكتب ما يشغل بالك أو لحظة هدوء اليوم..."
-                  oninput="state.todayMemories=this.value; saveState();"
-                  class="w-full bg-transparent text-xs focus:outline-none resize-none">${escapeHtml(state.todayMemories)}</textarea>
+            <div>
+              <div class="flex justify-between text-xs font-extrabold text-[#4E1D26] mb-1">
+                <span>⚡ مستوى الطاقة</span>
+                <span id="energyValLabel">${state.mindState.energy}%</span>
               </div>
+              <input type="range" min="0" max="100" value="${state.mindState.energy}"
+                oninput="state.mindState.energy = Number(this.value); document.getElementById('energyValLabel').textContent = this.value + '%'; saveState();"
+                class="w-full accent-[#6E2835]" />
+            </div>
 
-              <button type="button" onclick="openBreathingModal()" class="btn-cozy bg-[#F2D3DC] border border-[#C78B9C] rounded-2xl p-2.5 text-center">
-                <div class="text-lg">🪷</div>
-                <div class="text-xs font-extrabold text-[#4E1D26]">تنفس وتهدئة سريعة</div>
-              </button>
+            <div>
+              <label class="block text-xs font-extrabold text-[#4E1D26] mb-1">📖 تدوين اليوم</label>
+              <textarea rows="4" oninput="state.mindState.journal = this.value; saveState();" placeholder="اكتب ما يدور في ذهنك اليوم بهدوء..."
+                class="w-full bg-[#F9F4E8] border border-[#C6A678] rounded-2xl p-3 text-xs sm:text-sm text-[#3E2416]">${escapeHtml(state.mindState.journal)}</textarea>
             </div>
           </div>
+
+          <div class="text-center text-xs text-[#6E4B35] font-bold">زاهي | تفاصيل تزهو بك • @zahibox</div>
         </div>
       `;
     }
 
-    /* ---------------- PAGE 09: البلانر اليومي وخطوات الإنجاز ---------------- */
+    /* 09: البلانر اليومي وخطوات الإنجاز */
     function renderPage09() {
-      const doneBlocks = state.dailyBlocks.filter(b => b.done).length;
-      const pct = state.dailyBlocks.length ? Math.round((doneBlocks / state.dailyBlocks.length) * 100) : 0;
-
       return `
-        <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
+        <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('09', 'البلانر اليومي وخطوات الإنجاز')}
 
-          <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 mb-3 shadow-sm">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <label class="text-xs font-extrabold text-[#4E1D26]">🎯 هدف اليوم الأساسي:</label>
-              <span class="text-xs font-bold bg-[#E4EEDC] text-[#354A30] px-2.5 py-0.5 rounded-full">إنجاز الفترات: ${pct}%</span>
+          <div class="max-w-3xl w-full mx-auto my-auto space-y-3">
+            <div class="bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-3">
+              <label class="block text-xs font-extrabold text-[#4E1D26] mb-1">🌟 هدف اليوم الرئيسي</label>
+              <input type="text" value="${escapeHtml(state.dailyPlanner.goal)}" oninput="state.dailyPlanner.goal = this.value; saveState();" placeholder="ما الشيء الذي إذا أنجزته اليوم شعرت بالرضا؟"
+                class="w-full bg-[#F9F4E8] border border-[#C6A678] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-[#3E2416]" />
             </div>
-            <input type="text" value="${escapeHtml(state.dailyGoalText)}" placeholder="اكتب هدفك الرئيسي اليوم..."
-              oninput="state.dailyGoalText=this.value; saveState();"
-              class="w-full bg-[#F9F4E8] border border-[#D4BC98] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-[#3D2618] focus:outline-none" />
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 my-auto">
-            <div class="md:col-span-7 bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 space-y-2.5 shadow-sm">
-              <div class="text-xs font-extrabold text-[#4E1D26]">🗓️ فترات اليوم وخطوات التنفيذ:</div>
-              ${state.dailyBlocks.map((blk, idx) => `
-                <div class="flex items-center gap-2.5 bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl p-2.5">
-                  <input type="checkbox" ${blk.done ? 'checked' : ''}
-                    onchange="state.dailyBlocks[${idx}].done=this.checked; saveState(); playSound('click'); renderCurrentPage();"
-                    class="w-4 h-4 accent-[#647F5D] cursor-pointer shrink-0" />
-                  <span class="bg-[#EFE2C9] text-[#4A2E20] text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0">${escapeHtml(blk.slot)}</span>
-                  <input type="text" value="${escapeHtml(blk.plan)}"
-                    oninput="state.dailyBlocks[${idx}].plan=this.value; saveState();"
-                    class="flex-1 bg-transparent text-xs sm:text-sm font-bold text-[#3D2618] focus:outline-none ${blk.done ? 'line-through opacity-60' : ''}" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="bg-[#FFFDF8] border border-[#D4BC98] rounded-2xl p-2.5">
+                <div class="text-xs font-extrabold text-[#6E2835] mb-1">🌅 الصباح</div>
+                <textarea rows="3" oninput="state.dailyPlanner.morning = this.value; saveState();" class="w-full bg-[#F9F4E8] border border-[#E2CFAF] rounded-xl p-2 text-xs">${escapeHtml(state.dailyPlanner.morning)}</textarea>
+              </div>
+              <div class="bg-[#FFFDF8] border border-[#D4BC98] rounded-2xl p-2.5">
+                <div class="text-xs font-extrabold text-[#6E2835] mb-1">☀️ الظهيرة</div>
+                <textarea rows="3" oninput="state.dailyPlanner.afternoon = this.value; saveState();" class="w-full bg-[#F9F4E8] border border-[#E2CFAF] rounded-xl p-2 text-xs">${escapeHtml(state.dailyPlanner.afternoon)}</textarea>
+              </div>
+              <div class="bg-[#FFFDF8] border border-[#D4BC98] rounded-2xl p-2.5">
+                <div class="text-xs font-extrabold text-[#6E2835] mb-1">🌙 المساء</div>
+                <textarea rows="3" oninput="state.dailyPlanner.evening = this.value; saveState();" class="w-full bg-[#F9F4E8] border border-[#E2CFAF] rounded-xl p-2 text-xs">${escapeHtml(state.dailyPlanner.evening)}</textarea>
+              </div>
+            </div>
+
+            <div class="bg-[#FFFDF8] border border-[#D4BC98] rounded-2xl p-3 space-y-1.5">
+              <div class="text-xs font-extrabold text-[#4E1D26]">✅ خطوات إنجاز اليوم</div>
+              ${state.dailyPlanner.wins.map((w, idx) => `
+                <div class="flex items-center gap-2 bg-[#F9F4E8] rounded-xl px-2.5 py-1.5 border border-[#E2CFAF]">
+                  <input type="checkbox" ${w.done ? 'checked' : ''} onchange="state.dailyPlanner.wins[${idx}].done = this.checked; saveState(); renderCurrentPage();" class="w-4 h-4 accent-[#647F5D]" />
+                  <input type="text" value="${escapeHtml(w.text)}" oninput="state.dailyPlanner.wins[${idx}].text = this.value; saveState();" placeholder="خطوة منجزة..."
+                    class="flex-1 bg-transparent text-xs sm:text-sm ${w.done ? 'line-through text-[#8C735B]' : 'text-[#3E2416]'} outline-none" />
                 </div>
               `).join('')}
             </div>
-
-            <div class="md:col-span-5 bg-[#EFE2C9] border-2 border-[#CBB089] rounded-2xl p-3.5 flex flex-col justify-between">
-              <div>
-                <div class="text-xs font-extrabold text-[#4E1D26] mb-2">🌱 خطوات صغيرة منجزة اليوم:</div>
-                <div class="space-y-2 max-h-44 overflow-y-auto">
-                  ${state.microWins.map((mw, idx) => `
-                    <div class="flex items-center gap-2 bg-[#FFFDF8] border border-[#D4BC98] rounded-xl px-2.5 py-1.5">
-                      <input type="checkbox" ${mw.done ? 'checked' : ''}
-                        onchange="state.microWins[${idx}].done=this.checked; saveState(); playSound('click'); renderCurrentPage();"
-                        class="w-4 h-4 accent-[#647F5D]" />
-                      <span class="text-xs flex-1 font-bold ${mw.done ? 'line-through opacity-60' : ''}">${escapeHtml(mw.text)}</span>
-                      <button onclick="deleteMicroWin(${idx})" class="text-xs text-[#8C5A36]">✕</button>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-
-              <form onsubmit="addMicroWin(event)" class="mt-2.5 flex gap-1.5">
-                <input id="microWinInput" type="text" placeholder="أضف خطوة صغيرة..."
-                  class="flex-1 bg-white/95 border border-[#CBB089] rounded-xl px-2.5 py-1.5 text-xs focus:outline-none" />
-                <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ أضف</button>
-              </form>
-            </div>
           </div>
 
-          <div class="mt-3 bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2.5 flex items-center gap-3">
-            <span class="text-xs font-bold text-[#4A2E20] shrink-0">شريط اليوم:</span>
-            <div class="flex-1 h-3 bg-[#D9C4A5] rounded-full overflow-hidden">
-              <div class="h-full bg-[#647F5D] transition-all duration-300" style="width:${pct}%"></div>
-            </div>
-            <button onclick="goToPage(15)" class="btn-cozy bg-[#6E2835] text-white px-3 py-1 rounded-full text-xs font-bold shrink-0">لوحة التقدم 🌿</button>
-          </div>
+          <div class="text-center text-xs text-[#6E4B35] font-bold">زاهي | تفاصيل تزهو بك • @zahibox</div>
         </div>
       `;
     }
 
-    function addMicroWin(e) {
-      e.preventDefault();
-      const inp = document.getElementById('microWinInput');
-      if (!inp || !inp.value.trim()) return;
-      state.microWins.push({ id: Date.now(), text: inp.value.trim(), done: false });
-      saveState(); playSound('click'); renderCurrentPage();
-    }
-
-    function deleteMicroWin(idx) {
-      state.microWins.splice(idx, 1);
-      saveState(); playSound('click'); renderCurrentPage();
-    }
-
-    /* ---------------- PAGE 10: بطاقات الاستراحة ---------------- */
+    /* 10: بطاقات الاستراحة */
     function renderPage10() {
       const cards = [
         { title: 'استراحة دافئة', desc: 'حضّر كوب شاي أو قهوة واشربه ببطء بعيداً عن أي شاشة.', icon: '☕', bg: 'from-[#F6E4C8] to-[#EBD0A7]' },
@@ -1951,7 +1254,6 @@
         { title: 'ماء وتنفس', desc: 'اشرب كوب ماء بارد أو دافئ وخذ نفساً عميقاً لتجديد نشاطك.', icon: '💧', bg: 'from-[#D7E5F0] to-[#BDD3E6]' },
         { title: 'تمدد لطيف', desc: 'حرّك كتفيك ورقبتك بلطف لتخفيف شد الجلوس الطويل.', icon: '🧘', bg: 'from-[#F8E7B4] to-[#ECD289]' }
       ];
-
       const c1 = cards[state.breakDeckIndex % cards.length];
       const c2 = cards[(state.breakDeckIndex + 1) % cards.length];
       const isBreakRunning = Boolean(breakInterval);
@@ -1961,7 +1263,7 @@
           ${renderBinderRings()}
           ${renderPageHeader('10', 'بطاقات الاستراحة')}
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 items-center my-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center my-auto">
             <div class="md:col-span-7 grid grid-cols-2 gap-3">
               ${[c1, c2].map(card => `
                 <div class="bg-gradient-to-b ${card.bg} border-2 border-[#B99668] rounded-2xl p-4 text-center shadow-md flex flex-col justify-between min-h-[210px]">
@@ -1977,15 +1279,11 @@
             <div class="md:col-span-5 flex flex-col items-center gap-3">
               <div class="grid grid-cols-3 gap-2 w-full">
                 ${[1, 2, 3].map(() => `
-                  <button onclick="shuffleBreakCards()" class="btn-cozy h-28 rounded-xl bg-[#5A222D] border-2 border-[#D5AB63] flex items-center justify-center text-2xl text-[#E8C474] shadow">
-                    🌿
-                  </button>
+                  <button type="button" onclick="shuffleBreakCards()" class="btn-cozy h-28 rounded-xl bg-[#5A222D] border-2 border-[#D5AB63] flex items-center justify-center text-2xl text-[#E8C474]">🌿</button>
                 `).join('')}
               </div>
-
-              <button onclick="shuffleBreakCards()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-5 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2">
-                <span>🔀</span>
-                <span>سحب بطاقات جديدة</span>
+              <button type="button" onclick="shuffleBreakCards()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-5 py-2 rounded-full text-xs sm:text-sm font-bold">
+                🔀 سحب بطاقات جديدة
               </button>
             </div>
           </div>
@@ -1995,826 +1293,420 @@
               <span id="breakTimerDisplay" class="bg-[#2C3E50] text-[#F8E192] px-3.5 py-1 rounded-full font-mono font-extrabold text-base">
                 ${formatTime(state.breakSecondsLeft)}
               </span>
-              <button onclick="toggleBreakTimer()" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-full text-xs font-bold">
+              <button type="button" onclick="toggleBreakTimer()" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-full text-xs font-bold">
                 ${isBreakRunning ? 'إيقاف مؤقت ⏸' : 'ابدأ الاستراحة 05:00 ▶'}
               </button>
             </div>
-            <div class="flex items-center gap-2 text-lg">
-              <span>☕</span><span>🚶</span><span>🧘</span><span>💧</span>
-            </div>
+            <div class="flex items-center gap-2 text-lg"><span>☕</span><span>🚶</span><span>🧘</span><span>💧</span></div>
           </div>
         </div>
       `;
     }
 
     function shuffleBreakCards() {
-      playSound('page');
       state.breakDeckIndex = (state.breakDeckIndex + 1) % 5;
       saveState();
       renderCurrentPage();
     }
 
-    /* ---------------- PAGE 11: افتح عندما (Customizable Cards) ---------------- */
+    /* 11: افتح عندما (مع إضافة بطاقة مخصصة) */
     function renderPage11() {
-      const colors = [
-        'from-[#E5C1B8] to-[#D4A397]',
-        'from-[#D9C3DC] to-[#C3A5C7]',
-        'from-[#E6B3BE] to-[#D1909E]',
-        'from-[#C8D8E6] to-[#ACC2D6]',
-        'from-[#D8C7E8] to-[#BFA7D6]',
-        'from-[#C7DFD6] to-[#A9C9BD]'
-      ];
-
+      const colors = ['from-[#E5C1B8] to-[#D4A397]', 'from-[#E6B3BE] to-[#D1909E]', 'from-[#D8E5D2] to-[#C0D4B7]', 'from-[#F7E5B2] to-[#E8CF8B]'];
       return `
-        <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
+        <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('11', 'افتح عندما')}
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 my-auto max-h-[255px] overflow-y-auto pr-0.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 my-auto">
             ${state.openWhenLetters.map((item, idx) => `
-              <div class="relative bg-gradient-to-b ${colors[idx % colors.length]} border-2 border-[#A88A76] rounded-2xl p-3 flex flex-col items-center justify-between min-h-[120px] shadow-sm">
-                ${item.isCustom ? `
-                  <button onclick="deleteCustomOpenWhen('${item.id}')" title="حذف الرسالة"
-                    class="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-white/85 hover:bg-white text-[#6E2835] text-xs font-bold flex items-center justify-center">
-                    ✕
-                  </button>
-                ` : ''}
-                <button onclick="openWhenLetterByIndex(${idx})" class="w-full flex-1 flex flex-col items-center justify-between text-center">
-                  <div class="bg-[#FFFDF8]/95 px-2.5 py-0.5 rounded-full text-xs font-extrabold text-[#4A2E20] shadow-sm">
-                    ${escapeHtml(item.trigger)}
-                  </div>
-                  <div class="wax-seal w-9 h-9 rounded-full flex items-center justify-center text-[#FDF4E3] text-xs my-1.5">
-                    ✉️
-                  </div>
-                  <span class="text-[10px] font-bold text-[#4A2E20]/85">
-                    ${item.isCustom ? 'رسالتي المخصصة • افتح' : 'اضغط لفتح الرسالة'}
-                  </span>
-                </button>
-              </div>
+              <button type="button" onclick="openWhenLetterByIndex(${idx})"
+                class="btn-cozy bg-gradient-to-b ${colors[idx % colors.length]} border-2 border-[#A88A76] rounded-3xl p-4 flex flex-col items-center justify-between min-h-[185px] text-center">
+                <div class="bg-[#FFFDF8]/95 px-2.5 py-1 rounded-full text-xs font-extrabold text-[#4A2E20]">${escapeHtml(item.trigger)}</div>
+                <div class="wax-seal w-12 h-12 rounded-full flex items-center justify-center text-[#FDF4E3] text-lg my-2">✉️</div>
+                <span class="text-[11px] font-extrabold text-[#4A2E20]">اضغط لفتح الرسالة</span>
+              </button>
             `).join('')}
           </div>
 
-          <form onsubmit="addCustomOpenWhenLetter(event)" class="mt-3 bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 space-y-2 shadow-sm">
-            <div class="text-xs font-extrabold text-[#4E1D26]">✍️ خصّص أو أضف بطاقة «افتح عندما» جديدة:</div>
+          <div class="mt-3 bg-[#FFFDF8] border-2 border-[#D4BC98] rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-[#4E1D26] mb-2">➕ أضف بطاقة «افتح عندما» خاصة بك</div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <input id="customTriggerInput" type="text" placeholder="الموقف (مثال: عندما أبدأ مهمة جديدة)"
-                class="sm:col-span-4 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none" />
-              <input id="customMessageInput" type="text" placeholder="اكتب رسالتك الداعمة لهذا الموقف..."
-                class="sm:col-span-6 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-2.5 py-1.5 text-xs focus:outline-none" />
-              <button type="submit" class="sm:col-span-2 btn-cozy bg-[#6E2835] text-white rounded-xl py-1.5 px-3 text-xs font-extrabold">
-                + حفظ
-              </button>
+              <input id="customTriggerInp" type="text" placeholder="مثال: عندما أبدأ مهمة جديدة" class="sm:col-span-4 bg-[#F9F4E8] border border-[#C6A678] rounded-xl px-3 py-1.5 text-xs" />
+              <input id="customMsgInp" type="text" placeholder="رسالة دعم قصيرة لنفسك..." class="sm:col-span-6 bg-[#F9F4E8] border border-[#C6A678] rounded-xl px-3 py-1.5 text-xs" />
+              <button type="button" onclick="addCustomOpenWhen()" class="sm:col-span-2 btn-cozy bg-[#6E2835] text-[#FDF4E3] rounded-xl py-1.5 text-xs font-bold">إضافة</button>
             </div>
-          </form>
+          </div>
         </div>
       `;
+    }
+
+    function addCustomOpenWhen() {
+      const t = document.getElementById('customTriggerInp')?.value.trim();
+      const m = document.getElementById('customMsgInp')?.value.trim();
+      if (!t || !m) return showToast('يرجى كتابة الحالة والرسالة');
+      state.openWhenLetters.push({ trigger: t, message: m });
+      saveState();
+      renderCurrentPage();
+      showToast('✉️ تمت إضافة البطاقة بنجاح');
     }
 
     function openWhenLetterByIndex(idx) {
       const item = state.openWhenLetters[idx];
       if (!item) return;
-      playSound('page');
       openModal(`
         <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
           <h3 class="font-bold text-base sm:text-lg">✉️ ${escapeHtml(item.trigger)}</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
         </div>
         <div class="p-5 space-y-3">
           <div class="bg-[#FFFDF8] border border-[#D6BE9C] rounded-2xl p-4 font-serif text-lg leading-relaxed text-[#3D2314]">
             "${escapeHtml(item.message)}"
           </div>
           <div class="flex justify-end">
-            <button onclick="closeModal()" class="btn-cozy px-5 py-1.5 rounded-full bg-[#647F5D] text-white text-xs font-bold">إغلاق ✨</button>
+            <button type="button" onclick="closeModal()" class="btn-cozy px-5 py-1.5 rounded-full bg-[#647F5D] text-white text-xs font-bold">إغلاق ✨</button>
           </div>
         </div>
       `);
     }
 
-    function addCustomOpenWhenLetter(e) {
-      e.preventDefault();
-      const trigInp = document.getElementById('customTriggerInput');
-      const msgInp = document.getElementById('customMessageInput');
-      const trigger = trigInp && trigInp.value.trim();
-      const message = msgInp && msgInp.value.trim();
-      if (!trigger || !message) {
-        showToast('اكتب الموقف والرسالة أولاً');
-        return;
-      }
-      state.openWhenLetters.push({
-        id: 'custom-' + Date.now(),
-        trigger,
-        message,
-        isCustom: true
-      });
-      saveState();
-      playSound('stamp');
-      showToast('✉️ تمت إضافة بطاقة «افتح عندما» وحفظها!');
-      renderCurrentPage();
-    }
-
-    function deleteCustomOpenWhen(id) {
-      state.openWhenLetters = state.openWhenLetters.filter(x => x.id !== id);
-      saveState();
-      playSound('click');
-      showToast('تم حذف البطاقة المخصصة');
-      renderCurrentPage();
-    }
-
-    /* ---------------- PAGE 12: ثلاثة متجاورة (3x3 Game + Variable Rewards + Auto Reveal) ---------------- */
+    /* 12: ثلاثة متجاورة */
     function renderPage12() {
-      const habits = [
-        { icon: '🧹', label: 'ترتيب المكتب' },
-        { icon: '⏱️', label: 'تركيز ٢٠ دقيقة' },
-        { icon: '💧', label: 'شرب كوب ماء' },
-        { icon: '📵', label: 'إغلاق الإشعارات' },
-        { icon: '🧘', label: 'تنفس عميق' },
-        { icon: '✍️', label: 'إنهاء خطوة واحدة' },
-        { icon: '☕', label: 'استراحة دافئة' },
-        { icon: '📋', label: 'تحديد الأولوية' },
-        { icon: '📖', label: 'قراءة مركزة' }
-      ];
-
-      const inkColors = [
-        { hex: '#6E2835', name: 'عنابي' },
-        { hex: '#647F5D', name: 'عشبي' },
-        { hex: '#C99B42', name: 'ذهبي' },
-        { hex: '#3D5A73', name: 'كحلي' }
-      ];
-
-      const winningLine = findCompletedBingoLine(state.bingoStamps);
-      const activeRewardText = state.bingoCustomReward.trim()
-        ? state.bingoCustomReward.trim()
-        : BINGO_REWARD_OPTIONS[state.bingoRewardIndex % BINGO_REWARD_OPTIONS.length];
-
-      return `
-        <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
-          ${renderBinderRings()}
-          ${renderPageHeader('12', 'ثلاثة متجاورة')}
-
-          <p class="text-center text-xs text-[#6E4B35] -mt-1 mb-2">
-            اختم <strong>٣ عادات متجاورة</strong> (صف أو عمود أو مائل) للكشف التلقائي عن مكافأتك المتغيرة!
-          </p>
-
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 items-center my-auto">
-            <div class="md:col-span-8 flex flex-col items-center">
-              <div class="grid grid-cols-3 gap-2.5 bg-[#E6D2B5] p-3 rounded-2xl border-2 border-[#B99668] shadow-inner w-full max-w-md">
-                ${habits.map((h, idx) => {
-                  const stampedColor = state.bingoStamps[idx];
-                  const isWinCell = winningLine && winningLine.includes(idx);
-                  return `
-                    <button onclick="stampHabitCell(${idx})"
-                      class="rounded-xl p-2.5 border-2 flex flex-col items-center justify-center text-center transition relative min-h-[82px] ${
-                        isWinCell
-                          ? 'bg-[#FFF5D6] border-[#C99B42] ring-2 ring-[#6E2835] scale-105 shadow-md'
-                          : 'bg-[#FFFDF8] hover:bg-white border-[#CBB089]'
-                      }">
-                      <span class="text-2xl">${h.icon}</span>
-                      <span class="text-[11px] font-extrabold text-[#3D2618] mt-1 leading-tight">${h.label}</span>
-                      ${stampedColor ? `
-                        <div style="border-color: ${stampedColor}; color: ${stampedColor};"
-                          class="absolute inset-1.5 rounded-lg border-[3px] flex items-center justify-center bg-white/35 pointer-events-none">
-                          <span class="text-2xl font-black drop-shadow">✓</span>
-                        </div>
-                      ` : ''}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-
-            <div class="md:col-span-4 flex flex-col gap-3">
-              <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 text-center shadow-sm">
-                <div class="text-xs font-extrabold text-[#4A2E20] mb-2">🖋️ ألوان الحبر الأربعة:</div>
-                <div class="grid grid-cols-2 gap-2">
-                  ${inkColors.map(ink => `
-                    <button onclick="state.selectedInkColor='${ink.hex}'; saveState(); playSound('click'); renderCurrentPage();"
-                      class="p-2 rounded-xl border-2 flex items-center justify-center gap-1.5 text-xs font-bold transition ${
-                        state.selectedInkColor === ink.hex ? 'border-[#3B2316] bg-[#F8E396] scale-105' : 'border-[#E0CCB0] bg-[#F9F4E8]'
-                      }">
-                      <span style="background:${ink.hex}" class="w-4 h-4 rounded-full inline-block shadow"></span>
-                      <span>${ink.name}</span>
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-
-              <button onclick="resetBingoStamps()" class="btn-cozy bg-[#EFE2C9] hover:bg-[#E2CFAF] border-2 border-[#B99668] text-[#4A2E20] py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold">
-                ↺ إعادة الضبط
-              </button>
-            </div>
-          </div>
-
-          <div class="mt-3 rounded-2xl p-3 border-2 space-y-2 transition ${
-            winningLine
-              ? 'bg-[#E3EEDB] border-[#647F5D] text-[#2B4026] shadow-md'
-              : 'bg-[#EFE2C9] border-dashed border-[#BFA176] text-[#4A2E20]'
-          }">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs sm:text-sm font-extrabold">
-                ${winningLine
-                  ? `🎉 تم الكشف التلقائي عن المكافأة: ${escapeHtml(activeRewardText)}`
-                  : `🔒 مكافأة متغيرة (تُكشف تلقائياً عند إتمام ٣ متجاورة): ${escapeHtml(activeRewardText)}`}
-              </div>
-              <button onclick="cycleBingoReward()" class="btn-cozy bg-[#FFFDF8] hover:bg-white border border-[#B99668] text-[#4E1D26] px-3 py-1 rounded-full text-xs font-bold shrink-0">
-                🎲 تغيير المكافأة
-              </button>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <input type="text" value="${escapeHtml(state.bingoCustomReward)}"
-                placeholder="أو اكتب مكافأة متغيرة من اختيارك..."
-                oninput="state.bingoCustomReward=this.value; saveState();"
-                class="flex-1 bg-white/90 border border-[#CBB089] rounded-xl px-2.5 py-1 text-xs focus:outline-none" />
-              ${state.bingoCustomReward ? `
-                <button onclick="state.bingoCustomReward=''; saveState(); renderCurrentPage();" class="text-xs font-bold text-[#6E2835] underline">مسح</button>
-              ` : ''}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function cycleBingoReward() {
-      playSound('click');
-      state.bingoCustomReward = '';
-      state.bingoRewardIndex = (state.bingoRewardIndex + 1) % BINGO_REWARD_OPTIONS.length;
-      saveState();
-      renderCurrentPage();
-    }
-
-    function findCompletedBingoLine(stamps) {
       const lines = [
         [0, 1, 2], [3, 4, 5], [6, 7, 8],
         [0, 3, 6], [1, 4, 7], [2, 5, 8],
         [0, 4, 8], [2, 4, 6]
       ];
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if (stamps[line[0]] && stamps[line[1]] && stamps[line[2]]) return line;
-      }
-      return null;
-    }
+      const completedLines = lines.filter(l => l.every(i => state.habitGrid[i])).length;
+      const inks = ['#6E2835', '#3B6E52', '#2B4C7E', '#8A5A2B'];
 
-    function stampHabitCell(idx) {
-      playSound('stamp');
-      const hadWinBefore = Boolean(findCompletedBingoLine(state.bingoStamps));
-      state.bingoStamps[idx] = state.bingoStamps[idx] ? null : state.selectedInkColor;
-      const winningLine = findCompletedBingoLine(state.bingoStamps);
-      saveState();
-      renderCurrentPage();
+      return `
+        <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
+          ${renderBinderRings()}
+          ${renderPageHeader('12', 'ثلاثة متجاورة')}
 
-      if (!hadWinBefore && winningLine) {
-        playSound('chime');
-        const rewardTxt = state.bingoCustomReward.trim() || BINGO_REWARD_OPTIONS[state.bingoRewardIndex % BINGO_REWARD_OPTIONS.length];
-        showToast('🎉 اكتملت ٣ متجاورة وتم كشف المكافأة تلقائياً!');
-        openModal(`
-          <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
-            <h3 class="font-extrabold text-base">🏆 كشف تلقائي لمكافأة ثلاثة متجاورة!</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
-          </div>
-          <div class="p-5 text-center space-y-3">
-            <div class="text-3xl">🎉✨</div>
-            <p class="text-xs text-[#6E4B35]">أتممت صفاً أو عموداً أو خطاً مائلاً بنجاح، وهذه مكافأتك المتغيرة:</p>
-            <div class="bg-[#E3EEDB] border-2 border-[#647F5D] rounded-2xl p-3.5 font-extrabold text-sm text-[#2B4026]">
-              ${escapeHtml(rewardTxt)}
+          <div class="max-w-xl w-full mx-auto my-auto space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FFFDF8] border border-[#D4BC98] rounded-2xl px-3.5 py-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-[#4E1D26]">لون الحبر:</span>
+                ${inks.map(c => `
+                  <button type="button" onclick="state.inkColor = '${c}'; saveState(); renderCurrentPage();"
+                    style="background-color: ${c};"
+                    class="w-6 h-6 rounded-full border-2 ${state.inkColor === c ? 'border-[#D5AB63] scale-110' : 'border-white'}"></button>
+                `).join('')}
+              </div>
+              <span class="bg-[#F8E396] text-[#3B1C10] px-3 py-0.5 rounded-full text-xs font-extrabold">
+                صفوف مكتملة: ${completedLines}
+              </span>
             </div>
-            <button onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-6 py-2 rounded-full text-xs font-bold">رائع، أواصل بهدوء ✨</button>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              ${state.habitGrid.map((active, idx) => `
+                <button type="button" onclick="toggleHabitCell(${idx})"
+                  style="border-color: ${active ? state.inkColor : '#D4BC98'}; background-color: ${active ? '#FFF9EC' : '#FFFDF8'};"
+                  class="btn-cozy border-2 rounded-2xl p-3 min-h-[92px] flex flex-col items-center justify-center text-center">
+                  <span class="text-xl mb-1">${active ? '✦' : '○'}</span>
+                  <span style="color: ${active ? state.inkColor : '#4A2E20'};" class="text-xs font-extrabold leading-tight">
+                    ${escapeHtml(state.habitLabels[idx])}
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="bg-[#E4EEDC] border border-[#8AA87D] rounded-2xl p-3 text-center text-xs font-extrabold text-[#354A30]">
+              ${completedLines > 0
+                ? `🎉 أحسنت! أتممت ${completedLines} خط عادات — مكافأتك: استراحة لطيفة أو خطوة إضافية باختيارك!`
+                : 'أكمل ٣ خانات متجاورة (أفقياً أو رأسياً أو قطرياً) لكشف مكافأة.'
+              }
+            </div>
           </div>
-        `);
-      }
+
+          <div class="text-center text-xs text-[#6E4B35] font-bold">زاهي | تفاصيل تزهو بك • @zahibox</div>
+        </div>
+      `;
     }
 
-    function resetBingoStamps() {
-      playSound('click');
-      state.bingoStamps = Array(9).fill(null);
+    function toggleHabitCell(idx) {
+      state.habitGrid[idx] = !state.habitGrid[idx];
       saveState();
       renderCurrentPage();
     }
 
-    /* ---------------- PAGE 13: الصراخ الصامت ---------------- */
+    /* 13: الصراخ الصامت */
     function renderPage13() {
-      const colors = ['#4E1D26', '#2C3E50', '#647F5D', '#C99B42', '#7A543C'];
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('13', 'الصراخ الصامت')}
 
-          <p class="text-center text-xs text-[#6E4B35] -mt-1 mb-2">
-            فرّغ توترك بالشخبطة الحرة على الورقة، ثم اضغط <strong>تمزيق الورقة</strong> لتسحبها آلة التمزيق!
-          </p>
+          <div class="max-w-xl w-full mx-auto my-auto space-y-3">
+            <p class="text-center text-xs sm:text-sm text-[#6E4B35]">
+              فرّغ التوتر الذهني بالشخبطة الحرة ثم اضغط «تمزيق الورقة» 🫧
+            </p>
 
-          <div class="flex flex-col gap-3 my-auto">
-            <div id="scribbleBox" class="bg-white border-2 border-[#CBB089] rounded-2xl overflow-hidden shadow-inner relative h-52 sm:h-56 transition-transform duration-500">
-              <canvas id="scribbleCanvas" class="w-full h-full touch-none cursor-crosshair block"></canvas>
-              <span class="absolute top-2 right-3 text-[11px] text-[#9C7853] pointer-events-none">ارسم أو شخبط بحرية هنا 🖍️</span>
-            </div>
+            <canvas id="screamCanvas" width="520" height="250"
+              class="w-full h-56 sm:h-64 bg-[#FFFDF8] border-2 border-[#C99B42] rounded-3xl shadow-md touch-none cursor-crosshair"></canvas>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-[#EFE2C9] p-2.5 rounded-2xl border border-[#CBB089]">
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold text-[#5C3A28] ml-1">لون القلم:</span>
-                ${colors.map(c => `
-                  <button onclick="state.scribbleColor='${c}'; saveState(); renderCurrentPage();"
-                    style="background:${c}"
-                    class="w-7 h-7 rounded-full border-2 ${state.scribbleColor === c ? 'border-white ring-2 ring-[#3B2316] scale-110' : 'border-transparent'}"></button>
-                `).join('')}
-              </div>
-
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold text-[#5C3A28] ml-1">السمك:</span>
-                ${[2, 5, 11].map(sz => `
-                  <button onclick="state.scribbleSize=${sz}; saveState(); renderCurrentPage();"
-                    class="px-2.5 py-1 rounded-lg text-xs font-bold ${state.scribbleSize === sz ? 'bg-[#4E1D26] text-white' : 'bg-white/80'}">
-                    ${sz === 2 ? 'رفيع' : sz === 5 ? 'متوسط' : 'عريض'}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="bg-gradient-to-b from-[#69635C] to-[#423E39] border-2 border-[#292623] rounded-2xl p-3 text-center text-white shadow-xl">
-              <div class="flex items-center justify-between max-w-md mx-auto gap-3">
-                <span class="font-extrabold text-xs sm:text-sm">🗑️ آلة تمزيق الورق</span>
-                <button onclick="shredScribblePaper()" class="btn-cozy bg-[#B83B4C] hover:bg-[#9E2D3C] text-white px-5 py-2 rounded-full text-xs font-extrabold">
-                  ⚡ تمزيق الورقة الآن
-                </button>
-              </div>
-              <div class="w-full max-w-md mx-auto h-2 bg-black rounded-full mt-2"></div>
-              <div id="shredStripsContainer" class="h-11 flex justify-center gap-1.5 overflow-hidden mt-0.5">
-                <div class="w-2.5 h-8 bg-white/30 rounded-b"></div>
-                <div class="w-2.5 h-10 bg-white/30 rounded-b"></div>
-                <div class="w-2.5 h-7 bg-white/30 rounded-b"></div>
-                <div class="w-2.5 h-9 bg-white/30 rounded-b"></div>
-                <div class="w-2.5 h-8 bg-white/30 rounded-b"></div>
-                <div class="w-2.5 h-10 bg-white/30 rounded-b"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-[#EFE2C9] border border-[#CBB089] rounded-2xl px-4 py-2.5">
+              <span class="text-xs font-extrabold text-[#4E1D26]">أوراق ممزقة: ${state.shredCount}</span>
+              <div class="flex gap-2">
+                <button type="button" onclick="clearScreamCanvas()" class="btn-cozy bg-white text-[#4A2E20] px-3.5 py-1.5 rounded-full text-xs font-bold">مسح</button>
+                <button type="button" onclick="shredScreamPaper()" class="btn-cozy bg-[#9E3343] text-white px-4 py-1.5 rounded-full text-xs font-bold">✂️ تمزيق الورقة</button>
               </div>
             </div>
           </div>
+
+          <div class="text-center text-xs text-[#6E4B35] font-bold">زاهي | تفاصيل تزهو بك • @zahibox</div>
         </div>
       `;
     }
 
-    function initScribbleCanvas() {
-      const canvas = document.getElementById('scribbleCanvas');
+    function initSilentScreamCanvas() {
+      const canvas = document.getElementById('screamCanvas');
       if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(100, rect.width);
-      canvas.height = Math.max(100, rect.height);
       const ctx = canvas.getContext('2d');
+      ctx.lineWidth = 4;
       ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#6E2835';
+      let drawing = false;
 
-      let isDrawing = false;
-      const getPos = (e) => {
+      const pos = (e) => {
         const r = canvas.getBoundingClientRect();
-        const cx = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
-        const cy = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
-        return { x: cx - r.left, y: cy - r.top };
+        return {
+          x: ((e.clientX - r.left) / r.width) * canvas.width,
+          y: ((e.clientY - r.top) / r.height) * canvas.height
+        };
       };
 
-      const start = (e) => {
-        isDrawing = true;
-        const p = getPos(e);
+      canvas.onpointerdown = (e) => {
+        drawing = true;
+        const p = pos(e);
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
       };
-      const move = (e) => {
-        if (!isDrawing) return;
-        if (e.cancelable) e.preventDefault();
-        const p = getPos(e);
-        ctx.strokeStyle = state.scribbleColor;
-        ctx.lineWidth = state.scribbleSize;
+      canvas.onpointermove = (e) => {
+        if (!drawing) return;
+        const p = pos(e);
         ctx.lineTo(p.x, p.y);
         ctx.stroke();
       };
-      const end = () => { isDrawing = false; };
-
-      canvas.addEventListener('mousedown', start);
-      canvas.addEventListener('mousemove', move);
-      window.addEventListener('mouseup', end);
-      canvas.addEventListener('touchstart', start, { passive: false });
-      canvas.addEventListener('touchmove', move, { passive: false });
-      canvas.addEventListener('touchend', end);
+      window.onpointerup = () => { drawing = false; };
     }
 
-    function shredScribblePaper() {
-      playSound('shred');
-      const box = document.getElementById('scribbleBox');
-      const strips = document.getElementById('shredStripsContainer');
-      if (box) box.style.transform = 'translateY(14px) scaleY(0.88)';
-      if (strips) {
-        strips.innerHTML = Array(9).fill('<div class="w-2.5 h-11 bg-white rounded-b shred-strip"></div>').join('');
-      }
-      setTimeout(() => {
-        if (box) box.style.transform = 'translateY(0) scaleY(1)';
-        const canvas = document.getElementById('scribbleCanvas');
-        if (canvas) {
-          const ctx = canvas.getContext('2d');
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-        showToast('✨ تم تمزيق الورقة وتفريغ التوتر بنجاح!');
-      }, 750);
+    function clearScreamCanvas() {
+      const canvas = document.getElementById('screamCanvas');
+      if (!canvas) return;
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
     }
 
-    /* ---------------- PAGE 14: آلة الأعذار ---------------- */
+    function shredScreamPaper() {
+      clearScreamCanvas();
+      state.shredCount = (state.shredCount || 0) + 1;
+      saveState();
+      renderCurrentPage();
+      showToast('✂️ تم تمزيق الورقة وتفريغ التوتر!');
+    }
+
+    /* 14: آلة الأعذار */
     function renderPage14() {
-      const current = EXCUSE_SCENARIOS[state.excuseIndex % EXCUSE_SCENARIOS.length];
-      const replies = current.gentleReplies || [];
-      const activeReply = replies[state.gentleReplyIndex % replies.length] || 'ابدأ بخطوة واحدة صغيرة ومريحة الآن.';
+      const excuses = [
+        { excuse: '«المهمة كبيرة ولا أعرف من أين أبدأ»', reply: 'لا تبدأ بالمهمة كاملة؛ ابدأ بأصغر خطوة لمدة ٣ دقائق فقط.' },
+        { excuse: '«لست في المزاج المناسب الآن»', reply: 'المزاج يتبع الخطوة الأولى. ابدأ بهدوء وسيلحق المزاج بالطريق.' },
+        { excuse: '«الوقت المتاح قصير جداً»', reply: 'حتى ٥ دقائق مركزة تصنع فرقاً واضحاً وتبني زخماً لطيفاً.' },
+        { excuse: '«أخشى ألا تكون النتيجة مثالية»', reply: 'النسخة الأولى تحتاج أن تكون مكتملة لا مثالية؛ التحسين يأتي بعدها.' }
+      ];
+      const item = excuses[state.excuseIndex % excuses.length];
 
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('14', 'آلة الأعذار')}
 
-          <p class="text-center text-xs sm:text-sm text-[#6E4B35] -mt-1">
-            أعذار مفهومة وواقعية عند التسويف مع <strong>رد لطيف متغير</strong> يشجعك على العودة بخفة.
-          </p>
-
-          <div class="max-w-2xl w-full mx-auto bg-gradient-to-b from-[#8C5A36] to-[#5E391F] border-4 border-[#3D2312] rounded-3xl p-4 sm:p-5 shadow-xl my-auto space-y-3">
-            <div class="bg-[#2E1A0E] px-3 py-1.5 rounded-xl border border-[#D5AB63] flex items-center justify-between text-xs text-[#F8E396] font-bold">
-              <span>الحالة: ${escapeHtml(current.reason)}</span>
-              <span>عذر #${(state.excuseIndex % EXCUSE_SCENARIOS.length) + 1}</span>
+          <div class="max-w-xl w-full mx-auto my-auto bg-[#FFFDF8] border-2 border-[#C99B42] rounded-3xl p-5 text-center space-y-4 shadow-md">
+            <div class="text-4xl">🎭</div>
+            <div class="bg-[#F9F4E8] border border-[#D4BC98] rounded-2xl p-4">
+              <div class="text-xs font-bold text-[#8C735B] mb-1">عذر شائع للتسويف</div>
+              <div class="font-serif text-xl font-bold text-[#4E1D26]">${item.excuse}</div>
             </div>
-
-            <div class="bg-[#F9F4E8] rounded-2xl p-3.5 border border-[#CBB089] text-right">
-              <div class="text-[11px] font-bold text-[#7A543C] mb-1">العذر الواضح:</div>
-              <div class="font-extrabold text-sm sm:text-base text-[#3B2316] leading-relaxed">
-                «${escapeHtml(current.excuse)}»
-              </div>
+            <div class="bg-[#E4EEDC] border border-[#8AA87D] rounded-2xl p-4">
+              <div class="text-xs font-extrabold text-[#354A30] mb-1">رد لطيف يعيدك للخطوة الأولى</div>
+              <div class="text-sm font-bold text-[#2D3E29] leading-relaxed">${item.reply}</div>
             </div>
-
-            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-              <button onclick="cycleExcuseScenario()" class="btn-cozy bg-[#B83B4C] hover:bg-[#9C2B3B] text-white border-2 border-[#F8E396] px-5 py-2 rounded-full font-extrabold text-xs sm:text-sm">
-                🎰 عذر واضح آخر
-              </button>
-              <button onclick="cycleGentleReply()" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4E1D26] border border-[#D5AB63] px-4 py-2 rounded-full font-extrabold text-xs sm:text-sm">
-                💬 رد لطيف متغير
-              </button>
-            </div>
-          </div>
-
-          <div class="bg-[#FFFDF8] border-2 border-dashed border-[#647F5D] rounded-2xl p-3.5 text-center space-y-2 shadow-sm">
-            <div class="text-xs font-extrabold text-[#647F5D]">💡 الرد اللطيف:</div>
-            <div class="font-extrabold text-xs sm:text-sm text-[#3D2618] leading-relaxed">
-              ${escapeHtml(activeReply)}
-            </div>
-            <button onclick="goToPage(4)" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full text-xs font-bold">
-              تجاوز العذر وابدأ الآن ❮
+            <button type="button" onclick="state.excuseIndex = (state.excuseIndex + 1) % 4; saveState(); renderCurrentPage();"
+              class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-6 py-2 rounded-full text-xs sm:text-sm font-bold">
+              🔀 عذر آخر
             </button>
           </div>
+
+          <div class="text-center text-xs text-[#6E4B35] font-bold">زاهي | تفاصيل تزهو بك • @zahibox</div>
         </div>
       `;
     }
 
-    function cycleExcuseScenario() {
-      playSound('stamp');
-      state.excuseIndex = (state.excuseIndex + 1) % EXCUSE_SCENARIOS.length;
-      state.gentleReplyIndex = (state.gentleReplyIndex + 1) % 2;
-      saveState();
-      renderCurrentPage();
-    }
-
-    function cycleGentleReply() {
-      playSound('click');
-      state.gentleReplyIndex = (state.gentleReplyIndex + 1) % 2;
-      saveState();
-      renderCurrentPage();
-    }
-
-    /* ---------------- PAGE 15: لوحة التقدم (Page 15 — Progress Board Right Before Finale) ---------------- */
+    /* 15: لوحة التقدم */
     function renderPage15() {
-      const doneTasks = state.tasks.filter(t => t.done).length;
-      const totalTasks = state.tasks.length || 1;
-      const tasksPct = Math.round((doneTasks / totalTasks) * 100);
-
-      const doneHabits = state.bingoStamps.filter(Boolean).length;
-      const habitsPct = Math.round((doneHabits / 9) * 100);
-
-      const doneMilestones = state.focusMilestones.filter(m => m.done).length;
-      const totalMilestones = state.focusMilestones.length || 1;
-      const milestonesPct = Math.round((doneMilestones / totalMilestones) * 100);
-
-      const overallPct = Math.round((tasksPct + habitsPct + milestonesPct) / 3);
+      const doneSteps = state.nowTask.steps.filter(s => s.done).length;
+      const stepPct = Math.round((doneSteps / Math.max(1, state.nowTask.steps.length)) * 100);
+      const habitsDone = state.habitGrid.filter(Boolean).length;
+      const habitPct = Math.round((habitsDone / 9) * 100);
+      const winsDone = state.dailyPlanner.wins.filter(w => w.done).length;
 
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('15', 'لوحة التقدم')}
 
-          <div class="bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-3 mb-2.5 flex items-center justify-between gap-3 shadow-sm">
-            <div class="text-xs sm:text-sm font-extrabold text-[#4E1D26] shrink-0">🌿 مؤشر التقدم الإجمالي:</div>
-            <div class="flex-1 h-3.5 bg-[#EFE2C9] rounded-full overflow-hidden border border-[#CBB089]">
-              <div class="h-full bg-gradient-to-l from-[#647F5D] to-[#C99B42] transition-all duration-300" style="width:${overallPct}%"></div>
+          <div class="max-w-2xl w-full mx-auto my-auto space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-[#FFFDF8] border-2 border-[#D4BC98] rounded-2xl p-4 text-center">
+                <div class="text-2xl font-extrabold text-[#4E1D26]">${state.completedSessions}</div>
+                <div class="text-xs font-bold text-[#6E4B35] mt-1">جلسات تركيز مكتملة</div>
+              </div>
+              <div class="bg-[#FFFDF8] border-2 border-[#D4BC98] rounded-2xl p-4 text-center">
+                <div class="text-2xl font-extrabold text-[#647F5D]">${habitsDone}/9</div>
+                <div class="text-xs font-bold text-[#6E4B35] mt-1">عادات مفعّلة</div>
+              </div>
+              <div class="bg-[#FFFDF8] border-2 border-[#D4BC98] rounded-2xl p-4 text-center">
+                <div class="text-2xl font-extrabold text-[#7A222E]">${winsDone}/3</div>
+                <div class="text-xs font-bold text-[#6E4B35] mt-1">خطوات اليوم المنجزة</div>
+              </div>
             </div>
-            <span class="text-xs sm:text-sm font-black text-[#4E1D26] shrink-0">${overallPct}%</span>
+
+            <div class="bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-4 space-y-3">
+              <div>
+                <div class="flex justify-between text-xs font-extrabold text-[#4E1D26] mb-1">
+                  <span>تقدم خطوات «مهمتي الآن»</span>
+                  <span>${stepPct}%</span>
+                </div>
+                <div class="w-full h-3 bg-[#EFE2C9] rounded-full overflow-hidden">
+                  <div style="width: ${stepPct}%;" class="h-full bg-[#6E2835] transition-all"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-extrabold text-[#4E1D26] mb-1">
+                  <span>تقدم شبكة «ثلاثة متجاورة»</span>
+                  <span>${habitPct}%</span>
+                </div>
+                <div class="w-full h-3 bg-[#EFE2C9] rounded-full overflow-hidden">
+                  <div style="width: ${habitPct}%;" class="h-full bg-[#647F5D] transition-all"></div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-auto">
-            <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 text-center shadow-sm flex flex-col justify-between">
-              <div class="text-xs font-extrabold text-[#4E1D26]">📌 المهام المنجزة</div>
-              <div class="text-2xl font-extrabold text-[#3D2618] my-1">${doneTasks}/${totalTasks} (${tasksPct}%)</div>
-              <div class="w-full h-2.5 bg-[#EFE2C9] rounded-full overflow-hidden mb-2">
-                <div class="h-full bg-[#647F5D] transition-all" style="width:${tasksPct}%"></div>
-              </div>
-              <span class="text-[11px] text-[#7A543C]">جلسات التركيز: ${state.sessionsCompleted}</span>
-            </div>
-
-            <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 text-center shadow-sm flex flex-col justify-between">
-              <div class="text-xs font-extrabold text-[#4E1D26]">🎯 عادات ثلاثة متجاورة</div>
-              <div class="text-2xl font-extrabold text-[#4E1D26] my-1">${doneHabits}/9 (${habitsPct}%)</div>
-              <div class="w-full h-2.5 bg-[#EFE2C9] rounded-full overflow-hidden mb-2">
-                <div class="h-full bg-[#C99B42] transition-all" style="width:${habitsPct}%"></div>
-              </div>
-              <span class="text-[11px] text-[#7A543C]">حالة العقل: ${escapeHtml(state.mindWeatherChoice)}</span>
-            </div>
-
-            <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 text-center shadow-sm flex flex-col justify-between">
-              <div class="text-xs font-extrabold text-[#4E1D26]">🌿 المحطات المحققة</div>
-              <div class="text-2xl font-extrabold text-[#647F5D] my-1">${doneMilestones}/${totalMilestones} (${milestonesPct}%)</div>
-              <div class="w-full h-2.5 bg-[#EFE2C9] rounded-full overflow-hidden mb-2">
-                <div class="h-full bg-[#647F5D] transition-all" style="width:${milestonesPct}%"></div>
-              </div>
-              <button onclick="resetProgressBoard()" class="text-[11px] font-bold text-[#6E2835] underline">إعادة ضبط لوحة التقدم</button>
-            </div>
-          </div>
-
-          <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-4 mt-3 shadow-sm">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs sm:text-sm font-extrabold text-[#4E1D26]">✨ محطات استعادة التركيز</span>
-              <button onclick="goToPage(16)" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] px-3.5 py-1 rounded-full text-xs font-bold">
-                ظرف المكافأة ١٦ 🏆
-              </button>
-            </div>
-
-            <div class="space-y-2">
-              ${state.focusMilestones.map((m, idx) => `
-                <label class="flex items-center gap-2.5 bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl px-3 py-2 cursor-pointer">
-                  <input type="checkbox" ${m.done ? 'checked' : ''}
-                    onchange="state.focusMilestones[${idx}].done=this.checked; saveState(); playSound('click'); renderCurrentPage();"
-                    class="w-4 h-4 accent-[#647F5D]" />
-                  <span class="text-xs sm:text-sm font-bold text-[#3D2618] ${m.done ? 'line-through opacity-60' : ''}">${escapeHtml(m.label)}</span>
-                </label>
-              `).join('')}
-            </div>
-          </div>
+          <div class="text-center text-xs text-[#6E4B35] font-bold">زاهي | تفاصيل تزهو بك • @zahibox</div>
         </div>
       `;
     }
 
-    function resetProgressBoard() {
-      playSound('click');
-      state.focusMilestones.forEach(m => { m.done = false; });
-      saveState();
-      showToast('تمت إعادة ضبط محطات لوحة التقدم');
-      renderCurrentPage();
-    }
-
-    /* ---------------- PAGE 16: ظرف المكافأة (Reward Envelope + Scratch-Off) ---------------- */
-    function getActiveOutroReward() {
-      const base = OUTRO_REWARD_POOL[state.outroRewardIndex % OUTRO_REWARD_POOL.length];
-      return {
-        title: base.title,
-        voucher: state.outroCustomVoucher.trim() || base.voucher,
-        gift: state.outroCustomGift.trim() || base.gift
-      };
-    }
-
+    /* 16: ظرف المكافأة */
     function renderPage16() {
-      const reward = getActiveOutroReward();
+      const rewards = [
+        { id: 'r1', title: 'مشروبي المفضل بهدوء', icon: '☕' },
+        { id: 'r2', title: 'نزهة قصيرة أو هواء نقي', icon: '🌿' },
+        { id: 'r3', title: 'ساعة راحة بلا تأنيب', icon: '✨' }
+      ];
 
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
           ${renderPageHeader('16', 'ظرف المكافأة')}
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 items-center my-auto">
-            <div class="md:col-span-6 flex flex-col items-center gap-2.5">
-              <div class="flex items-center justify-between w-full max-w-sm">
-                <span class="text-xs font-extrabold text-[#4E1D26]">🎁 ${escapeHtml(reward.title)}</span>
-                <button onclick="cycleOutroReward()" class="btn-cozy bg-[#EFE2C9] hover:bg-white border border-[#B99668] text-[#4E1D26] px-3 py-1 rounded-full text-xs font-bold">
-                  🎲 مكافأة متغيرة أخرى
-                </button>
-              </div>
-
-              <div class="w-full max-w-sm bg-gradient-to-b from-[#EAD0C7] to-[#D8B0A2] border-2 border-[#B37C6B] rounded-2xl p-4 shadow-md text-center">
-                <div class="text-xs font-extrabold text-[#4E1D26] mb-1">🎟️ بطاقة المكافأة المتغيرة</div>
-                <p class="text-xs sm:text-sm font-bold text-[#3B2316] leading-relaxed bg-white/85 rounded-xl p-2.5">
-                  ${escapeHtml(reward.voucher)}
-                </p>
-              </div>
-
-              <div class="w-full max-w-sm bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-3 text-center relative overflow-hidden min-h-[108px] flex flex-col items-center justify-center shadow-sm">
-                <div class="text-2xl">🎁✨</div>
-                <div class="font-extrabold text-xs sm:text-sm text-[#4E1D26] mt-1 px-2">${escapeHtml(reward.gift)}</div>
-                <button onclick="state.giftScratched=false; saveState(); renderCurrentPage();" class="text-[11px] text-[#6E2835] underline mt-1">إعادة تغطية للكشط</button>
-                ${!state.giftScratched ? `<canvas id="scratchCanvas" class="absolute inset-0 w-full h-full touch-none cursor-pointer"></canvas>` : ''}
-              </div>
+          <div class="max-w-2xl w-full mx-auto my-auto space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              ${rewards.map(r => {
+                const claimed = state.claimedRewards.includes(r.id);
+                return `
+                  <button type="button" onclick="toggleReward('${r.id}')"
+                    class="btn-cozy border-2 rounded-2xl p-3 text-center ${
+                      claimed ? 'bg-[#E4EEDC] border-[#647F5D]' : 'bg-[#FFFDF8] border-[#D4BC98]'
+                    }">
+                    <div class="text-2xl mb-1">${r.icon}</div>
+                    <div class="text-xs font-extrabold text-[#3E2416]">${r.title}</div>
+                    <div class="text-[10px] font-bold mt-1 text-[#6E2835]">${claimed ? '✓ مختارة' : 'اضغط لاختيارها'}</div>
+                  </button>
+                `;
+              }).join('')}
             </div>
 
-            <div class="md:col-span-6 flex flex-col gap-3">
-              <div class="bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-4 text-center shadow-md space-y-2">
-                <div class="text-xs font-bold text-[#8C6249]">🏅 شهادة إتمام واستعادة تركيز</div>
-                <h3 class="font-serif font-bold text-2xl text-[#4E1D26]">
-                  ${escapeHtml(state.ownerName.trim()) || 'صاحب الدفتر المميز'}
-                </h3>
-                <p class="text-xs text-[#5C3A28] leading-relaxed">
-                  أتممت رحلة استعادة التركيز عبر ١٦ صفحة بكل هدوء وتنظيم — تاريخ اليوم: <strong>${escapeHtml(state.ownerDate)}</strong>
-                </p>
-                <div class="flex flex-wrap justify-center gap-2 pt-1">
-                  <button onclick="openRewardEnvelope()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-4 py-1.5 rounded-full text-xs font-bold">
-                    ${state.envelopeOpened ? '✉️ تم فتح الظرف' : '✉️ افتح ظرف المكافأة'}
-                  </button>
-                  <button onclick="downloadCertificatePNG()" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-full text-xs font-bold">
-                    🖼️ حفظ الشهادة PNG
-                  </button>
-                </div>
+            <div class="bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-3.5 text-center space-y-2">
+              <div class="text-xs font-extrabold text-[#4E1D26]">🎁 بطاقة كشط الهدية المخفية</div>
+              <div class="relative max-w-xs mx-auto h-20 rounded-2xl border border-[#C6A678] flex items-center justify-center bg-[#F8E396] overflow-hidden">
+                <span class="font-serif font-bold text-base text-[#4E1D26] px-2">هديتك: فخر بما أنجزته اليوم 🌟</span>
+                <canvas id="scratchCanvas" width="320" height="80"
+                  class="absolute inset-0 w-full h-full touch-none cursor-pointer ${state.scratchRevealed ? 'hidden' : ''}"></canvas>
               </div>
+              <button type="button" onclick="state.scratchRevealed = true; saveState(); renderCurrentPage();" class="text-[11px] text-[#6E2835] underline font-bold">
+                كشف البطاقة مباشرة
+              </button>
+            </div>
 
-              <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-3 space-y-1.5">
-                <div class="text-[11px] font-extrabold text-[#4A2E20]">✏️ تخصيص المكافأة الختامية (اختياري):</div>
-                <input type="text" value="${escapeHtml(state.outroCustomVoucher)}" placeholder="اكتب مكافأة ختامية خاصة بك..."
-                  oninput="state.outroCustomVoucher=this.value; saveState();"
-                  class="w-full bg-white/90 border border-[#CBB089] rounded-lg px-2.5 py-1 text-xs focus:outline-none" />
-              </div>
-
-              <div class="bg-[#FFFDF8] border border-[#CBB089] rounded-2xl p-2.5 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <div class="text-right">
-                    <div class="text-xs font-extrabold text-[#4E1D26]">للمزيد من الدفاتر التفاعلية لدى غاية</div>
-                    <div class="text-[10px] text-[#6E4B35]">© جميع حقوق النشر محفوظة — غاية | لكل اختيار غاية</div>
-                  </div>
-                </div>
-                <button onclick="goToPage(1)" class="text-xs font-extrabold text-[#6E2835] underline shrink-0">الغلاف</button>
-              </div>
+            <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-extrabold text-[#4E1D26]">🌿 زاهي | تفاصيل تزهو بك • zahi box (@zahibox)</span>
+              <button type="button" onclick="goToPage(1)" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-4 py-1 rounded-full text-xs font-bold">
+                العودة للغلاف ↺
+              </button>
             </div>
           </div>
         </div>
       `;
     }
 
-    function cycleOutroReward() {
-      playSound('stamp');
-      state.outroCustomVoucher = '';
-      state.outroCustomGift = '';
-      state.outroRewardIndex = (state.outroRewardIndex + 1) % OUTRO_REWARD_POOL.length;
-      state.giftScratched = false;
+    function toggleReward(id) {
+      if (state.claimedRewards.includes(id)) {
+        state.claimedRewards = state.claimedRewards.filter(x => x !== id);
+      } else {
+        state.claimedRewards.push(id);
+      }
       saveState();
       renderCurrentPage();
-      showToast('🎁 تم اختيار مكافأة ختامية جديدة!');
     }
 
-    function initScratchCardCanvas() {
+    function initScratchCard() {
       const canvas = document.getElementById('scratchCanvas');
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = Math.max(120, rect.width);
-      canvas.height = Math.max(80, rect.height);
+      if (!canvas || state.scratchRevealed) return;
       const ctx = canvas.getContext('2d');
-
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, '#D4AF37');
-      grad.addColorStop(0.5, '#F3E5AB');
-      grad.addColorStop(1, '#B8860B');
-      ctx.fillStyle = grad;
+      ctx.fillStyle = '#6E2835';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = '#4A2E20';
+      ctx.fillStyle = '#FDF4E3';
       ctx.font = 'bold 14px Tajawal, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🪙 هدية مخفية — امسح هنا للكشط', canvas.width / 2, canvas.height / 2 + 5);
+      ctx.fillText('امسح هنا لكشف الهدية ✦', canvas.width / 2, canvas.height / 2 + 5);
 
-      ctx.globalCompositeOperation = 'destination-out';
       let scratching = false;
-      let strokes = 0;
+      ctx.globalCompositeOperation = 'destination-out';
 
       const scratchAt = (e) => {
-        if (!scratching) return;
-        if (e.cancelable) e.preventDefault();
         const r = canvas.getBoundingClientRect();
-        const cx = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
-        const cy = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
-        const x = cx - r.left;
-        const y = cy - r.top;
-
+        const x = ((e.clientX - r.left) / r.width) * canvas.width;
+        const y = ((e.clientY - r.top) / r.height) * canvas.height;
         ctx.beginPath();
-        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
         ctx.fill();
-
-        strokes++;
-        if (strokes > 24 && !state.giftScratched) {
-          state.giftScratched = true;
-          saveState();
-          playSound('chime');
-          showToast('🎁 مبروك! تم كشف هديتك المخفية!');
-          canvas.style.transition = 'opacity 0.45s ease';
-          canvas.style.opacity = '0';
-          setTimeout(() => { if (canvas && canvas.parentNode) canvas.remove(); }, 450);
-        }
       };
 
-      canvas.addEventListener('mousedown', (e) => { scratching = true; scratchAt(e); });
-      canvas.addEventListener('mousemove', scratchAt);
-      window.addEventListener('mouseup', () => { scratching = false; });
-      canvas.addEventListener('touchstart', (e) => { scratching = true; scratchAt(e); }, { passive: false });
-      canvas.addEventListener('touchmove', scratchAt, { passive: false });
-      canvas.addEventListener('touchend', () => { scratching = false; });
+      canvas.onpointerdown = (e) => { scratching = true; scratchAt(e); };
+      canvas.onpointermove = (e) => { if (scratching) scratchAt(e); };
+      window.onpointerup = () => { scratching = false; };
     }
 
-    function openRewardEnvelope() {
-      playSound('chime');
-      state.envelopeOpened = true;
-      saveState();
-      renderCurrentPage();
-      const reward = getActiveOutroReward();
-      openModal(`
-        <div class="bg-[#6E2835] text-[#FDF4E3] px-5 py-4 text-center border-b-2 border-[#D5AB63]">
-          <div class="text-4xl mb-1">🎊🏆🎊</div>
-          <h3 class="font-extrabold text-xl">مبارك لك هذا الإنجاز!</h3>
-        </div>
-        <div class="p-5 text-center space-y-3">
-          <p class="text-sm text-[#4A2E20] leading-relaxed">
-            مكافأتك الحالية (${escapeHtml(reward.title)}):
-          </p>
-          <div class="bg-[#F8E6BE] border-2 border-[#C99B42] rounded-2xl p-3 font-extrabold text-[#4E1D26]">
-            ${escapeHtml(reward.voucher)}
-          </div>
-          <button onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-6 py-2 rounded-full text-sm font-bold">شكراً لك ✨</button>
-        </div>
-      `);
-    }
-
-    function downloadCertificatePNG() {
-      playSound('click');
-      const displayName = state.ownerName.trim() || 'صاحب الدفتر المبدع';
-      const canvas = document.createElement('canvas');
-      canvas.width = 800;
-      canvas.height = 520;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#F9F4E8';
-      ctx.fillRect(0, 0, 800, 520);
-
-      ctx.strokeStyle = '#4E1D26';
-      ctx.lineWidth = 14;
-      ctx.strokeRect(20, 20, 760, 480);
-      ctx.strokeStyle = '#C99B42';
-      ctx.lineWidth = 5;
-      ctx.strokeRect(36, 36, 728, 448);
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#6E2835';
-      ctx.font = 'bold 42px serif';
-      ctx.fillText('شهادة إتمام وإنجاز', 400, 125);
-
-      ctx.fillStyle = '#6E4B35';
-      ctx.font = '22px sans-serif';
-      ctx.fillText('يشهد دفتر استعادة التركيز بأن', 400, 185);
-
-      ctx.fillStyle = '#3B2316';
-      ctx.font = 'bold 38px serif';
-      ctx.fillText(displayName, 400, 250);
-
-      ctx.strokeStyle = '#C99B42';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(220, 270);
-      ctx.lineTo(580, 270);
-      ctx.stroke();
-
-      ctx.fillStyle = '#4A2E20';
-      ctx.font = '20px sans-serif';
-      ctx.fillText('قد أتم رحلة استعادة التركيز وتنظيم الذهن بنجاح وهدوء', 400, 325);
-
-      ctx.fillStyle = '#647F5D';
-      ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('التاريخ: ' + state.ownerDate, 400, 395);
-
-      const link = document.createElement('a');
-      link.download = 'شهادة-استعادة-التركيز.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('🖼️ تم تحميل شهادة الإتمام كصورة!');
-    }
-
-    /*************************************************************************
-     * 8. MODALS & FULL RESET UTILITIES
-     *************************************************************************/
+    /* ---------------- MODALS & HELPERS ---------------- */
     function toggleIndexModal() {
-      playSound('click');
       const modal = document.getElementById('indexModal');
       if (!modal) return;
       if (modal.classList.contains('hidden')) {
         const grid = document.getElementById('indexGrid');
         grid.innerHTML = PAGES_META.map(p => `
-          <button onclick="goToPage(${p.id}); toggleIndexModal();"
-            class="p-3 rounded-2xl border-2 text-right flex items-center gap-2.5 transition ${
+          <button type="button" onclick="goToPage(${p.id}); toggleIndexModal();"
+            class="p-2.5 rounded-2xl border-2 text-right flex items-center gap-2.5 transition ${
               p.id === state.currentPage
                 ? 'bg-[#6E2835] text-[#FDF4E3] border-[#D5AB63]'
                 : 'bg-[#FFFDF8] hover:bg-[#EFE2C9] text-[#4A2E20] border-[#D4BC98]'
             }">
-            <span class="text-2xl">${p.icon}</span>
+            <span class="text-xl">${p.icon}</span>
             <div>
-              <div class="text-[11px] opacity-75 font-bold">صفحة ${p.num}</div>
-              <div class="text-xs sm:text-sm font-extrabold">${p.title}</div>
+              <div class="text-[10px] opacity-75 font-bold">صفحة ${p.num}</div>
+              <div class="text-xs font-extrabold">${p.title}</div>
             </div>
           </button>
         `).join('');
@@ -2840,82 +1732,6 @@
       if (!modal) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-    }
-
-    function exportNotebookBackup() {
-      playSound('click');
-      try {
-        var keys = Object.keys(localStorage);
-        var savedData = {};
-        for (var i = 0; i < keys.length; i++) {
-          savedData[keys[i]] = localStorage.getItem(keys[i]);
-        }
-        var blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data: savedData }, null, 2)], { type: 'application/json' });
-        var url = URL.createObjectURL(blob);
-        var link = document.createElement('a');
-        link.href = url;
-        link.download = 'focus-notebook-backup.json';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        showToast('💾 تم تصدير النسخة الاحتياطية بنجاح');
-      } catch (e) {
-        showToast('تعذر تصدير النسخة الاحتياطية');
-      }
-    }
-
-    function importNotebookBackup(event) {
-      var file = event.target.files && event.target.files[0];
-      if (!file) return;
-      playSound('click');
-      var reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          var parsed = JSON.parse(e.target.result);
-          var data = parsed && parsed.data ? parsed.data : parsed;
-          if (data && typeof data === 'object') {
-            Object.keys(data).forEach(function(k) {
-              if (data[k] !== null && data[k] !== undefined) {
-                localStorage.setItem(k, String(data[k]));
-              }
-            });
-            showToast('📂 تمت استعادة النسخة الاحتياطية بنجاح');
-            setTimeout(function() { location.reload(); }, 450);
-          }
-        } catch (err) {
-          showToast('ملف النسخة الاحتياطية غير صالح');
-        }
-        event.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-
-    function confirmResetAllData() {
-      playSound('click');
-      openModal(`
-        <div class="bg-[#6E2835] text-white px-5 py-3.5 font-bold">⚠️ تأكيد إعادة الضبط الشاملة</div>
-        <div class="p-5 space-y-4">
-          <p class="text-sm text-[#4A2E20] leading-relaxed">
-            هل تريد مسح جميع المدخلات والبيانات المحفوظة وإعادة الدفتر إلى حالته الأصلية النظيفة؟
-          </p>
-          <div class="flex justify-end gap-2">
-            <button onclick="closeModal()" class="px-4 py-2 rounded-full bg-[#EFE2C9] text-xs font-bold">إلغاء</button>
-            <button onclick="performFullReset()" class="px-4 py-2 rounded-full bg-[#B83B4C] text-white text-xs font-bold">نعم، إعادة ضبط شاملة</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function performFullReset() {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
-      if (breakInterval) { clearInterval(breakInterval); breakInterval = null; }
-      state = createInitialState();
-      saveState();
-      closeModal();
-      goToPage(1);
-      showToast('✨ تمت إعادة الضبط الشاملة بنجاح');
     }
 
     function escapeHtml(str) {
