@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#f5f2eb" id="themeColorMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="مخرج الطوارئ (مجاني)" />
+  <meta name="description" content="دفتر مخرج الطوارئ اليومي — النسخة المجانية من زاهي | تفاصيل تزهو بك. تجربة تفاعلية من ٤ صفحات تعمل أوفلاين." />
+  <title>دفتر مخرج الطوارئ اليومي — النسخة المجانية | زاهي | تفاصيل تزهو بك</title>
+
+  <!-- خط عربي واضح ومريح للقراءة -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            zahi: {
+              bg: '#f5f2eb',
+              card: '#ffffff',
+              border: '#dfd8cc',
+              text: '#1c211e',
+              muted: '#5e6661',
+              slate: '#2f5d62',
+              slateSoft: '#e7eff0',
+              bronze: '#8a6941',
+              bronzeSoft: '#f1ebe1',
+              olive: '#4f6d52',
+              oliveSoft: '#e9f0ea',
+              darkBg: '#121514',
+              darkCard: '#1c201e',
+              darkBorder: '#2e3532',
+            }
+          },
+          boxShadow: {
+            'zahi': '0 10px 28px -12px rgba(28, 33, 30, 0.08), 0 3px 10px -4px rgba(47, 93, 98, 0.06)',
+            'zahi-dark': '0 12px 32px -12px rgba(0, 0, 0, 0.6)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* شبكة نقطية هادئة بألوان محايدة */
+    .paper-grid {
+      background-image: radial-gradient(rgba(47, 93, 98, 0.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .dark .paper-grid {
+      background-image: radial-gradient(rgba(223, 216, 204, 0.055) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* انتقالات صفحات متوافقة مع اتجاه RTL */
+    .page-enter-forward {
+      animation: pageForwardRTL 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .page-enter-backward {
+      animation: pageBackwardRTL 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pageForwardRTL {
+      0% { opacity: 0; transform: translateX(-16px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes pageBackwardRTL {
+      0% { opacity: 0; transform: translateX(16px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    /* حركة تحديث العنصر العشوائي */
+    .refresh-pop {
+      animation: refreshPopAnim 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes refreshPopAnim {
+      0% { opacity: 0.35; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* حركة تمزيق الورقة في سلة المهملات الذهنية */
+    .tear-away {
+      animation: tearAwayAnim 0.65s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+    }
+    @keyframes tearAwayAnim {
+      0% { opacity: 1; transform: scale(1) rotate(0deg); }
+      45% { opacity: 0.8; transform: scale(0.94) rotate(-1.5deg); }
+      100% { opacity: 0; transform: scale(0.35) rotate(5deg) translateY(34px); }
+    }
+
+    /* شريط المزاج بألوان محايدة */
+    input[type="range"].mood-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(to left, #2f5d62, #8a6941, #c9c2b6);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].mood-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #2f5d62;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+    }
+    input[type="range"].mood-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #2f5d62;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-zahi-bg text-zahi-text dark:bg-zahi-darkBg dark:text-stone-100 paper-grid min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- ==================== الشريط العلوي (Header) ==================== -->
+  <header class="sticky top-0 z-30 bg-zahi-bg/95 dark:bg-zahi-darkBg/95 backdrop-blur-md border-b border-zahi-border dark:border-zahi-darkBorder px-3.5 py-2.5">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <!-- العنوان والعلامة النصية فقط (بدون شعار رسومي) -->
+      <button type="button" onclick="navigateToPage(0)" class="text-right group focus:outline-none min-w-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-sm font-bold text-zahi-text dark:text-white group-hover:text-zahi-slate transition truncate">
+            دفتر مخرج الطوارئ اليومي — النسخة المجانية
+          </span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-zahi-bronzeSoft dark:bg-zahi-bronze/20 text-zahi-bronze shrink-0">
+            زاهي | تفاصيل تزهو بك
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5 text-[11px] text-zahi-muted dark:text-stone-400 mt-0.5">
+          <span id="saveDot" class="w-1.5 h-1.5 rounded-full bg-zahi-olive inline-block shrink-0"></span>
+          <span id="saveStatusLabel">محفوظ تلقائياً</span>
+          <span class="opacity-40">•</span>
+          <span id="networkStatusLabel">جاهز أوفلاين</span>
+        </div>
+      </button>
+
+      <!-- أزرار التثبيت والنسخ الاحتياطي والمظهر -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="openModal('installModal')" title="تعليمات التنزيل والتثبيت" class="p-2 rounded-xl bg-zahi-card dark:bg-zahi-darkCard border border-zahi-border dark:border-zahi-darkBorder text-zahi-slate dark:text-teal-300 hover:bg-zahi-slateSoft dark:hover:bg-zahi-slate/20 active:scale-95 transition flex items-center gap-1 text-xs font-semibold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden sm:inline">تثبيت</span>
+        </button>
+
+        <button type="button" onclick="openModal('backupModal')" title="الحفظ والاستعادة الاحتياطية" class="p-2 rounded-xl bg-zahi-card dark:bg-zahi-darkCard border border-zahi-border dark:border-zahi-darkBorder text-zahi-bronze hover:bg-zahi-bronzeSoft dark:hover:bg-zahi-bronze/20 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+          </svg>
+        </button>
+
+        <button type="button" onclick="toggleTheme()" aria-label="تبديل الوضع النهاري والليلي" class="p-2 rounded-xl bg-zahi-card dark:bg-zahi-darkCard border border-zahi-border dark:border-zahi-darkBorder text-zahi-text dark:text-stone-200 hover:bg-zahi-bg dark:hover:bg-stone-800 active:scale-95 transition">
+          <svg class="w-4 h-4 hidden dark:block text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden text-zahi-slate" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- شريط التقدم العلوي للصفحات الأربع -->
+    <div class="max-w-xl mx-auto mt-2">
+      <div class="w-full h-1.5 bg-zahi-border/70 dark:bg-zahi-darkBorder rounded-full overflow-hidden">
+        <div id="freeProgressBar" class="h-full bg-gradient-to-l from-zahi-slate via-zahi-olive to-zahi-bronze rounded-full transition-all duration-500" style="width: 25%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== منطقة الصفحات الأربع القابلة للسحب ==================== -->
+  <main id="swipeContainer" class="flex-1 max-w-xl w-full mx-auto px-4 pt-4 pb-24 overflow-x-hidden">
+
+    <!-- ==================== الصفحة ١: الغلاف والانطلاقة ==================== -->
+    <section id="page-0" class="free-page page-enter-forward space-y-5">
+      <div class="bg-zahi-card dark:bg-zahi-darkCard rounded-3xl p-6 sm:p-7 border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark text-center space-y-5">
+        <div class="inline-block px-4 py-1.5 rounded-full bg-zahi-bronzeSoft dark:bg-zahi-bronze/15 border border-zahi-bronze/25 text-xs sm:text-sm font-bold text-zahi-bronze">
+          زاهي | تفاصيل تزهو بك
+        </div>
+
+        <div class="space-y-2 max-w-md mx-auto">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-zahi-slateSoft dark:bg-zahi-slate/20 text-zahi-slate dark:text-teal-300">
+            النسخة المجانية • ٤ صفحات تفاعلية
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold text-zahi-text dark:text-white leading-snug">
+            دفتر مخرج الطوارئ اليومي
+          </h1>
+          <p class="text-xs sm:text-sm text-zahi-muted dark:text-stone-300 leading-relaxed">
+            مساحة سريعة لتجربة الدفتر وقت الزحمة والمشاوير الطويلة، الانتظار، ضغط العمل، السفر، الملل والروتين، أو يوم ثقيل يحتاج تغيير جو.
+          </p>
+        </div>
+
+        <!-- تخصيص الاسم -->
+        <div class="max-w-sm mx-auto text-right bg-zahi-bg dark:bg-stone-900/60 p-3.5 rounded-2xl border border-zahi-border dark:border-zahi-darkBorder">
+          <label for="ownerNameInput" class="block text-xs font-semibold text-zahi-bronze mb-1.5">
+            تخصيص النسخة باسمك:
+          </label>
+          <input
+            type="text"
+            id="ownerNameInput"
+            data-field="owner_name"
+            placeholder="اكتب اسمك هنا..."
+            class="auto-save w-full px-3.5 py-2 text-sm rounded-xl bg-zahi-card dark:bg-zahi-darkCard border border-zahi-border dark:border-zahi-darkBorder focus:outline-none focus:border-zahi-slate transition text-center font-semibold"
+          />
+        </div>
+
+        <!-- مقياس مزاج سريع قبل البدء -->
+        <div class="max-w-sm mx-auto text-right bg-zahi-bg dark:bg-stone-900/60 p-4 rounded-2xl border border-zahi-border dark:border-zahi-darkBorder space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-zahi-text dark:text-white">مقياس مزاج سريع قبل البدء:</span>
+            <span id="moodBeforeVal" class="font-bold text-zahi-bronze">5 / 10</span>
+          </div>
+          <input type="range" id="moodBeforeRange" min="1" max="10" value="5" oninput="handleMoodChange()" class="mood-slider" />
+          <div class="flex justify-between text-[10px] text-zahi-muted">
+            <span>١ — مثقل أو متوتر</span>
+            <span>١٠ — خفيف ومرتاح</span>
+          </div>
+        </div>
+
+        <!-- أزرار البدء وأدوات التثبيت والحفظ -->
+        <div class="max-w-sm mx-auto space-y-2.5">
+          <button type="button" onclick="navigateToPage(1)" class="w-full py-3.5 px-6 rounded-2xl bg-zahi-slate hover:opacity-95 active:scale-[0.98] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <span>ابدأ الصفحة الثانية</span>
+            <span aria-hidden="true">←</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="openModal('installModal')" class="py-2.5 px-3 rounded-xl bg-zahi-bronzeSoft dark:bg-zahi-bronze/15 text-zahi-bronze text-xs font-bold hover:opacity-90 transition">
+              تعليمات التثبيت
+            </button>
+            <button type="button" onclick="openModal('backupModal')" class="py-2.5 px-3 rounded-xl bg-zahi-bg dark:bg-stone-900 border border-zahi-border dark:border-zahi-darkBorder text-zahi-text dark:text-stone-200 text-xs font-semibold hover:border-zahi-slate transition">
+              حفظ واستعادة البيانات
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة: ماذا يوجد في النسخة الكاملة (الصفحة ١) -->
+      <aside class="bg-zahi-card dark:bg-zahi-darkCard rounded-2xl p-4 sm:p-5 border-r-4 border-r-zahi-bronze border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-sm text-zahi-bronze">ماذا يوجد في النسخة الكاملة لهذه الصفحة / القسم</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded-md bg-zahi-bronzeSoft dark:bg-zahi-bronze/15 text-zahi-bronze font-semibold">النسخة الكاملة</span>
+        </div>
+        <ul class="text-xs text-zahi-text dark:text-stone-200 space-y-1.5 leading-relaxed list-disc list-inside">
+          <li>غلاف مخصص بالكامل مع توضيح كافة الحالات الست (الزحمة، الانتظار، ضغط العمل، السفر، الملل والروتين، يوم ثقيل) وربط اسم المقتني ببطاقة الختام التذكارية PNG.</li>
+          <li>انتقال عبر ٧ محطات متكاملة (الغلاف + ٥ أقسام يومية متخصصة + صفحة الخاتمة) بدلاً من عينة مختصرة من ٤ صفحات.</li>
+        </ul>
+      </aside>
+
+      <!-- أزرار التنقل السفلى للصفحة ١ -->
+      <div class="flex items-center justify-between pt-1">
+        <span class="text-xs text-zahi-muted">صفحة ١ من ٤</span>
+        <button type="button" onclick="navigateToPage(1)" class="px-5 py-2.5 rounded-xl bg-zahi-slate text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          التالي: فك الزحمة والانتظار <span aria-hidden="true">←</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== الصفحة ٢: عينة فك الزحمة والانتظار ==================== -->
+    <section id="page-1" class="free-page hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zahi-bronzeSoft dark:bg-zahi-bronze/15 text-zahi-bronze mb-1">
+            الصفحة ٢ • عينة تجريبية
+          </span>
+          <h2 class="text-xl font-bold text-zahi-text dark:text-white">عينة فك الزحمة والانتظار</h2>
+        </div>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-zahi-slateSoft dark:bg-zahi-slate/20 text-zahi-slate dark:text-teal-300">٢ / ٤</span>
+      </div>
+
+      <!-- رادار التفاصيل (قائمة قصيرة من ٤ تحديات عشوائية بدون تكرار) -->
+      <div class="bg-zahi-card dark:bg-zahi-darkCard rounded-2xl p-4 border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-sm text-zahi-text dark:text-white">رادار التفاصيل</h3>
+            <span class="text-[11px] text-zahi-muted">عينة من ٤ تحديات عشوائية</span>
+          </div>
+          <button type="button" onclick="drawRadarItem()" class="px-3 py-1 rounded-lg bg-zahi-bronzeSoft dark:bg-zahi-bronze/20 text-zahi-bronze text-xs font-bold hover:opacity-85 active:scale-95 transition">
+            تحدي جديد ↻
+          </button>
+        </div>
+        <div id="radarPromptCard" class="p-3 rounded-xl bg-zahi-bg dark:bg-stone-900/60 border border-zahi-border/70 dark:border-zahi-darkBorder">
+          <p id="radarPromptText" class="text-xs sm:text-sm text-zahi-text dark:text-stone-200 leading-relaxed"></p>
+        </div>
+        <input type="text" data-field="free_radar_note" placeholder="اكتب ملاحظتك السريعة هنا..." class="auto-save w-full px-3.5 py-2.5 text-sm rounded-xl bg-zahi-bg dark:bg-stone-900/70 border border-zahi-border dark:border-zahi-darkBorder focus:outline-none focus:border-zahi-slate transition" />
+      </div>
+
+      <!-- سيناريوهات خيالية (قائمة قصيرة من ٤ مشاهد عشوائية بدون تكرار) -->
+      <div class="bg-zahi-card dark:bg-zahi-darkCard rounded-2xl p-4 border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-sm text-zahi-text dark:text-white">سيناريوهات خيالية</h3>
+            <span class="text-[11px] text-zahi-muted">عينة من ٤ مشاهد عشوائية</span>
+          </div>
+          <button type="button" onclick="drawFictionItem()" class="px-3 py-1 rounded-lg bg-zahi-slateSoft dark:bg-zahi-slate/20 text-zahi-slate dark:text-teal-300 text-xs font-bold hover:opacity-85 active:scale-95 transition">
+            مشهد جديد ↻
+          </button>
+        </div>
+        <div id="fictionPromptCard" class="p-3 rounded-xl bg-zahi-bg dark:bg-stone-900/60 border border-zahi-border/70 dark:border-zahi-darkBorder">
+          <p id="fictionPromptText" class="text-xs sm:text-sm text-zahi-text dark:text-stone-200 leading-relaxed"></p>
+        </div>
+        <textarea rows="2" data-field="free_fiction_note" placeholder="سطران أو ثلاثة عن المشهد..." class="auto-save w-full p-3 text-sm rounded-xl bg-zahi-bg dark:bg-stone-900/70 border border-zahi-border dark:border-zahi-darkBorder focus:outline-none focus:border-zahi-slate transition resize-none"></textarea>
+      </div>
+
+      <!-- مقياس مزاج بعد التجربة -->
+      <div class="bg-zahi-card dark:bg-zahi-darkCard rounded-2xl p-4 border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-sm text-zahi-text dark:text-white">مقياس المزاج بعد التجربة</h3>
+          <span id="moodDeltaBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-zahi-bg dark:bg-stone-800 text-zahi-muted">متوازن</span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-zahi-muted">درجة المزاج الآن:</span>
+          <span id="moodAfterVal" class="font-bold text-zahi-slate dark:text-teal-300">7 / 10</span>
+        </div>
+        <input type="range" id="moodAfterRange" min="1" max="10" value="7" oninput="handleMoodChange()" class="mood-slider" />
+      </div>
+
+      <!-- بطاقة: ماذا يوجد في النسخة الكاملة (الصفحة ٢) -->
+      <aside class="bg-zahi-card dark:bg-zahi-darkCard rounded-2xl p-4 sm:p-5 border-r-4 border-r-zahi-slate border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-sm text-zahi-slate dark:text-teal-300">ماذا يوجد في النسخة الكاملة لهذه الصفحة / القسم</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded-md bg-zahi-slateSoft dark:bg-zahi-slate/20 text-zahi-slate dark:text-teal-300 font-semibold">النسخة الكاملة</span>
+        </div>
+        <ul class="text-xs text-zahi-text dark:text-stone-200 space-y-1.5 leading-relaxed list-disc list-inside">
+          <li>قائمة موسّعة من ١٨ تحدياً لرادار التفاصيل و١٦ سيناريو خيالياً مع ٣ خانات منفصلة لتوثيق الملاحظات في كل صفحة.</li>
+          <li>صفحة مستقلة لـ «فك التشفير السريع» تضم ١٨ لغزاً ذهنياً ومنطقياً مع تلميحات وعداد للإجابات المحلولة.</li>
+        </ul>
+      </aside>
+
+      <!-- أزرار التنقل في RTL: السابق يمين (→) والتالي يسار (←) -->
+      <div class="flex items-center justify-between pt-1">
+        <button type="button" onclick="navigateToPage(0)" class="px-4 py-2.5 rounded-xl bg-zahi-card dark:bg-zahi-darkCard border border-zahi-border dark:border-zahi-darkBorder text-xs font-semibold text-zahi-muted hover:text-zahi-text transition">
+          <span aria-hidden="true">→</span> السابق: الغلاف
+        </button>
+        <button type="button" onclick="navigateToPage(2)" class="px-5 py-2.5 rounded-xl bg-zahi-slate text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          التالي: السفر والضغط والروتين <span aria-hidden="true">←</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== الصفحة ٣: عينة السفر وتفريغ الضغط وكسر الروتين ==================== -->
+    <section id="page-2" class="free-page hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zahi-slateSoft dark:bg-zahi-slate/20 text-zahi-slate dark:text-teal-300 mb-1">
+            الصفحة ٣ • عينة شاملة سريعة
+          </span>
+          <h2 class="text-xl font-bold text-zahi-text dark:text-white">عينة السفر وتفريغ الضغط وكسر الروتين</h2>
+        </div>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-zahi-bronzeSoft dark:bg-zahi-bronze/20 text-zahi-bronze">٣ / ٤</span>
+      </div>
+
+      <!-- سلة مهملات ذهنية سريعة -->
+      <div class="bg-zahi-card dark:bg-zahi-darkCard rounded-2xl p-4 border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-zahi-text dark:text-white">سلة مهملات ذهنية سريعة</h3>
+          <span id="shredCountLabel" class="text-[11px] text-zahi-muted">تم تمزيق 0 أوراق</span>
+        </div>
+        <p class="text-xs text-zahi-muted dark:text-stone-400">أفرغ فكرة مزعجة أو أثر رحلة/ضغط ثم مزّقها لتخفف ذهنك.</p>
+        <div id="tearPaperBox">
+          <textarea id="mentalTrashTextarea" rows="2" placeholder="اكتب ما يثقل ذهنك أو ملاحظة سفر عابرة..." class="w-full p-3 text-sm rounded-xl bg-zahi-bronzeSoft/55 dark:bg-stone-900/80 border border-zahi-bronze/30 focus:outline-none focus:border-zahi-slate resize-none"></textarea>
+        </div>
+        <button type="button" onclick="tearMentalTrash()" class="w-full py-2.5 rounded-xl bg-zahi-slate hover:opacity-95 active:scale-[0.98] text-white font-bold text-xs shadow-sm transition">
+          تمزيق الصفحة وتفريغ العبء
+        </button>
+      </div>
+
+      <!-- تجربة عشوائية واحدة من قائمة قصيرة من ٤ تجارب -->
+      <div class="bg-zahi-card dark:bg-zahi-darkCard rounded-2xl p-4 border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-3 text-center">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-zahi-text dark:text-white">تجربة عشوائية لكسر الروتين</h3>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-zahi-bronzeSoft dark:bg-zahi-bronze/20 text-zahi-bronze font-semibold">عينة من ٤ تجارب</span>
+        </div>
+        <div id="challengeDisplayCard" class="min-h-[76px] flex items-center justify-center p-3.5 rounded-2xl bg-zahi-bg dark:bg-stone-900/80 border border-zahi-border dark:border-zahi-darkBorder">
+          <p id="challengeText" class="text-xs sm:text-sm font-bold text-zahi-text dark:text-white leading-relaxed"></p>
+        </div>
+        <button type="button" onclick="drawChallengeItem()" class="w-full py-2.5 px-4 rounded-xl bg-zahi-bronze hover:opacity-95 active:scale-95 text-white font-bold text-xs shadow-sm transition">
+          سحب تجربة من الأربع ↻
+        </button>
+      </div>
+
+      <!-- ملخص سريع -->
+      <div class="bg-zahi-card dark:bg-zahi-darkCard rounded-2xl p-4 border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-zahi-text dark:text-white">ملخص سريع</h3>
+          <button type="button" onclick="copyQuickSummary()" class="text-xs font-bold text-zahi-slate dark:text-teal-300 hover:underline">نسخ الملخص</button>
+        </div>
+        <input type="text" data-field="free_quick_summary" placeholder="لخّص لحظتك أو رحلتك أو تغيير الجو في سطر واحد..." class="auto-save w-full px-3.5 py-2.5 text-sm rounded-xl bg-zahi-bg dark:bg-stone-900/70 border border-zahi-border dark:border-zahi-darkBorder focus:outline-none focus:border-zahi-slate" />
+      </div>
+
+      <!-- بطاقة: ماذا يوجد في النسخة الكاملة (الصفحة ٣) -->
+      <aside class="bg-zahi-card dark:bg-zahi-darkCard rounded-2xl p-4 sm:p-5 border-r-4 border-r-zahi-bronze border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-sm text-zahi-bronze">ماذا يوجد في النسخة الكاملة لهذه الصفحة / القسم</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded-md bg-zahi-bronzeSoft dark:bg-zahi-bronze/15 text-zahi-bronze font-semibold">النسخة الكاملة</span>
+        </div>
+        <ul class="text-xs text-zahi-text dark:text-stone-200 space-y-1.5 leading-relaxed list-disc list-inside">
+          <li>قسم كامل للسفر والطريق يضم: بطاقة عبور الرحلة، خريطة الأصوات والروائح، ١٦ قاعدة للممنوعات والمسموحات الذهنية، ورسالة من مقعد السفر.</li>
+          <li>قسم كامل لضغط العمل يضم: تمرين إعادة الضبط 5-4-3-2-1 خطوة بخطوة، انتصار اليوم الصغير، وقرار التأجيل الرسمي.</li>
+          <li>قسم كامل لكسر الروتين يضم ٢٠ تجربة عشوائية مع اعتماد وتقييم التجربة ومؤقت صمت ومراقبة لـ ٥ دقائق، بالإضافة إلى كبسولة اليوم بـ ٥ كلمات وأرشيف كبسولات قابل للتصدير.</li>
+        </ul>
+      </aside>
+
+      <!-- أزرار التنقل في RTL -->
+      <div class="flex items-center justify-between pt-1">
+        <button type="button" onclick="navigateToPage(1)" class="px-4 py-2.5 rounded-xl bg-zahi-card dark:bg-zahi-darkCard border border-zahi-border dark:border-zahi-darkBorder text-xs font-semibold text-zahi-muted hover:text-zahi-text transition">
+          <span aria-hidden="true">→</span> السابق: الزحمة والانتظار
+        </button>
+        <button type="button" onclick="navigateToPage(3)" class="px-5 py-2.5 rounded-xl bg-zahi-slate text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          التالي: الخاتمة ودليل الكاملة <span aria-hidden="true">←</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== الصفحة ٤: الخاتمة ودليل النسخة الكاملة ==================== -->
+    <section id="page-3" class="free-page hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-zahi-slateSoft dark:bg-zahi-slate/20 text-zahi-slate dark:text-teal-300 mb-1">
+            الصفحة ٤ • الخاتمة
+          </span>
+          <h2 class="text-xl font-bold text-zahi-text dark:text-white">الخاتمة ودليل النسخة الكاملة</h2>
+        </div>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-zahi-bronzeSoft dark:bg-zahi-bronze/20 text-zahi-bronze">٤ / ٤</span>
+      </div>
+
+      <!-- ملخص تجربة النسخة المجانية -->
+      <div class="bg-zahi-card dark:bg-zahi-darkCard rounded-2xl p-4 border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-zahi-bronze">ملخص تجربتك في النسخة المجانية</h3>
+          <span id="freeOwnerBadge" class="text-xs font-semibold text-zahi-slate dark:text-teal-300">مقتني الدفتر</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-zahi-bg dark:bg-stone-900/70 border border-zahi-border/70 dark:border-zahi-darkBorder">
+            <div id="freeMoodSummary" class="text-sm font-bold text-zahi-slate dark:text-teal-300">5 → 7</div>
+            <div class="text-[10px] text-zahi-muted">المزاج (قبل/بعد)</div>
+          </div>
+          <div class="p-3 rounded-xl bg-zahi-bg dark:bg-stone-900/70 border border-zahi-border/70 dark:border-zahi-darkBorder">
+            <div id="freeShredSummary" class="text-sm font-bold text-zahi-bronze">0</div>
+            <div class="text-[10px] text-zahi-muted">أوراق ممزقة</div>
+          </div>
+          <div class="p-3 rounded-xl bg-zahi-bg dark:bg-stone-900/70 border border-zahi-border/70 dark:border-zahi-darkBorder">
+            <div id="freeNotesSummary" class="text-sm font-bold text-zahi-olive dark:text-emerald-300">0</div>
+            <div class="text-[10px] text-zahi-muted">خانة مكتوبة</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- طقس إغلاق سريع -->
+      <div class="bg-zahi-card dark:bg-zahi-darkCard rounded-2xl p-4 border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-3">
+        <h3 class="font-bold text-sm text-zahi-text dark:text-white">طقس إغلاق سريع</h3>
+        <p class="text-xs text-zahi-muted leading-relaxed">
+          خذ نفساً بطيئاً واختر جملة إغلاق واحدة لتنهي هذه الجولة بهدوء، أو اكتب جملتك الخاصة:
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="setClosingLine('أغلقت هذه الدقائق بخفة ووضوح، وما زال أمامي متسع لأكمل يومي بهدوء.')" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-zahi-bg dark:bg-stone-800 border border-zahi-border dark:border-zahi-darkBorder hover:border-zahi-slate transition">
+            إغلاق بخفة ووضوح
+          </button>
+          <button type="button" onclick="setClosingLine('كل توقف أو انتظار يمكن أن يتحول إلى مساحة صغيرة لتغيير الإيقاع.')" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-zahi-bg dark:bg-stone-800 border border-zahi-border dark:border-zahi-darkBorder hover:border-zahi-slate transition">
+            تحويل التوقف إلى مساحة هادئة
+          </button>
+        </div>
+        <input type="text" id="closingRitualInput" data-field="free_closing_ritual" placeholder="جملة إغلاق سريعة..." class="auto-save w-full px-3.5 py-2.5 text-sm rounded-xl bg-zahi-bg dark:bg-stone-900/70 border border-zahi-border dark:border-zahi-darkBorder focus:outline-none focus:border-zahi-bronze" />
+      </div>
+
+      <!-- بطاقة: ماذا يوجد في النسخة الكاملة (الصفحة ٤) -->
+      <aside class="bg-zahi-card dark:bg-zahi-darkCard rounded-2xl p-4 sm:p-5 border-r-4 border-r-zahi-slate border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-sm text-zahi-slate dark:text-teal-300">ماذا يوجد في النسخة الكاملة لهذه الصفحة / القسم</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded-md bg-zahi-slateSoft dark:bg-zahi-slate/20 text-zahi-slate dark:text-teal-300 font-semibold">النسخة الكاملة</span>
+        </div>
+        <ul class="text-xs text-zahi-text dark:text-stone-200 space-y-1.5 leading-relaxed list-disc list-inside">
+          <li>إحصائيات شاملة لرحلتك الكاملة (فارق المزاج، التجارب المعتمدة، الألغاز المحلولة، والكبسولات المحفوظة).</li>
+          <li>طقس إغلاق متكامل لمدة دقيقة مع «رسالة إلى نسختك القادمة» وتصدير بطاقة تذكارية عالية الجودة بصيغة PNG، بالإضافة إلى دليل دفاتر زاهي التفاعلية الأخرى.</li>
+        </ul>
+      </aside>
+
+      <!-- فهرس شامل لكل صفحات النسخة الكاملة ومحتواها (٢٦ صفحة عبر ٧ محطات) -->
+      <div class="bg-zahi-card dark:bg-zahi-darkCard rounded-3xl p-5 border border-zahi-border dark:border-zahi-darkBorder shadow-zahi dark:shadow-zahi-dark space-y-4">
+        <div class="border-b border-zahi-border dark:border-zahi-darkBorder pb-3">
+          <span class="text-[11px] font-bold text-zahi-bronze">دليل المحتوى الكامل</span>
+          <h3 class="text-base font-bold text-zahi-text dark:text-white mt-0.5">
+            جميع صفحات النسخة الكاملة ومحتواها (٢٦ صفحة)
+          </h3>
+          <p class="text-xs text-zahi-muted dark:text-stone-400 mt-1 leading-relaxed">
+            استعراض تفصيلي لكل صفحة في النسخة الكاملة من «دفتر مخرج الطوارئ اليومي» عبر الغلاف والأقسام الخمسة وصفحة الخاتمة:
+          </p>
+        </div>
+
+        <div id="fullEditionCatalog" class="space-y-4 text-xs"></div>
+      </div>
+
+      <!-- حقوق النشر -->
+      <footer class="text-center space-y-1 pt-2 pb-4 px-2">
+        <p class="text-xs font-bold text-zahi-text dark:text-stone-200">© زاهي | تفاصيل تزهو بك — جميع الحقوق محفوظة</p>
+        <p class="text-[11px] text-zahi-muted dark:text-stone-400 leading-relaxed">
+          دفتر مخرج الطوارئ اليومي — النسخة المجانية من زاهي | تفاصيل تزهو بك.
+        </p>
+      </footer>
+
+      <!-- أزرار التنقل في RTL -->
+      <div class="flex items-center justify-between pt-1">
+        <button type="button" onclick="navigateToPage(2)" class="px-4 py-2.5 rounded-xl bg-zahi-card dark:bg-zahi-darkCard border border-zahi-border dark:border-zahi-darkBorder text-xs font-semibold text-zahi-muted hover:text-zahi-text transition">
+          <span aria-hidden="true">→</span> السابق: العينة الشاملة
+        </button>
+        <button type="button" onclick="navigateToPage(0)" class="px-5 py-2.5 rounded-xl bg-zahi-bronze text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+          العودة إلى صفحة ١ (الغلاف)
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== شريط التنقل السفلي (٤ صفحات فقط) ==================== -->
+  <nav aria-label="صفحات النسخة المجانية" class="fixed bottom-0 inset-x-0 z-30 bg-zahi-card/95 dark:bg-zahi-darkCard/95 backdrop-blur-md border-t border-zahi-border dark:border-zahi-darkBorder px-2 py-1.5 shadow-lg">
+    <div class="max-w-xl mx-auto grid grid-cols-4 gap-1">
+      <button type="button" onclick="navigateToPage(0)" data-nav-index="0" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-zahi-slate bg-zahi-slateSoft dark:bg-zahi-slate/20 transition">
+        <span class="text-[10px] font-mono font-bold mb-0.5">٠١</span>
+        <span class="text-[11px] font-bold">الغلاف</span>
+      </button>
+      <button type="button" onclick="navigateToPage(1)" data-nav-index="1" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-zahi-muted dark:text-stone-400 hover:bg-zahi-bg dark:hover:bg-stone-800 transition">
+        <span class="text-[10px] font-mono font-bold mb-0.5">٠٢</span>
+        <span class="text-[11px] font-medium">الزحمة</span>
+      </button>
+      <button type="button" onclick="navigateToPage(2)" data-nav-index="2" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-zahi-muted dark:text-stone-400 hover:bg-zahi-bg dark:hover:bg-stone-800 transition">
+        <span class="text-[10px] font-mono font-bold mb-0.5">٠٣</span>
+        <span class="text-[11px] font-medium">عينة شاملة</span>
+      </button>
+      <button type="button" onclick="navigateToPage(3)" data-nav-index="3" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-zahi-muted dark:text-stone-400 hover:bg-zahi-bg dark:hover:bg-stone-800 transition">
+        <span class="text-[10px] font-mono font-bold mb-0.5">٠٤</span>
+        <span class="text-[11px] font-medium">الخاتمة</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== نافذة تعليمات التنزيل والتثبيت ==================== -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeModal('installModal')">
+    <div class="bg-zahi-card dark:bg-zahi-darkCard w-full max-w-md rounded-3xl p-5 border border-zahi-border dark:border-zahi-darkBorder shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-zahi-border dark:border-zahi-darkBorder pb-3">
+        <h3 class="font-bold text-base text-zahi-text dark:text-white">تعليمات التنزيل والتثبيت</h3>
+        <button type="button" onclick="closeModal('installModal')" class="w-8 h-8 rounded-full bg-zahi-bg dark:bg-stone-800 flex items-center justify-center text-zahi-muted font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-zahi-muted dark:text-stone-300 leading-relaxed">
+        ثبّت النسخة المجانية على شاشة هاتفك لتعمل كتطبيق مستقل دون إنترنت في أي وقت:
+      </p>
+
+      <button type="button" id="directInstallBtn" onclick="runNativeInstallPrompt()" class="hidden w-full py-3 rounded-xl bg-zahi-slate text-white font-bold text-xs shadow-sm">
+        تثبيت التطبيق الآن على هذا الجهاز
+      </button>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-zahi-bg dark:bg-stone-900/70 border border-zahi-border dark:border-zahi-darkBorder space-y-1">
+          <div class="font-bold text-zahi-text dark:text-white">آيفون وآيباد (Safari):</div>
+          <p class="text-zahi-muted dark:text-stone-300 leading-relaxed">
+            افتح الصفحة في Safari، اضغط على زر <strong>المشاركة</strong>، ثم اختر <strong>«إضافة إلى الصفحة الرئيسية»</strong>.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-zahi-bg dark:bg-stone-900/70 border border-zahi-border dark:border-zahi-darkBorder space-y-1">
+          <div class="font-bold text-zahi-text dark:text-white">أندرويد (Chrome):</div>
+          <p class="text-zahi-muted dark:text-stone-300 leading-relaxed">
+            افتح الصفحة في Chrome، اضغط على القائمة <strong>(⋮)</strong>، ثم اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«الإضافة إلى الشاشة الرئيسية»</strong>.
+          </p>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeModal('installModal')" class="w-full py-2.5 rounded-xl bg-zahi-bronze text-white text-xs font-bold">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة الحفظ والاستعادة الاحتياطية ==================== -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeModal('backupModal')">
+    <div class="bg-zahi-card dark:bg-zahi-darkCard w-full max-w-md rounded-3xl p-5 border border-zahi-border dark:border-zahi-darkBorder shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-zahi-border dark:border-zahi-darkBorder pb-3">
+        <h3 class="font-bold text-base text-zahi-text dark:text-white">الحفظ والاستعادة الاحتياطية</h3>
+        <button type="button" onclick="closeModal('backupModal')" class="w-8 h-8 rounded-full bg-zahi-bg dark:bg-stone-800 flex items-center justify-center text-zahi-muted font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-zahi-muted dark:text-stone-300 leading-relaxed">
+        يتم حفظ جميع مدخلاتك تلقائياً على جهازك. يمكنك تصدير نسخة احتياطية بصيغة JSON أو استعادتها:
+      </p>
+
+      <div class="space-y-2.5">
+        <button type="button" onclick="exportJsonBackup()" class="w-full py-3 px-4 rounded-xl bg-zahi-bronze text-white font-bold text-xs hover:opacity-95 transition">
+          تنزيل نسخة احتياطية (JSON)
+        </button>
+
+        <label class="w-full py-3 px-4 rounded-xl bg-zahi-bg dark:bg-stone-900 border border-dashed border-zahi-bronze text-zahi-text dark:text-stone-200 font-bold text-xs flex items-center justify-center cursor-pointer hover:border-zahi-slate transition">
+          <span>استعادة بيانات من ملف JSON</span>
+          <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
+        </label>
+      </div>
+
+      <div class="pt-2 border-t border-zahi-border dark:border-zahi-darkBorder flex items-center justify-between">
+        <span class="text-[11px] text-zahi-muted">إعادة ضبط النسخة المجانية؟</span>
+        <button type="button" onclick="clearAllFreeData()" class="text-[11px] text-amber-800 dark:text-amber-300 font-semibold hover:underline">
+          تفريغ البيانات الحالية
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار منبثق -->
+  <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-2">
+    <div id="toastBannerText" class="px-4 py-2.5 rounded-2xl bg-zahi-text/95 dark:bg-white/95 text-white dark:text-zahi-text text-xs font-semibold shadow-xl border border-zahi-bronze/30">
+      تم الحفظ
+    </div>
+  </div>
+
+  <script>
+    /* ========================================================================
+       1. PWA Manifest & Service Worker (Offline Support)
+       ======================================================================== */
+    (function setupFreePwa() {
+      try {
+        const neutralIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="108" fill="#f5f2eb"/><rect x="28" y="28" width="456" height="456" rx="86" fill="none" stroke="#2f5d62" stroke-width="10"/><text x="256" y="286" text-anchor="middle" font-family="sans-serif" font-size="108" font-weight="bold" fill="#1c211e">زاهي</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(neutralIconSvg)));
+
+        const manifestData = {
+          name: "دفتر مخرج الطوارئ اليومي — النسخة المجانية | زاهي | تفاصيل تزهو بك",
+          short_name: "مخرج الطوارئ (مجاني)",
+          description: "نسخة مجانية من ٤ صفحات من دفتر مخرج الطوارئ اليومي من زاهي | تفاصيل تزهو بك.",
+          start_url: location.href,
+          display: "standalone",
+          background_color: "#f5f2eb",
+          theme_color: "#2f5d62",
+          dir: "rtl",
+          lang: "ar",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
+          ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+          const swCode = `
+            const FREE_CACHE = 'zahi-free-emergency-exit-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+              e.waitUntil(caches.open(FREE_CACHE).then((c) => c.addAll([self.location.href]).catch(() => {})));
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              e.respondWith(
+                caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
+                  const copy = res.clone();
+                  caches.open(FREE_CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+                  return res;
+                }).catch(() => cached))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (err) {
+        // Ignore in sandboxed environments
+      }
+    })();
+
+    function updateNetworkLabel() {
+      const el = document.getElementById('networkStatusLabel');
+      if (!el) return;
+      if (navigator.onLine) {
+        el.textContent = 'جاهز أوفلاين';
+        el.className = 'text-zahi-olive dark:text-emerald-300 font-medium';
+      } else {
+        el.textContent = 'وضع الأوفلاين نشط';
+        el.className = 'text-zahi-slate dark:text-teal-300 font-bold';
+      }
+    }
+    window.addEventListener('online', updateNetworkLabel);
+    window.addEventListener('offline', updateNetworkLabel);
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('directInstallBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    function runNativeInstallPrompt() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(() => {
+        deferredPrompt = null;
+        document.getElementById('directInstallBtn').classList.add('hidden');
+        closeModal('installModal');
+      });
+    }
+
+    /* ========================================================================
+       2. State, Auto-Save, Backup & Restore
+       ======================================================================== */
+    const FREE_STORAGE_KEY = 'zahi_emergency_exit_free_4p_v1';
+
+    function defaultFreeState() {
+      return {
+        darkTheme: false,
+        currentPage: 0,
+        fields: {},
+        moodBefore: 5,
+        moodAfter: 7,
+        shredCount: 0
+      };
+    }
+
+    let state = defaultFreeState();
+
+    function loadFreeState() {
+      try {
+        const raw = localStorage.getItem(FREE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...defaultFreeState(),
+            ...parsed,
+            fields: typeof parsed.fields === 'object' && parsed.fields !== null ? parsed.fields : {}
+          };
+        }
+      } catch (err) {
+        state = defaultFreeState();
+      }
+    }
+
+    let saveTimer = null;
+    function saveFreeState() {
+      try {
+        localStorage.setItem(FREE_STORAGE_KEY, JSON.stringify(state));
+        const dot = document.getElementById('saveDot');
+        const label = document.getElementById('saveStatusLabel');
+        if (dot && label) {
+          label.textContent = 'جاري الحفظ...';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-zahi-bronze inline-block shrink-0';
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(() => {
+            label.textContent = 'محفوظ تلقائياً';
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-zahi-olive inline-block shrink-0';
+          }, 400);
+        }
+        refreshPage4Summary();
+      } catch (err) {
+        showToast('تعذر الحفظ المحلي');
+      }
+    }
+
+    function exportJsonBackup() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Zahi-Emergency-Exit-Free-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('تم تنزيل النسخة الاحتياطية');
+      } catch (err) {
+        showToast('تعذر تصدير النسخة الاحتياطية');
+      }
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(String(e.target.result || ''));
+          if (imported && typeof imported === 'object' && typeof imported.fields === 'object') {
+            state = {
+              ...defaultFreeState(),
+              ...imported,
+              fields: imported.fields || {}
+            };
+            saveFreeState();
+            syncFreeInputs();
+            closeModal('backupModal');
+            showToast('تمت استعادة البيانات بنجاح');
+          } else {
+            showToast('ملف النسخة الاحتياطية غير صالح');
+          }
+        } catch (err) {
+          showToast('تعذر قراءة الملف');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    let resetArmed = false;
+    function clearAllFreeData() {
+      if (!resetArmed) {
+        resetArmed = true;
+        showToast('اضغط مرة أخرى لتأكيد تفريغ البيانات');
+        setTimeout(() => { resetArmed = false; }, 3500);
+        return;
+      }
+      resetArmed = false;
+      const keepTheme = state.darkTheme;
+      state = defaultFreeState();
+      state.darkTheme = keepTheme;
+      saveFreeState();
+      syncFreeInputs();
+      navigateToPage(0);
+      closeModal('backupModal');
+      showToast('تم تفريغ البيانات');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastBannerText');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('opacity-0', '-translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('opacity-0', '-translate-y-2');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    /* ========================================================================
+       3. Non-Repeating Shuffle Engine (Short 4-Item Pools for Free Edition)
+       ======================================================================== */
+    const pools = {};
+
+    function nextWithoutRepeat(key, list) {
+      if (!Array.isArray(list) || list.length === 0) return '';
+      if (!pools[key] || pools[key].queue.length === 0) {
+        const order = list.map((_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+        if (pools[key] && order.length > 1 && order[0] === pools[key].last) {
+          [order[0], order[1]] = [order[1], order[0]];
+        }
+        pools[key] = {
+          queue: order,
+          last: pools[key] ? pools[key].last : -1
+        };
+      }
+      const picked = pools[key].queue.shift();
+      pools[key].last = picked;
+      return list[picked];
+    }
+
+    function popAnim(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('refresh-pop');
+      void el.offsetWidth;
+      el.classList.add('refresh-pop');
+    }
+
+    const FREE_RADAR_4 = [
+      'ابحث عن ٣ تفاصيل حولك تحمل لوناً ترابياً أو خشبياً واكتب ملاحظة سريعة.',
+      'التقط ٣ أشياء صغيرة حولك ذات خطوط مستقيمة أو أشكال هندسية واضحة.',
+      'لاحظ ٣ مصادر للضوء أو الانعكاس (نوافذ، شاشات، مصابيح) في مكانك.',
+      'اكتب ٣ أشياء هادئة بالكاد يلتفت إليها المسرعون في الانتظار.'
+    ];
+
+    function drawRadarItem() {
+      const item = nextWithoutRepeat('freeRadar', FREE_RADAR_4);
+      document.getElementById('radarPromptText').textContent = item;
+      popAnim('radarPromptCard');
+    }
+
+    const FREE_FICTION_4 = [
+      'اختر عابراً أو مركبة أمامك واكتب في سطرين: إلى أين تتجه وما الذي يميزها؟',
+      'تخيّل أن المقعد المجاور لك يخص مسافراً يجمع الملاحظات الهادئة.. ماذا ستكتب له؟',
+      'انظر إلى أقرب نافذة أو باب وصِف مشهداً هادئاً يخطر ببالك خلفه.',
+      'لو كان كوب قهوتك أو مائك يصف يومك في سطرين، ماذا سيقول؟'
+    ];
+
+    function drawFictionItem() {
+      const item = nextWithoutRepeat('freeFiction', FREE_FICTION_4);
+      document.getElementById('fictionPromptText').textContent = item;
+      popAnim('fictionPromptCard');
+    }
+
+    const FREE_CHALLENGES_4 = [
+      'اطلب مشروباً أو صنفاً لم تجربه من قبل في وجهتك القادمة.',
+      'اختر طريق عودة مختلفاً ولو لجزء بسيط من المشوار اليوم.',
+      'أرسل رسالة قصيرة ولطيفة لشخص لم تتواصل معه منذ فترة.',
+      'اجلس لـ ٣ دقائق دون تفقد الهاتف وراقب ما حولك بهدوء.'
+    ];
+
+    function drawChallengeItem() {
+      const item = nextWithoutRepeat('freeChallenges', FREE_CHALLENGES_4);
+      document.getElementById('challengeText').textContent = item;
+      popAnim('challengeDisplayCard');
+    }
+
+    /* ========================================================================
+       4. RTL Navigation (4 Pages) & Touch Swipe
+       ======================================================================== */
+    const FREE_TOTAL_PAGES = 4;
+
+    function navigateToPage(targetIndex) {
+      if (targetIndex < 0 || targetIndex >= FREE_TOTAL_PAGES) return;
+      const prev = state.currentPage;
+      state.currentPage = targetIndex;
+      saveFreeState();
+
+      document.querySelectorAll('.free-page').forEach((sec, idx) => {
+        if (idx === targetIndex) {
+          sec.classList.remove('hidden', 'page-enter-forward', 'page-enter-backward');
+          void sec.offsetWidth;
+          sec.classList.add(targetIndex >= prev ? 'page-enter-forward' : 'page-enter-backward');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.nav-tab-btn').forEach((btn, idx) => {
+        const lbl = btn.querySelector('span:last-child');
+        if (idx === targetIndex) {
+          btn.className = 'nav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-zahi-slate dark:text-teal-300 bg-zahi-slateSoft dark:bg-zahi-slate/20 transition';
+          if (lbl) lbl.className = 'text-[11px] font-bold';
+        } else {
+          btn.className = 'nav-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-zahi-muted dark:text-stone-400 hover:bg-zahi-bg dark:hover:bg-stone-800 transition';
+          if (lbl) lbl.className = 'text-[11px] font-medium';
+        }
+      });
+
+      const progress = ((targetIndex + 1) / FREE_TOTAL_PAGES) * 100;
+      document.getElementById('freeProgressBar').style.width = `${progress}%`;
+
+      if (targetIndex === 3) {
+        refreshPage4Summary();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // السحب لليسار في RTL ينتقل للصفحة التالية؛ والسحب لليمين يعود للصفحة السابقة
+    (function setupFreeSwipe() {
+      const box = document.getElementById('swipeContainer');
+      if (!box) return;
+      let startX = 0;
+      let startY = 0;
+      let blocked = false;
+
+      box.addEventListener('touchstart', (e) => {
+        const t = e.target;
+        if (t.closest('input') || t.closest('textarea') || t.closest('button') || t.closest('label')) {
+          blocked = true;
+          return;
+        }
+        blocked = false;
+        const pt = e.changedTouches[0];
+        startX = pt.screenX;
+        startY = pt.screenY;
+      }, { passive: true });
+
+      box.addEventListener('touchend', (e) => {
+        if (blocked) return;
+        const pt = e.changedTouches[0];
+        const dx = pt.screenX - startX;
+        const dy = pt.screenY - startY;
+        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.65) {
+          if (dx < 0 && state.currentPage < FREE_TOTAL_PAGES - 1) {
+            navigateToPage(state.currentPage + 1);
+          } else if (dx > 0 && state.currentPage > 0) {
+            navigateToPage(state.currentPage - 1);
+          }
+        }
+      }, { passive: true });
+    })();
+
+    function toggleTheme() {
+      state.darkTheme = !state.darkTheme;
+      applyTheme();
+      saveFreeState();
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      const meta = document.getElementById('themeColorMeta');
+      if (state.darkTheme) {
+        root.classList.add('dark');
+        if (meta) meta.setAttribute('content', '#121514');
+      } else {
+        root.classList.remove('dark');
+        if (meta) meta.setAttribute('content', '#f5f2eb');
+      }
+    }
+
+    /* ========================================================================
+       5. Mood, Mental Trash & Quick Summary
+       ======================================================================== */
+    function handleMoodChange() {
+      const before = parseInt(document.getElementById('moodBeforeRange').value, 10);
+      const after = parseInt(document.getElementById('moodAfterRange').value, 10);
+      state.moodBefore = before;
+      state.moodAfter = after;
+
+      document.getElementById('moodBeforeVal').textContent = `${before} / 10`;
+      document.getElementById('moodAfterVal').textContent = `${after} / 10`;
+
+      const diff = after - before;
+      const badge = document.getElementById('moodDeltaBadge');
+      if (badge) {
+        if (diff > 0) {
+          badge.textContent = `تحسن +${diff}`;
+          badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-lg bg-zahi-oliveSoft dark:bg-zahi-olive/20 text-zahi-olive dark:text-emerald-300';
+        } else if (diff === 0) {
+          badge.textContent = 'متوازن (0)';
+          badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-zahi-bg dark:bg-stone-800 text-zahi-muted';
+        } else {
+          badge.textContent = `تراجع (${diff})`;
+          badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-zahi-bronzeSoft dark:bg-zahi-bronze/20 text-zahi-bronze';
+        }
+      }
+      saveFreeState();
+    }
+
+    function tearMentalTrash() {
+      const area = document.getElementById('mentalTrashTextarea');
+      const box = document.getElementById('tearPaperBox');
+      if (!area || !area.value.trim()) {
+        showToast('اكتب شيئاً أولاً ثم مزّق الورقة');
+        if (area) area.focus();
+        return;
+      }
+      box.classList.add('tear-away');
+      setTimeout(() => {
+        area.value = '';
+        box.classList.remove('tear-away');
+        state.shredCount = (state.shredCount || 0) + 1;
+        document.getElementById('shredCountLabel').textContent = `تم تمزيق ${state.shredCount} أوراق`;
+        saveFreeState();
+        showToast('تم تمزيق الصفحة وتفريغ العبء');
+      }, 650);
+    }
+
+    function copyQuickSummary() {
+      const f = state.fields || {};
+      const name = (f.owner_name || '').trim() || 'مقتني النسخة المجانية';
+      const summaryLine = (f.free_quick_summary || '').trim() || 'تجربة سريعة في النسخة المجانية';
+      const closingLine = (f.free_closing_ritual || '').trim();
+      const text = [
+        `دفتر مخرج الطوارئ اليومي — النسخة المجانية (${name})`,
+        `المزاج: من ${state.moodBefore}/10 إلى ${state.moodAfter}/10`,
+        `الملخص السريع: ${summaryLine}`,
+        closingLine ? `طقس الإغلاق: ${closingLine}` : '',
+        'زاهي | تفاصيل تزهو بك'
+      ].filter(Boolean).join('\n');
+
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ الملخص السريع');
+      } catch (err) {
+        showToast('تعذر النسخ التلقائي');
+      }
+      document.body.removeChild(helper);
+    }
+
+    function setClosingLine(line) {
+      const input = document.getElementById('closingRitualInput');
+      if (input) {
+        input.value = line;
+        state.fields['free_closing_ritual'] = line;
+        saveFreeState();
+      }
+    }
+
+    function refreshPage4Summary() {
+      const f = state.fields || {};
+      const ownerBadge = document.getElementById('freeOwnerBadge');
+      if (ownerBadge) {
+        ownerBadge.textContent = (f.owner_name || '').trim() || 'مقتني الدفتر';
+      }
+      const moodEl = document.getElementById('freeMoodSummary');
+      if (moodEl) {
+        moodEl.textContent = `${state.moodBefore} → ${state.moodAfter}`;
+      }
+      const shredEl = document.getElementById('freeShredSummary');
+      if (shredEl) {
+        shredEl.textContent = String(state.shredCount || 0);
+      }
+      const notesCount = Object.values(f).filter((v) => String(v || '').trim().length > 0).length;
+      const notesEl = document.getElementById('freeNotesSummary');
+      if (notesEl) {
+        notesEl.textContent = String(notesCount);
+      }
+    }
+
+    /* ========================================================================
+       6. Complete Edition Catalog (All Pages & Content in Page 4)
+       ======================================================================== */
+    const FULL_EDITION_SECTIONS = [
+      {
+        groupTitle: 'الغلاف والانطلاقة (صفحة ١)',
+        pages: [
+          {
+            p: 'صفحة ١',
+            name: 'الغلاف والانطلاقة التفاعلية',
+            content: 'عنوان «دفتر مخرج الطوارئ اليومي»، علامة «زاهي | تفاصيل تزهو بك»، تخصيص اسم المقتني، استعراض الحالات الست، وروابط التثبيت والنسخ الاحتياطي.'
+          }
+        ]
+      },
+      {
+        groupTitle: 'القسم ١: فكّ الزحمة والملل الفوري — صفحات الـ ٣ دقائق (صفحات ٢ – ٦)',
+        pages: [
+          { p: 'صفحة ٢', name: 'مقياس المزاج قبل / بعد التجربة', content: 'شريطان تفاعليان لرصد المزاج من ١ إلى ١٠ قبل وبعد التجربة مع حساب تلقائي لفارق التحسن أو التوازن.' },
+          { p: 'صفحة ٣', name: 'رادار التفاصيل (١٨ تحدياً)', content: 'قائمة من ١٨ تحدي ملاحظة للمكان المحيط مع ٣ خانات منفصلة لتسجيل التفاصيل والظلال والألوان والأرقام.' },
+          { p: 'صفحة ٤', name: 'سيناريوهات خيالية (١٦ مشهداً)', content: '١٦ مشهداً إبداعياً لكتابة قصة أو مشهد قصير من ٣ أسطر حول عابر أو مركبة أو نافذة أو غرض قريب.' },
+          { p: 'صفحة ٥', name: 'فكّ التشفير السريع (١٨ لغزاً)', content: '١٨ لغزاً منطقياً وعددياً وحرفياً مع تلميحات قابلة للفتح وعداد للألغاز المحلولة.' },
+          { p: 'صفحة ٦', name: 'إعادة ضبط ٥-٤-٣-٢-١ التفاعلية', content: 'تمرين حسي موجه خطوة بخطوة (٥ مرئيات، ٤ ملموسات، ٣ أصوات، رائحتان، وامتنان واحد) لتهدئة الذهن سريعاً.' }
+        ]
+      },
+      {
+        groupTitle: 'القسم ٢: محطات السفر والطريق (صفحات ٧ – ١١)',
+        pages: [
+          { p: 'صفحة ٧', name: 'بطاقة عبور الرحلة', content: 'توثيق سريع للرحلة يشمل نقطة الانطلاق، الوجهة، صوت الطريق أو المحطة، وأبرز موقف عابر.' },
+          { p: 'صفحة ٨', name: 'خريطة الأصوات والروائح', content: 'رصد المكان عبر ٣ أصوات تسمعها الآن ورائحة واحدة تميّزه بدلاً من الاكتفاء بالتصوير.' },
+          { p: 'صفحة ٩', name: 'قائمة الممنوعات والمسموحات الذهنية (١٦ قاعدة)', content: 'اختيار أو كتابة قاعدة واحدة تكسر رتابة السفر أو الانتظار من بين ١٦ قاعدة مقترحة.' },
+          { p: 'صفحة ١٠', name: 'رسالة من مقعد السفر', content: 'مساحة مخصصة لتدوين فكرة أو تأمل خطَر لك أثناء النظر من النافذة في الطريق أو المطار.' },
+          { p: 'صفحة ١١', name: 'سجل محطات التوقف والتنقل', content: 'توثيق محطات التوقف المتكررة خلال المشاوير الطويلة وما تغيّر في مزاجك عند كل محطة.' }
+        ]
+      },
+      {
+        groupTitle: 'القسم ٣: تفريغ ضغط العمل ويوم ثقيل (صفحات ١٢ – ١٥)',
+        pages: [
+          { p: 'صفحة ١٢', name: 'سلة المهملات الذهنية', content: 'صفحة تفريغ عشوائي وسريع لكل ما أثقل يومك مع حركة تمزيق بصرية وعداد للأوراق التي تخلّصت منها.' },
+          { p: 'صفحة ١٣', name: 'انتصار اليوم الصغير', content: 'خانة مركزة لالتقاط شيء واحد إيجابي أو منجز بسيط حدث رغم ثقل اليوم أو ضغط المهام.' },
+          { p: 'صفحة ١٤', name: 'قرار تأجيل رسمي', content: 'تحديد موضوع يشغلك وتعيين موعد واضح للنظر فيه لاحقاً لمنح نفسك إذناً بالراحة الآن.' },
+          { p: 'صفحة ١٥', name: 'فاصل استعادة التوازن بعد العمل', content: 'مراجعة سريعة لما استنزف طاقتك اليوم وكيف تفصل بين ضغط العمل وبقية المساء.' }
+        ]
+      },
+      {
+        groupTitle: 'القسم ٤: تجارب كسر الروتين (صفحات ١٦ – ١٩)',
+        pages: [
+          { p: 'صفحة ١٦', name: 'بطاقة التجربة العشوائية (٢٠ تجربة)', content: 'سحب تجربة عملية خارج الشاشة من بين ٢٠ تجربة متنوعة مع زر اعتماد التجربة وعداد المنجز.' },
+          { p: 'صفحة ١٧', name: 'تقييم التجربة واكتشافاتها', content: 'تدوين ما فاجأك في التجربة التي نفّذتها وهل تستحق التكرار في أيام أخرى.' },
+          { p: 'صفحة ١٨', name: 'تحدي الصمت أو المراقبة (مؤقت ٥ دقائق)', content: 'مؤقت 05:00 مع تنبيه صوتي هادئ للجلوس دون هاتف وتدوين ملاحظات المراقبة الهادئة.' },
+          { p: 'صفحة ١٩', name: 'تجربة تغيير المسار أو العادة اليومية', content: 'توثيق فعل بسيط غيّر إيقاع يومك المعتاد (مثل تغيير طريق أو مشروب أو زاوية جلوس).' }
+        ]
+      },
+      {
+        groupTitle: 'القسم ٥: كبسولة اليوم والأرشيف (صفحات ٢٠ – ٢٣)',
+        pages: [
+          { p: 'صفحة ٢٠', name: 'ملخص اليوم في ٥ كلمات', content: 'خمس خانات مختصرة تلخّص جو اليوم أو التجربة دون سرد طويل أو تكلّف.' },
+          { p: 'صفحة ٢١', name: 'فكرة تستحق الحفظ', content: 'حفظ فكرة أو عبارة أو زاوية لافتة أعجبتك للعودة إليها في وقت لاحق.' },
+          { p: 'صفحة ٢٢', name: 'حفظ كبسولة اليوم ونسخ الملخص', content: 'توليد ملخص متكامل لليوم وحفظه في الأرشيف أو نسخه فوراً للمشاركة أو التدوين.' },
+          { p: 'صفحة ٢٣', name: 'أرشيف الكبسولات وتصدير TXT', content: 'استعراض جميع الكبسولات المحفوظة بالتاريخ والوقت مع إمكانية النسخ أو الحذف أو التصدير كملف نصي.' }
+        ]
+      },
+      {
+        groupTitle: 'الخاتمة وإغلاق التجربة (صفحات ٢٤ – ٢٦)',
+        pages: [
+          { p: 'صفحة ٢٤', name: 'ملخص الرحلة والإحصائيات الشاملة', content: 'عرض فارق المزاج، عدد التجارب المعتمدة، الألغاز المحلولة، وعدد الكبسولات المحفوظة.' },
+          { p: 'صفحة ٢٥', name: 'طقس دقيقة واحدة: رسالة إلى نسختك القادمة وبطاقة PNG', content: 'كتابة أو اختيار رسالة للمستقبل وتوليد بطاقة إغلاق تذكارية عالية الدقة بصيغة PNG قابلة للحفظ.' },
+          { p: 'صفحة ٢٦', name: 'دليل دفاتر زاهي التفاعلية وحقوق النشر', content: 'استعراض إصدارات «زاهي | تفاصيل تزهو بك» الأخرى وحقوق النشر الرسمية للنسخة الكاملة.' }
+        ]
+      }
+    ];
+
+    function renderFullEditionCatalog() {
+      const wrap = document.getElementById('fullEditionCatalog');
+      if (!wrap) return;
+
+      wrap.innerHTML = FULL_EDITION_SECTIONS.map((grp) => {
+        const rowsHtml = grp.pages.map((item) => `
+          <div class="p-3 rounded-xl bg-zahi-bg dark:bg-stone-900/60 border border-zahi-border/70 dark:border-zahi-darkBorder space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-zahi-text dark:text-white">${item.name}</span>
+              <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-zahi-slateSoft dark:bg-zahi-slate/20 text-zahi-slate dark:text-teal-300 shrink-0">${item.p}</span>
+            </div>
+            <p class="text-[11px] text-zahi-muted dark:text-stone-300 leading-relaxed">${item.content}</p>
+          </div>
+        `).join('');
+
+        return `
+          <div class="space-y-2">
+            <h4 class="font-bold text-xs text-zahi-bronze border-r-2 border-zahi-bronze pr-2">${grp.groupTitle}</h4>
+            <div class="space-y-2">${rowsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ========================================================================
+       7. Hydration & Startup
+       ======================================================================== */
+    function syncFreeInputs() {
+      applyTheme();
+      updateNetworkLabel();
+
+      document.querySelectorAll('.auto-save').forEach((el) => {
+        const k = el.getAttribute('data-field');
+        if (k) el.value = state.fields[k] || '';
+      });
+
+      document.getElementById('moodBeforeRange').value = state.moodBefore;
+      document.getElementById('moodAfterRange').value = state.moodAfter;
+      handleMoodChange();
+
+      document.getElementById('shredCountLabel').textContent = `تم تمزيق ${state.shredCount || 0} أوراق`;
+      refreshPage4Summary();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFreeState();
+
+      document.querySelectorAll('.auto-save').forEach((el) => {
+        const k = el.getAttribute('data-field');
+        if (!k) return;
+        el.addEventListener('input', () => {
+          state.fields[k] = el.value;
+          saveFreeState();
+        });
+      });
+
+      drawRadarItem();
+      drawFictionItem();
+      drawChallengeItem();
+      renderFullEditionCatalog();
+      syncFreeInputs();
+      navigateToPage(state.currentPage || 0);
+    });
+  </script>
+</body>
+</html>
