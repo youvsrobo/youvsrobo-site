@@ -199,10 +199,10 @@
   <!-- Main Notebook Viewport -->
   <main class="w-full max-w-4xl lg:max-w-5xl flex-1 flex items-center justify-center relative my-1 px-1 sm:px-10 lg:px-12">
     <button onclick="prevPage()" aria-label="الصفحة السابقة" title="السابق" class="hidden sm:flex btn-cozy absolute -right-3 lg:-right-11 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-[#F9F4E8] hover:bg-white border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-lg font-bold">
-      &gt;
+      ❯
     </button>
     <button onclick="nextPage()" aria-label="الصفحة التالية" title="التالي" class="hidden sm:flex btn-cozy absolute -left-3 lg:-left-11 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-[#6E2835] hover:bg-[#571D28] border-2 border-[#D5AB63] text-[#FDF4E3] items-center justify-center text-lg font-bold">
-      &lt;
+      ❮
     </button>
 
     <div class="leather-frame w-full rounded-2xl sm:rounded-3xl relative p-1.5 sm:p-2.5">
@@ -214,15 +214,15 @@
   <footer class="w-full max-w-4xl lg:max-w-5xl mt-2 px-1 z-30">
     <div class="bg-[#2B170D]/90 backdrop-blur-md border border-[#8C6249]/50 rounded-2xl p-2 flex items-center justify-between gap-2 shadow-xl">
       <button onclick="prevPage()" class="btn-cozy bg-[#F9F4E8] text-[#4A2E20] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 shrink-0">
-        <span>❮</span>
         <span>السابق</span>
+        <span>❯</span>
       </button>
 
       <div id="pageStrip" class="flex items-center gap-1 overflow-x-auto py-1 px-1 no-scrollbar"></div>
 
       <button onclick="nextPage()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 shrink-0">
+        <span>❮</span>
         <span>التالي</span>
-        <span>❯</span>
       </button>
     </div>
   </footer>
@@ -1282,12 +1282,12 @@
     function renderPageHeader(numStr, titleStr) {
       return `
         <div class="flex items-center justify-between gap-2 mb-3 sm:mb-4" dir="rtl">
-          <button onclick="prevPage()" aria-label="الصفحة السابقة" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="السابق">&gt;</button>
+          <button onclick="prevPage()" aria-label="الصفحة السابقة" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-sm font-bold text-[#4A2E20]" title="السابق">❯</button>
           <div class="page-header-pill px-4 sm:px-6 py-1 rounded-full flex items-center gap-2">
             <span class="bg-[#D5AB63] text-[#3B1C10] text-xs font-extrabold px-2 py-0.5 rounded-full">${numStr}</span>
             <h2 class="font-extrabold text-sm sm:text-lg tracking-wide">${titleStr}</h2>
           </div>
-          <button onclick="nextPage()" aria-label="الصفحة التالية" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="التالي">&lt;</button>
+          <button onclick="nextPage()" aria-label="الصفحة التالية" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-sm font-bold text-[#4A2E20]" title="التالي">❮</button>
         </div>
       `;
     }
@@ -1763,132 +1763,109 @@
 
     function renderPage04() {
       const activeTask = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0] || null;
-      const activeId = activeTask ? activeTask.id : null;
-      const activeIdx = activeTask ? state.tasks.findIndex(t => t.id === activeId) : -1;
-      const tasksAbove = activeIdx >= 0 ? state.tasks.slice(0, activeIdx) : state.tasks;
-      const tasksBelow = activeIdx >= 0 ? state.tasks.slice(activeIdx + 1) : [];
-
-      const prog = getUnifiedProgressStats();
-      const subSteps = prog.activeSubSteps;
-      const doneCount = prog.doneActiveSub;
-      const pct = prog.activeSubPct;
+      const subSteps = activeTask ? getTaskSubSteps(activeTask.id) : [];
+      const doneCount = subSteps.filter(s => s.done).length;
+      const pct = subSteps.length ? Math.round((doneCount / subSteps.length) * 100) : 0;
       const isTaskTimerRunning = Boolean(taskInterval);
       const taskMinsVal = Math.max(1, Number(state.taskTimerDurationMins) || (activeTask ? activeTask.durationMinutes : 25) || 25);
 
       return `
-        <div class="notebook-page rounded-2xl p-3.5 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-2.5">
+        <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-3">
           ${renderBinderRings()}
           ${renderPageHeader('04', 'مهمتي الآن')}
 
-          <!-- Add new task bar with custom minutes -->
+          <!-- إضافة مهمة جديدة -->
           <form onsubmit="addNewTask(event)" class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2.5 flex flex-wrap items-center gap-2">
-            <span class="text-xs font-extrabold text-[#4E1D26] shrink-0">📦 جميع المهام:</span>
-            <input id="newTaskInput" type="text" placeholder="أضف مهمة جديدة..."
-              class="flex-1 min-w-[140px] bg-white/95 border border-[#CBB089] rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none" />
-            <div class="flex items-center gap-1 bg-white/95 border border-[#CBB089] rounded-xl px-2 py-1 text-xs font-bold text-[#4A2E20]">
-              <span>⏱</span>
-              <input id="newTaskMinutesInput" type="number" min="1" max="240" value="20"
-                class="w-12 text-center font-extrabold bg-transparent focus:outline-none" />
-              <span>دقيقة</span>
+            <input id="newTaskInput" type="text" placeholder="اكتب مهمتك الحالية..."
+              class="flex-1 min-w-[150px] bg-white border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold focus:outline-none" />
+            <div class="flex items-center gap-1 bg-white border border-[#CBB089] rounded-xl px-2 py-1 text-xs font-bold text-[#4A2E20]">
+              <input id="newTaskMinutesInput" type="number" min="1" max="240" value="25"
+                class="w-11 text-center font-extrabold bg-transparent focus:outline-none" />
+              <span>د</span>
             </div>
-            <button type="submit" class="btn-cozy bg-[#6E2835] text-white px-3.5 py-1.5 rounded-xl text-xs font-extrabold">+ أضف مهمة</button>
+            <button type="submit" class="btn-cozy bg-[#6E2835] text-white px-4 py-1.5 rounded-xl text-xs font-extrabold">+ إضافة</button>
           </form>
 
-          <!-- Tasks ABOVE Active Task -->
-          <div class="bg-[#F5EBD6]/80 border border-dashed border-[#CBB089] rounded-2xl p-2 space-y-1.5">
-            <div class="flex items-center justify-between px-1 text-[11px] font-bold text-[#6E4B35]">
-              <span>⬆️ مهام أعلى المهمة النشطة (${tasksAbove.length}) — اسحب أو انقر لتفعيلها</span>
-              <button type="button" onclick="requestNotificationPermissionNow()" class="text-[#4E1D26] underline font-extrabold">🔔 تفعيل الإشعارات والصوت</button>
-            </div>
-            ${tasksAbove.length
-              ? `<div class="space-y-1.5 max-h-28 overflow-y-auto">${tasksAbove.map(t => renderTaskQueueCard(t, false)).join('')}</div>`
-              : `<div class="text-center text-[11px] text-[#8C6E58] py-1">لا توجد مهام أعلى المهمة النشطة حالياً</div>`
-            }
-          </div>
-
-          <!-- ACTIVE TASK ZONE (Drop target + Sub-tasks + Independent Custom Timer) -->
-          <div id="activeTaskDropZone" data-active-drop="true"
-            class="bg-[#FFFDF8] border-2 border-[#6E2835] rounded-2xl p-3 sm:p-4 shadow-md space-y-3 transition-all">
-
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#D5AB63] pb-2">
+          <!-- المهمة النشطة + مؤقت بسيط -->
+          <div class="bg-[#FFFDF8] border-2 border-[#6E2835] rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5D3B5] pb-2">
               <div>
-                <span class="text-[11px] font-extrabold text-[#6E2835]">🎯 المهام النشطة (اسحب أي مهمة هنا أو فعّلها):</span>
-                <h3 class="font-extrabold text-sm sm:text-base text-[#3B2316]">
-                  ${activeTask ? escapeHtml(activeTask.text) : 'اختر أو اسحب مهمة لتصبح نشطة'}
-                </h3>
-              </div>
-              <span class="text-xs bg-[#647F5D] text-white px-2.5 py-1 rounded-full font-extrabold">إنجاز المهام الأصغر: ${pct}%</span>
-            </div>
-
-            <!-- Independent Task Timer with custom user minutes -->
-            <div class="bg-[#293D52] text-[#FDF4E3] rounded-2xl p-2.5 sm:p-3 border-2 border-[#C99B42] flex flex-wrap items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2">
-                <span class="text-xs text-[#E8C474] font-bold">⏱️ مؤقت المهمة:</span>
-                <span id="taskTimerDisplay" class="font-mono font-extrabold text-xl sm:text-2xl tracking-wider">${formatTime(state.taskTimerSecondsLeft)}</span>
+                <div class="text-[11px] font-bold text-[#6E2835]">المهمة الحالية</div>
+                <div class="font-extrabold text-sm sm:text-base text-[#3B2316]">
+                  ${activeTask ? escapeHtml(activeTask.text) : 'أضف مهمة لتبدأ'}
+                </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-1.5">
-                <label class="inline-flex items-center gap-1 bg-white/15 border border-[#E8C474]/60 rounded-xl px-2 py-1 text-xs font-bold">
-                  <span>المدة:</span>
-                  <input id="customTaskTimerInput" type="number" min="1" max="240" value="${taskMinsVal}"
-                    onchange="setTaskTimerMinutes(this.value, true)"
-                    class="w-12 bg-[#1A2736] text-[#F8E396] rounded px-1 py-0.5 text-center font-extrabold focus:outline-none" />
-                  <span>د</span>
-                </label>
-
+              <div class="flex items-center gap-2 bg-[#293D52] text-[#FDF4E3] px-3 py-1.5 rounded-xl border border-[#C99B42]">
+                <span id="taskTimerDisplay" class="font-mono font-extrabold text-base sm:text-lg">${formatTime(state.taskTimerSecondsLeft)}</span>
+                <input id="customTaskTimerInput" type="number" min="1" max="240" value="${taskMinsVal}"
+                  onchange="setTaskTimerMinutes(this.value, true)"
+                  class="w-11 bg-[#1A2736] text-[#F8E396] rounded px-1 py-0.5 text-center text-xs font-extrabold focus:outline-none" />
                 <button type="button" onclick="toggleTaskTimer()"
-                  class="btn-cozy bg-[#9E3343] hover:bg-[#B53B4D] text-white border border-[#F8E396] px-3.5 py-1 rounded-full text-xs font-extrabold">
-                  ${isTaskTimerRunning ? 'إيقاف ⏸' : 'بدء ▶'}
+                  class="btn-cozy bg-[#9E3343] text-white px-2.5 py-0.5 rounded-lg text-xs font-extrabold">
+                  ${isTaskTimerRunning ? 'إيقاف' : 'بدء'}
                 </button>
                 <button type="button" onclick="resetTaskTimer()"
-                  class="btn-cozy bg-[#EFE2C9] text-[#3B2316] px-2.5 py-1 rounded-full text-xs font-bold">
-                  ↺
-                </button>
+                  class="bg-[#EFE2C9] text-[#3B2316] px-2 py-0.5 rounded-lg text-xs font-bold">↺</button>
               </div>
             </div>
 
-            <!-- Sub-tasks (مهام أصغر مقسمة لكل مهمة) -->
+            <!-- خطوات صغيرة للمهمة الحالية -->
             <div class="space-y-1.5">
-              <div class="text-xs font-extrabold text-[#4E1D26]">🧩 تقسيم المهمة إلى مهام أصغر:</div>
+              <div class="flex items-center justify-between text-xs font-bold text-[#5C3A28]">
+                <span>خطوات صغيرة</span>
+                <span>${doneCount}/${subSteps.length} (${pct}%)</span>
+              </div>
               <div class="space-y-1.5 max-h-36 overflow-y-auto">
-                ${subSteps.length ? subSteps.map((step, idx) => `
+                ${activeTask && subSteps.length ? subSteps.map((step, idx) => `
                   <div class="flex items-center gap-2 bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl px-2.5 py-1.5">
-                    <span class="w-5 h-5 rounded-full bg-[#C99B42] text-white text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <span class="text-xs font-extrabold text-[#7A543C]">${idx + 1}.</span>
                     <input type="checkbox" ${step.done ? 'checked' : ''}
                       onchange="toggleSubTaskDone(${activeTask.id}, ${step.id})"
-                      class="w-4 h-4 accent-[#647F5D] cursor-pointer shrink-0" />
+                      class="w-4 h-4 accent-[#647F5D] cursor-pointer" />
                     <span class="text-xs flex-1 ${step.done ? 'line-through text-[#8C6E58]' : 'text-[#3D2618] font-bold'}">${escapeHtml(step.text)}</span>
                     <button type="button" onclick="deleteSubTask(${activeTask.id}, ${step.id})" class="text-xs text-[#9C7853] hover:text-red-700">✕</button>
                   </div>
-                `).join('') : `<div class="text-xs text-[#8C6E58] bg-[#F9F4E8] rounded-xl p-2 text-center">أضف مهام أصغر لتقسيم هذه المهمة</div>`}
+                `).join('') : `<div class="text-xs text-[#8C6E58] text-center py-2 bg-[#F9F4E8] rounded-xl">أضف خطوة صغيرة لتسهيل البداية</div>`}
               </div>
 
-              <form onsubmit="addSubTaskForActive(event)" class="flex gap-1.5 pt-1">
-                <input id="newSubTaskInput" type="text" placeholder="أضف مهمة أصغر تابعة لهذه المهمة..."
-                  class="flex-1 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none" />
-                <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">+ مهمة أصغر</button>
-              </form>
+              ${activeTask ? `
+                <form onsubmit="addSubTaskForActive(event)" class="flex gap-1.5 pt-1">
+                  <input id="newSubTaskInput" type="text" placeholder="أضف خطوة صغيرة..."
+                    class="flex-1 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs focus:outline-none" />
+                  <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ خطوة</button>
+                </form>
+              ` : ''}
             </div>
           </div>
 
-          <!-- Tasks BELOW Active Task -->
-          <div class="bg-[#F5EBD6]/80 border border-dashed border-[#CBB089] rounded-2xl p-2 space-y-1.5">
-            <div class="flex items-center justify-between px-1 text-[11px] font-bold text-[#6E4B35]">
-              <span>⬇️ مهام أسفل المهمة النشطة (${tasksBelow.length}) — اسحب أو انقر لتفعيلها</span>
-              <span>${pct}% مكتمل</span>
-            </div>
-            ${tasksBelow.length
-              ? `<div class="space-y-1.5 max-h-28 overflow-y-auto">${tasksBelow.map(t => renderTaskQueueCard(t, false)).join('')}</div>`
-              : `<div class="text-center text-[11px] text-[#8C6E58] py-1">لا توجد مهام أسفل المهمة النشطة حالياً</div>`
-            }
-          </div>
-
-          <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2 flex items-center gap-3">
-            <span class="text-xs font-bold text-[#4A2E20] shrink-0">تقدم المهمة الأصغر:</span>
-            <div class="flex-1 h-3 bg-[#D9C4A5] rounded-full overflow-hidden border border-[#B5976E]">
-              <div class="h-full bg-gradient-to-l from-[#647F5D] to-[#94AD8C] transition-all duration-300" style="width: ${pct}%"></div>
-            </div>
-            <button type="button" onclick="goToPage(3)" class="btn-cozy bg-[#4E1D26] text-[#FDF4E3] px-3 py-1 rounded-full text-xs font-bold shrink-0">غرفة التركيز 🪟</button>
+          <!-- قائمة المهام -->
+          <div class="bg-[#F5EBD6] border border-[#CBB089] rounded-2xl p-2.5 space-y-1.5">
+            <div class="text-xs font-extrabold text-[#4A2E20] px-1">المهام (${state.tasks.length})</div>
+            ${state.tasks.length ? `
+              <div class="space-y-1.5 max-h-36 overflow-y-auto">
+                ${state.tasks.map(t => {
+                  const isCur = activeTask && t.id === activeTask.id;
+                  return `
+                    <div onclick="activateTaskById(${t.id}, false)"
+                      class="${t.color} px-3 py-2 rounded-xl border flex items-center justify-between gap-2 cursor-pointer transition ${
+                        isCur ? 'ring-2 ring-[#4E1D26] border-[#4E1D26]' : 'border-black/15'
+                      }">
+                      <div class="flex items-center gap-2 flex-1 min-w-0">
+                        <input type="checkbox" ${t.done ? 'checked' : ''}
+                          onclick="event.stopPropagation(); toggleTaskDone(${t.id})"
+                          class="w-4 h-4 accent-[#4E1D26] cursor-pointer" />
+                        <span class="text-xs sm:text-sm font-bold text-[#3B2316] truncate ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.text)}</span>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation();">
+                        <span class="text-[11px] font-bold text-[#4A2E20]">${t.durationMinutes || 25} د</span>
+                        <button type="button" onclick="deleteTask(${t.id})" class="text-xs text-[#7A3B3B] hover:text-red-700 font-bold">✕</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `<div class="text-xs text-[#8C6E58] text-center py-2">لا توجد مهام بعد</div>`}
           </div>
         </div>
       `;
