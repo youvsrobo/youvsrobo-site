@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="دفتر التركيز" />
-  <title>دفتر استعادة التركيز — ١٦ صفحة PWA</title>
+  <title>دفتر استعادة التركيز — ١٦ صفحة</title>
 
   <!-- Arabic Typography: Tajawal & Amiri -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -164,7 +164,7 @@
     <div class="flex items-center gap-2 bg-[#4E1D26] border-2 border-[#D5AB63] text-[#FDF4E3] px-3 py-1 rounded-full shadow-lg">
       <h1 class="font-extrabold text-xs sm:text-sm tracking-wide">دفتر استعادة التركيز • زاهي | تفاصيل تزهو بك</h1>
       <span id="pwaStatusBadge" class="hidden sm:inline-flex items-center gap-1 bg-white/15 text-[#F8E396] text-[10px] font-bold px-2 py-0.5 rounded-full">
-        PWA جاهز
+        جاهز
       </span>
     </div>
 
@@ -197,16 +197,16 @@
   </header>
 
   <!-- Main Notebook Viewport -->
-  <main class="w-full max-w-4xl lg:max-w-5xl flex-1 flex items-center justify-center relative my-1 px-8 sm:px-10 lg:px-12">
-    <button onclick="nextPage()" aria-label="الصفحة التالية" title="التالي" class="flex btn-cozy absolute right-1 sm:-right-3 lg:-right-11 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#6E2835] hover:bg-[#571D28] border-2 border-[#D5AB63] text-[#FDF4E3] items-center justify-center text-base sm:text-lg font-bold">
-      &lt;
-    </button>
-    <button onclick="prevPage()" aria-label="الصفحة السابقة" title="السابق" class="flex btn-cozy absolute left-1 sm:-left-3 lg:-left-11 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F9F4E8] hover:bg-white border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-base sm:text-lg font-bold">
+  <main class="w-full max-w-4xl lg:max-w-5xl flex-1 flex items-center justify-center relative my-1 px-1 sm:px-10 lg:px-12">
+    <button onclick="prevPage()" aria-label="الصفحة السابقة" title="السابق" class="hidden sm:flex btn-cozy absolute -right-3 lg:-right-11 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-[#F9F4E8] hover:bg-white border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-lg font-bold">
       &gt;
     </button>
+    <button onclick="nextPage()" aria-label="الصفحة التالية" title="التالي" class="hidden sm:flex btn-cozy absolute -left-3 lg:-left-11 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-[#6E2835] hover:bg-[#571D28] border-2 border-[#D5AB63] text-[#FDF4E3] items-center justify-center text-lg font-bold">
+      &lt;
+    </button>
 
-    <div class="leather-frame w-full rounded-3xl relative">
-      <div id="notebookViewport" class="w-full min-h-[520px] sm:min-h-[560px] md:min-h-[580px] lg:min-h-[620px] rounded-2xl relative"></div>
+    <div class="leather-frame w-full rounded-2xl sm:rounded-3xl relative p-1.5 sm:p-2.5">
+      <div id="notebookViewport" class="w-full min-h-[500px] sm:min-h-[560px] md:min-h-[580px] lg:min-h-[620px] rounded-2xl relative"></div>
     </div>
   </main>
 
@@ -349,7 +349,7 @@
           const swUrl = URL.createObjectURL(swBlob);
           navigator.serviceWorker.register(swUrl).then(() => {
             const badge = document.getElementById('pwaStatusBadge');
-            if (badge) badge.textContent = 'PWA نشط';
+            if (badge) badge.textContent = 'نشط';
           }).catch(() => {});
         }
       } catch (err) {
@@ -362,7 +362,7 @@
       e.preventDefault();
       deferredInstallPrompt = e;
       const badge = document.getElementById('pwaStatusBadge');
-      if (badge) badge.textContent = 'قابل للتثبيت';
+      if (badge) badge.textContent = 'متاح للتثبيت';
     });
 
     async function installPWA() {
@@ -531,7 +531,7 @@
      * 3. STATE & FULL LOCALSTORAGE PERSISTENCE (Exact 16 Pages)
      *************************************************************************/
 
-    const STORAGE_KEY = 'focus_recovery_notebook_pwa_v16';
+    const STORAGE_KEY = 'focus_recovery_notebook_pwa_v17';
 
     // Exact 16-page sequence: Page 15 = لوحة التقدم, Page 16 = ظرف المكافأة
     const PAGES_META = [
@@ -630,38 +630,12 @@
         dedicationText: 'إلى نفسي العزيزة.. تذكري أن كل خطوة هادئة تقربك من صفاء ذهنك وإنجازك.',
         polaroidAvatar: '🏔️',
         polaroidPhotoDataUrl: '',
-        // Draggable/placeable stickers on pages/room
-        placedStickers: [
-          { id: 'stk-1', emoji: '🌿', xPct: 16, yPct: 18, pageId: 3 },
-          { id: 'stk-2', emoji: '☕', xPct: 82, yPct: 76, pageId: 3 }
-        ],
-        tasks: [
-          { id: 1, text: 'ترتيب المكتب وإغلاق التبويبات الزائدة', durationMinutes: 10, color: 'bg-[#F8E396]', done: false },
-          { id: 2, text: 'جلسة تركيز على أهم مهمة', durationMinutes: 25, color: 'bg-[#CDE2B8]', done: false },
-          { id: 3, text: 'مراجعة الملاحظات بهدوء', durationMinutes: 15, color: 'bg-[#F5C6CB]', done: false }
-        ],
-        selectedTaskId: 2,
-        subTasksByTaskId: {
-          1: [
-            { id: 101, text: 'إغلاق التبويبات غير الضرورية', done: true },
-            { id: 102, text: 'تجهيز دفتر ومكان هادئ', done: false }
-          ],
-          2: [
-            { id: 201, text: 'تحضير كوب دافئ وفتح الملف المطلوب', done: true },
-            { id: 202, text: 'البدء بأصغر خطوة مركزة', done: false },
-            { id: 203, text: 'إكمال المسودة الأولى دون مثالية', done: false }
-          ],
-          3: [
-            { id: 301, text: 'قراءة النقاط الأساسية بتركيز', done: false },
-            { id: 302, text: 'تحديد الخطوة التالية', done: false }
-          ]
-        },
-        microSteps: [
-          { id: 1, text: 'تحضير كوب دافئ وفتح الملف المطلوب', done: true },
-          { id: 2, text: 'البدء بأصغر خطوة لمدة ٥ دقائق', done: false },
-          { id: 3, text: 'إكمال المسودة الأولى دون مثالية', done: false }
-        ],
-        taskTimerTaskId: 2,
+        placedStickers: [],
+        tasks: [],
+        selectedTaskId: null,
+        subTasksByTaskId: {},
+        microSteps: [],
+        taskTimerTaskId: null,
         taskTimerDurationMins: 25,
         taskTimerSecondsLeft: 25 * 60,
         distractions: [
@@ -675,37 +649,33 @@
         timerDuration: 25,
         timerSecondsLeft: 25 * 60,
         sessionNote: '',
-        sessionsCompleted: 1,
+        sessionsCompleted: 0,
         weeklyNotes: {
-          'الأحد': 'بداية أسبوع هادئة',
-          'الإثنين': 'جلسة تركيز صباحية',
+          'الأحد': '',
+          'الإثنين': '',
           'الثلاثاء': '',
-          'الأربعاء': 'مراجعة منتصف الأسبوع',
+          'الأربعاء': '',
           'الخميس': '',
-          'الجمعة': 'استراحة وتجديد طاقة',
-          'السبت': 'تخطيط لطيف للأسبوع'
+          'الجمعة': '',
+          'السبت': ''
         },
         priorities: [
-          { text: 'إنجاز المهمة الأساسية', done: true },
-          { text: 'تقليل تصفح الجوال', done: false },
-          { text: 'نوم مبكر ومريح', done: false }
+          { text: '', done: false },
+          { text: '', done: false },
+          { text: '', done: false }
         ],
         plannerNote: '',
-        // Mood & weather selection menus (no static labels, no focus scale)
         mindWeatherChoice: 'وضوح الذهن',
         moodChoice: 'هدوء متوازن',
-        energyLevel: 4,
+        energyLevel: 0,
         todayMemories: '',
-        dailyGoalText: 'إنهاء الخطوة الأهم بهدوء دون تشتت',
+        dailyGoalText: '',
         dailyBlocks: [
-          { id: 1, slot: 'الصباح', plan: 'مهمة التركيز الأولى (٢٥ دقيقة)', done: true },
-          { id: 2, slot: 'الظهيرة', plan: 'مراجعة الخطوات وتفريغ المشتتات', done: false },
-          { id: 3, slot: 'المساء', plan: 'تلخيص الإنجاز وأخذ استراحة مريحة', done: false }
+          { id: 1, slot: 'الصباح', plan: '', done: false },
+          { id: 2, slot: 'الظهيرة', plan: '', done: false },
+          { id: 3, slot: 'المساء', plan: '', done: false }
         ],
-        microWins: [
-          { id: 1, text: 'بدأت بالخطوة الأولى دون تأجيل طويل', done: true },
-          { id: 2, text: 'أغلقت الإشعارات أثناء العمل', done: false }
-        ],
+        microWins: [],
         breakDeckIndex: 0,
         breakSecondsLeft: 300,
         openWhenLetters: [
@@ -723,7 +693,7 @@
         excuseIndex: 0,
         gentleReplyIndex: 0,
         focusMilestones: [
-          { id: 'm1', label: 'تحديد مهمة واحدة واضحة وتقليل المشتتات', done: true },
+          { id: 'm1', label: 'تحديد مهمة واحدة واضحة وتقليل المشتتات', done: false },
           { id: 'm2', label: 'إتمام جلستي تركيز مركزتين اليوم', done: false },
           { id: 'm3', label: 'مراجعة حالة العقل وأخذ استراحة مريحة', done: false }
         ],
@@ -735,7 +705,63 @@
       };
     }
 
-    let state = loadState();
+    const BUYER_SESSION_FLAG = STORAGE_KEY + '_active_buyer_session';
+
+    function isExplicitResumeRequested() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        if (params.get('resume') === '1' || params.get('keep') === '1') return true;
+        if (window.location.hash && window.location.hash.includes('resume')) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function purgeLegacyNotebookStorage() {
+      try {
+        const keysToRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('focus_recovery_notebook') || k.startsWith('zahi_'))) {
+            keysToRemove.push(k);
+          }
+        }
+        keysToRemove.forEach((k) => localStorage.removeItem(k));
+      } catch (e) {}
+    }
+
+    function initCleanBuyerState() {
+      // Fresh buyer / first visit in browser or new device always starts with a clean empty notebook
+      const hasSessionFlag = (() => {
+        try {
+          return sessionStorage.getItem(BUYER_SESSION_FLAG) === '1';
+        } catch (e) {
+          return false;
+        }
+      })();
+
+      if (!hasSessionFlag && !isExplicitResumeRequested()) {
+        purgeLegacyNotebookStorage();
+        try {
+          sessionStorage.setItem(BUYER_SESSION_FLAG, '1');
+        } catch (e) {}
+        const fresh = createInitialState();
+        saveStateToKey(STORAGE_KEY, fresh);
+        return fresh;
+      }
+
+      try {
+        sessionStorage.setItem(BUYER_SESSION_FLAG, '1');
+      } catch (e) {}
+      return loadState();
+    }
+
+    function saveStateToKey(key, obj) {
+      try {
+        localStorage.setItem(key, JSON.stringify(obj));
+      } catch (e) {}
+    }
+
+    let state = initCleanBuyerState();
 
     function loadState() {
       const base = createInitialState();
@@ -762,8 +788,8 @@
         if (!Array.isArray(merged.placedStickers)) {
           merged.placedStickers = base.placedStickers;
         }
-        if (!Array.isArray(merged.tasks) || merged.tasks.length === 0) {
-          merged.tasks = base.tasks;
+        if (!Array.isArray(merged.tasks)) {
+          merged.tasks = [];
         } else {
           merged.tasks = merged.tasks.map((t, idx) => ({
             id: t.id || (idx + 1),
@@ -1089,8 +1115,8 @@
 
     document.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-      if (e.key === 'ArrowLeft') nextPage();
-      if (e.key === 'ArrowRight') prevPage();
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
     });
 
     let swipeStartX = 0, swipeStartY = 0;
@@ -1106,7 +1132,7 @@
       const dy = e.changedTouches[0].screenY - swipeStartY;
       swipeStartX = 0;
       if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.55) {
-        if (dx > 0) nextPage();
+        if (dx < 0) nextPage();
         else prevPage();
       }
     }, { passive: true });
@@ -1255,13 +1281,13 @@
 
     function renderPageHeader(numStr, titleStr) {
       return `
-        <div class="flex items-center justify-between gap-2 mb-3 sm:mb-4">
-          <button onclick="prevPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="السابق">&gt;</button>
+        <div class="flex items-center justify-between gap-2 mb-3 sm:mb-4" dir="rtl">
+          <button onclick="prevPage()" aria-label="الصفحة السابقة" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="السابق">&gt;</button>
           <div class="page-header-pill px-4 sm:px-6 py-1 rounded-full flex items-center gap-2">
             <span class="bg-[#D5AB63] text-[#3B1C10] text-xs font-extrabold px-2 py-0.5 rounded-full">${numStr}</span>
             <h2 class="font-extrabold text-sm sm:text-lg tracking-wide">${titleStr}</h2>
           </div>
-          <button onclick="nextPage()" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="التالي">&lt;</button>
+          <button onclick="nextPage()" aria-label="الصفحة التالية" class="w-8 h-8 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-xs font-bold text-[#4A2E20]" title="التالي">&lt;</button>
         </div>
       `;
     }
@@ -1685,6 +1711,56 @@
       `;
     }
 
+        function getUnifiedProgressStats() {
+      const doneTasks = state.tasks.filter(t => t.done).length;
+      const totalTasks = state.tasks.length;
+      const tasksPct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      const activeTask = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0] || null;
+      const activeSubSteps = activeTask ? getTaskSubSteps(activeTask.id) : [];
+      const doneActiveSub = activeSubSteps.filter(s => s.done).length;
+      const activeSubPct = activeSubSteps.length ? Math.round((doneActiveSub / activeSubSteps.length) * 100) : 0;
+
+      const doneBlocks = state.dailyBlocks.filter(b => b.done).length;
+      const totalBlocks = state.dailyBlocks.length;
+      const dailyBlocksPct = totalBlocks ? Math.round((doneBlocks / totalBlocks) * 100) : 0;
+
+      const doneHabits = state.bingoStamps.filter(Boolean).length;
+      const habitsPct = Math.round((doneHabits / 9) * 100);
+
+      const doneMilestones = state.focusMilestones.filter(m => m.done).length;
+      const totalMilestones = state.focusMilestones.length;
+      const milestonesPct = totalMilestones ? Math.round((doneMilestones / totalMilestones) * 100) : 0;
+
+      const activeDimensions = [];
+      if (totalTasks > 0) activeDimensions.push(tasksPct);
+      if (doneBlocks > 0) activeDimensions.push(dailyBlocksPct);
+      if (doneHabits > 0) activeDimensions.push(habitsPct);
+      if (doneMilestones > 0) activeDimensions.push(milestonesPct);
+
+      const overallPct = activeDimensions.length
+        ? Math.round(activeDimensions.reduce((acc, v) => acc + v, 0) / activeDimensions.length)
+        : 0;
+
+      return {
+        doneTasks,
+        totalTasks,
+        tasksPct,
+        activeSubSteps,
+        doneActiveSub,
+        activeSubPct,
+        doneBlocks,
+        totalBlocks,
+        dailyBlocksPct,
+        doneHabits,
+        habitsPct,
+        doneMilestones,
+        totalMilestones,
+        milestonesPct,
+        overallPct
+      };
+    }
+
     function renderPage04() {
       const activeTask = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0] || null;
       const activeId = activeTask ? activeTask.id : null;
@@ -1692,9 +1768,10 @@
       const tasksAbove = activeIdx >= 0 ? state.tasks.slice(0, activeIdx) : state.tasks;
       const tasksBelow = activeIdx >= 0 ? state.tasks.slice(activeIdx + 1) : [];
 
-      const subSteps = activeTask ? getTaskSubSteps(activeTask.id) : [];
-      const doneCount = subSteps.filter(s => s.done).length;
-      const pct = subSteps.length ? Math.round((doneCount / subSteps.length) * 100) : 0;
+      const prog = getUnifiedProgressStats();
+      const subSteps = prog.activeSubSteps;
+      const doneCount = prog.doneActiveSub;
+      const pct = prog.activeSubPct;
       const isTaskTimerRunning = Boolean(taskInterval);
       const taskMinsVal = Math.max(1, Number(state.taskTimerDurationMins) || (activeTask ? activeTask.durationMinutes : 25) || 25);
 
@@ -2378,8 +2455,9 @@
 
     /* ---------------- PAGE 09: البلانر اليومي وخطوات الإنجاز ---------------- */
     function renderPage09() {
-      const doneBlocks = state.dailyBlocks.filter(b => b.done).length;
-      const pct = state.dailyBlocks.length ? Math.round((doneBlocks / state.dailyBlocks.length) * 100) : 0;
+      const prog = getUnifiedProgressStats();
+      const doneBlocks = prog.doneBlocks;
+      const pct = prog.dailyBlocksPct;
 
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
@@ -2436,12 +2514,12 @@
             </div>
           </div>
 
-          <div class="mt-3 bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2.5 flex items-center gap-3">
-            <span class="text-xs font-bold text-[#4A2E20] shrink-0">شريط اليوم:</span>
-            <div class="flex-1 h-3 bg-[#D9C4A5] rounded-full overflow-hidden">
+          <div class="mt-3 bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2.5 flex flex-wrap items-center gap-2.5">
+            <span class="text-xs font-bold text-[#4A2E20] shrink-0">شريط اليوم (${pct}%) • التقدم العام (${prog.overallPct}%):</span>
+            <div class="flex-1 min-w-[100px] h-3 bg-[#D9C4A5] rounded-full overflow-hidden">
               <div class="h-full bg-[#647F5D] transition-all duration-300" style="width:${pct}%"></div>
             </div>
-            <button onclick="goToPage(15)" class="btn-cozy bg-[#6E2835] text-white px-3 py-1 rounded-full text-xs font-bold shrink-0">لوحة التقدم 🌿</button>
+            <button onclick="goToPage(15)" class="btn-cozy bg-[#6E2835] text-white px-3 py-1 rounded-full text-xs font-bold shrink-0">لوحة التقدم (${prog.overallPct}%) 🌿</button>
           </div>
         </div>
       `;
@@ -3000,18 +3078,7 @@
 
     /* ---------------- PAGE 15: لوحة التقدم (Page 15 — Progress Board Right Before Finale) ---------------- */
     function renderPage15() {
-      const doneTasks = state.tasks.filter(t => t.done).length;
-      const totalTasks = state.tasks.length || 1;
-      const tasksPct = Math.round((doneTasks / totalTasks) * 100);
-
-      const doneHabits = state.bingoStamps.filter(Boolean).length;
-      const habitsPct = Math.round((doneHabits / 9) * 100);
-
-      const doneMilestones = state.focusMilestones.filter(m => m.done).length;
-      const totalMilestones = state.focusMilestones.length || 1;
-      const milestonesPct = Math.round((doneMilestones / totalMilestones) * 100);
-
-      const overallPct = Math.round((tasksPct + habitsPct + milestonesPct) / 3);
+      const prog = getUnifiedProgressStats();
 
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
@@ -3019,39 +3086,48 @@
           ${renderPageHeader('15', 'لوحة التقدم')}
 
           <div class="bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-3 mb-2.5 flex items-center justify-between gap-3 shadow-sm">
-            <div class="text-xs sm:text-sm font-extrabold text-[#4E1D26] shrink-0">🌿 مؤشر التقدم الإجمالي:</div>
+            <div class="text-xs sm:text-sm font-extrabold text-[#4E1D26] shrink-0">🌿 مؤشر التقدم العام الموحّد:</div>
             <div class="flex-1 h-3.5 bg-[#EFE2C9] rounded-full overflow-hidden border border-[#CBB089]">
-              <div class="h-full bg-gradient-to-l from-[#647F5D] to-[#C99B42] transition-all duration-300" style="width:${overallPct}%"></div>
+              <div class="h-full bg-gradient-to-l from-[#647F5D] to-[#C99B42] transition-all duration-300" style="width:${prog.overallPct}%"></div>
             </div>
-            <span class="text-xs sm:text-sm font-black text-[#4E1D26] shrink-0">${overallPct}%</span>
+            <span class="text-xs sm:text-sm font-black text-[#4E1D26] shrink-0">${prog.overallPct}%</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-auto">
-            <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 text-center shadow-sm flex flex-col justify-between">
-              <div class="text-xs font-extrabold text-[#4E1D26]">📌 المهام المنجزة</div>
-              <div class="text-2xl font-extrabold text-[#3D2618] my-1">${doneTasks}/${totalTasks} (${tasksPct}%)</div>
-              <div class="w-full h-2.5 bg-[#EFE2C9] rounded-full overflow-hidden mb-2">
-                <div class="h-full bg-[#647F5D] transition-all" style="width:${tasksPct}%"></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-auto">
+            <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 text-center shadow-sm flex flex-col justify-between">
+              <div class="text-xs font-extrabold text-[#4E1D26]">📌 المهام (ص٠٤)</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-[#3D2618] my-1">${prog.doneTasks}/${prog.totalTasks} (${prog.tasksPct}%)</div>
+              <div class="w-full h-2 bg-[#EFE2C9] rounded-full overflow-hidden mb-1.5">
+                <div class="h-full bg-[#647F5D] transition-all" style="width:${prog.tasksPct}%"></div>
               </div>
               <span class="text-[11px] text-[#7A543C]">جلسات التركيز: ${state.sessionsCompleted}</span>
             </div>
 
-            <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 text-center shadow-sm flex flex-col justify-between">
-              <div class="text-xs font-extrabold text-[#4E1D26]">🎯 عادات ثلاثة متجاورة</div>
-              <div class="text-2xl font-extrabold text-[#4E1D26] my-1">${doneHabits}/9 (${habitsPct}%)</div>
-              <div class="w-full h-2.5 bg-[#EFE2C9] rounded-full overflow-hidden mb-2">
-                <div class="h-full bg-[#C99B42] transition-all" style="width:${habitsPct}%"></div>
+            <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 text-center shadow-sm flex flex-col justify-between">
+              <div class="text-xs font-extrabold text-[#4E1D26]">✅ فترات اليوم (ص٠٩)</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-[#3D2618] my-1">${prog.doneBlocks}/${prog.totalBlocks} (${prog.dailyBlocksPct}%)</div>
+              <div class="w-full h-2 bg-[#EFE2C9] rounded-full overflow-hidden mb-1.5">
+                <div class="h-full bg-[#647F5D] transition-all" style="width:${prog.dailyBlocksPct}%"></div>
+              </div>
+              <span class="text-[11px] text-[#7A543C]">البلانر اليومي</span>
+            </div>
+
+            <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 text-center shadow-sm flex flex-col justify-between">
+              <div class="text-xs font-extrabold text-[#4E1D26]">🎯 ثلاثة متجاورة (ص١٢)</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-[#4E1D26] my-1">${prog.doneHabits}/9 (${prog.habitsPct}%)</div>
+              <div class="w-full h-2 bg-[#EFE2C9] rounded-full overflow-hidden mb-1.5">
+                <div class="h-full bg-[#C99B42] transition-all" style="width:${prog.habitsPct}%"></div>
               </div>
               <span class="text-[11px] text-[#7A543C]">حالة العقل: ${escapeHtml(state.mindWeatherChoice)}</span>
             </div>
 
-            <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 text-center shadow-sm flex flex-col justify-between">
-              <div class="text-xs font-extrabold text-[#4E1D26]">🌿 المحطات المحققة</div>
-              <div class="text-2xl font-extrabold text-[#647F5D] my-1">${doneMilestones}/${totalMilestones} (${milestonesPct}%)</div>
-              <div class="w-full h-2.5 bg-[#EFE2C9] rounded-full overflow-hidden mb-2">
-                <div class="h-full bg-[#647F5D] transition-all" style="width:${milestonesPct}%"></div>
+            <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 text-center shadow-sm flex flex-col justify-between">
+              <div class="text-xs font-extrabold text-[#4E1D26]">🌿 المحطات (ص١٥)</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-[#647F5D] my-1">${prog.doneMilestones}/${prog.totalMilestones} (${prog.milestonesPct}%)</div>
+              <div class="w-full h-2 bg-[#EFE2C9] rounded-full overflow-hidden mb-1.5">
+                <div class="h-full bg-[#647F5D] transition-all" style="width:${prog.milestonesPct}%"></div>
               </div>
-              <button onclick="resetProgressBoard()" class="text-[11px] font-bold text-[#6E2835] underline">إعادة ضبط لوحة التقدم</button>
+              <button onclick="resetProgressBoard()" class="text-[11px] font-bold text-[#6E2835] underline">إعادة ضبط المحطات</button>
             </div>
           </div>
 
@@ -3363,16 +3439,19 @@
     function exportNotebookBackup() {
       playSound('click');
       try {
-        var keys = Object.keys(localStorage);
-        var savedData = {};
-        for (var i = 0; i < keys.length; i++) {
-          savedData[keys[i]] = localStorage.getItem(keys[i]);
-        }
-        var blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data: savedData }, null, 2)], { type: 'application/json' });
+        saveState();
+        var payload = {
+          app: 'focus-recovery-notebook',
+          version: 17,
+          exportedAt: new Date().toISOString(),
+          storageKey: STORAGE_KEY,
+          state: state
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         var url = URL.createObjectURL(blob);
         var link = document.createElement('a');
         link.href = url;
-        link.download = 'focus-notebook-backup.json';
+        link.download = 'focus-notebook-backup-' + new Date().toISOString().slice(0, 10) + '.json';
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -3391,18 +3470,33 @@
       reader.onload = function(e) {
         try {
           var parsed = JSON.parse(e.target.result);
-          var data = parsed && parsed.data ? parsed.data : parsed;
-          if (data && typeof data === 'object') {
-            Object.keys(data).forEach(function(k) {
-              if (data[k] !== null && data[k] !== undefined) {
-                localStorage.setItem(k, String(data[k]));
-              }
-            });
-            showToast('📂 تمت استعادة النسخة الاحتياطية بنجاح');
-            setTimeout(function() { location.reload(); }, 450);
+          var incomingState = null;
+
+          if (parsed && parsed.state && typeof parsed.state === 'object') {
+            incomingState = parsed.state;
+          } else if (parsed && parsed.data && typeof parsed.data === 'object') {
+            var rawStr = parsed.data[STORAGE_KEY] || parsed.data['focus_recovery_notebook_pwa_v16'] || Object.values(parsed.data)[0];
+            incomingState = typeof rawStr === 'string' ? JSON.parse(rawStr) : rawStr;
+          } else if (parsed && typeof parsed === 'object' && ('currentPage' in parsed || 'tasks' in parsed)) {
+            incomingState = parsed;
           }
+
+          if (!incomingState || typeof incomingState !== 'object') {
+            throw new Error('Invalid backup format');
+          }
+
+          if (focusInterval) { clearInterval(focusInterval); focusInterval = null; focusLastTickMs = 0; }
+          if (taskInterval) { clearInterval(taskInterval); taskInterval = null; taskLastTickMs = 0; }
+          if (breakInterval) { clearInterval(breakInterval); breakInterval = null; breakLastTickMs = 0; }
+
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(incomingState));
+          state = loadState();
+          saveState();
+          renderCurrentPage();
+          updateNavStrip();
+          showToast('📂 تمت استعادة النسخة الاحتياطية وتحديث الصفحات بنجاح');
         } catch (err) {
-          showToast('ملف النسخة الاحتياطية غير صالح');
+          showToast('ملف النسخة الاحتياطية غير صالح أو تالف');
         }
         event.target.value = '';
       };
@@ -3426,8 +3520,9 @@
     }
 
     function performFullReset() {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      purgeLegacyNotebookStorage();
       if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
+      if (taskInterval) { clearInterval(taskInterval); taskInterval = null; }
       if (breakInterval) { clearInterval(breakInterval); breakInterval = null; }
       state = createInitialState();
       saveState();
