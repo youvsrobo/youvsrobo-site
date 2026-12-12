@@ -315,31 +315,42 @@
         const isLocalFile = window.location.protocol === 'file:' || window.location.href.startsWith('blob:');
         if ('serviceWorker' in navigator && window.isSecureContext && !isLocalFile) {
           const swScript = [
-            "const CACHE_NAME = 'focus-recovery-notebook-pwa-v20';",
+            "const CACHE_NAME = 'zahi-focus-notebook-pwa-v22';",
             "self.addEventListener('install', (event) => {",
             "  event.waitUntil(",
-            "    caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href])).catch(() => {})",
+            "    caches.open(CACHE_NAME).then((cache) => {",
+            "      const appUrl = new URL('./', self.registration.scope).href;",
+            "      return cache.addAll([appUrl]).catch(() => {});",
+            "    })",
             "  );",
             "  self.skipWaiting();",
             "});",
             "self.addEventListener('activate', (event) => {",
             "  event.waitUntil(",
-            "    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).catch(() => {})",
+            "    caches.keys().then((keys) => Promise.all(",
+            "      keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))",
+            "    )).catch(() => {})",
             "  );",
             "  self.clients.claim();",
             "});",
             "self.addEventListener('fetch', (event) => {",
             "  if (event.request.method !== 'GET') return;",
+            "  const reqUrl = new URL(event.request.url);",
+            "  if (reqUrl.origin !== self.location.origin) return;",
             "  event.respondWith(",
             "    caches.match(event.request).then((cached) => {",
-            "      if (cached) return cached;",
-            "      return fetch(event.request).then((response) => {",
+            "      const networkFetch = fetch(event.request).then((response) => {",
             "        if (response && response.status === 200 && response.type === 'basic') {",
             "          const clone = response.clone();",
             "          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});",
             "        }",
             "        return response;",
-            "      }).catch(() => cached);",
+            "      }).catch(() => {",
+            "        if (cached) return cached;",
+            "        const fallbackUrl = new URL('./', self.registration.scope).href;",
+            "        return caches.match(fallbackUrl);",
+            "      });",
+            "      return cached || networkFetch;",
             "    })",
             "  );",
             "});"
@@ -347,7 +358,7 @@
 
           const swBlob = new Blob([swScript], { type: 'application/javascript' });
           const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).then(() => {
+          navigator.serviceWorker.register(swUrl, { scope: './' }).then(() => {
             const badge = document.getElementById('pwaStatusBadge');
             if (badge) badge.textContent = 'نشط';
           }).catch(() => {});
@@ -378,7 +389,7 @@
       openModal(`
         <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex justify-between items-center border-b-2 border-[#D5AB63]">
           <h3 class="font-bold text-base">📲 تثبيت التطبيق على الجهاز</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
         </div>
         <div class="p-5 space-y-3 text-xs sm:text-sm text-[#3D2618] leading-relaxed">
           ${!isHttps ? `
@@ -386,10 +397,10 @@
               💡 للحصول على تجربة تثبيت PWA كاملة وتلقائية على الجوال والكمبيوتر، يُنصح بفتح الملف عبر رابط استضافة <strong>HTTPS</strong>.
             </div>
           ` : ''}
-          <p>• <strong>آيفون (Safari):</strong> اضغط زر <strong>المشاركة</strong> ⬆️ ثم اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</p>
+          <p>• <strong>آيفون وآيباد (Safari):</strong> اضغط زر <strong>المشاركة</strong> ⬆️ ثم اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</p>
           <p>• <strong>أندرويد وكمبيوتر (Chrome / Edge):</strong> افتح قائمة المتصفح (⋮ أو ⋯) واختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</p>
           <div class="text-left pt-2">
-            <button onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full font-bold">حسناً ✨</button>
+            <button type="button" onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full font-bold">حسناً ✨</button>
           </div>
         </div>
       `);
@@ -398,7 +409,6 @@
     /*************************************************************************
      * 2. AUDIO & COMPLETION ALERTS
      *************************************************************************/
-    let currentAmbient = null;
     let audioCtx = null;
 
     function getAudioContext() {
@@ -457,8 +467,6 @@
       } catch (e) {}
     }
 
-    function toggleAmbient(_mode) {}
-
     function triggerCompletionAlert(title, body) {
       playSound('complete');
       showToast('🔔 ' + title + ' — ' + body);
@@ -466,14 +474,14 @@
       openModal(`
         <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
           <h3 class="font-extrabold text-base sm:text-lg">🔔 ${escapeHtml(title)}</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
         </div>
         <div class="p-5 text-center space-y-3">
           <div class="text-4xl">✅🔔</div>
           <p class="text-sm font-bold text-[#3D2618] leading-relaxed">${escapeHtml(body)}</p>
           <div class="flex justify-center gap-2 pt-1">
-            <button onclick="playSound('complete')" class="btn-cozy bg-[#EFE2C9] text-[#4A2E20] px-4 py-1.5 rounded-full text-xs font-bold">🔊 إعادة الصوت</button>
-            <button onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full text-xs font-bold">حسناً ✨</button>
+            <button type="button" onclick="playSound('complete')" class="btn-cozy bg-[#EFE2C9] text-[#4A2E20] px-4 py-1.5 rounded-full text-xs font-bold">🔊 إعادة الصوت</button>
+            <button type="button" onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full text-xs font-bold">حسناً ✨</button>
           </div>
         </div>
       `);
@@ -496,7 +504,7 @@
     /*************************************************************************
      * 3. STATE & FULL LOCALSTORAGE PERSISTENCE (Exact 16 Pages)
      *************************************************************************/
-    const STORAGE_KEY = 'focus_recovery_notebook_pwa_v20';
+    const STORAGE_KEY = 'focus_recovery_notebook_pwa_v21';
     const WEEK_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
     const PAGES_META = [
@@ -1188,22 +1196,6 @@
       renderCurrentPage();
     }
 
-    function resetSubStepTimer(taskId, subId) {
-      playSound('click');
-      const steps = getTaskSubSteps(taskId);
-      const step = steps.find(s => s.id === subId);
-      if (!step) return;
-      if (activeSubStepKey === `${taskId}:${subId}`) {
-        clearInterval(subStepInterval);
-        subStepInterval = null;
-        activeSubStepKey = null;
-        subStepLastTickMs = 0;
-      }
-      step.secondsLeft = getSubStepDurationMins(step) * 60;
-      saveState();
-      renderCurrentPage();
-    }
-
     function activateTaskById(taskId, fromSelection = false) {
       const task = state.tasks.find(t => t.id === taskId);
       if (!task) return;
@@ -1307,7 +1299,7 @@
       const strip = document.getElementById('pageStrip');
       if (!strip) return;
       strip.innerHTML = PAGES_META.map(p => `
-        <button onclick="goToPage(${p.id})"
+        <button type="button" onclick="goToPage(${p.id})"
           class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
             p.id === state.currentPage
               ? 'bg-[#E8C474] text-[#3B1C10] scale-105 shadow'
@@ -1321,6 +1313,12 @@
     }
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const idxM = document.getElementById('indexModal');
+        const cstM = document.getElementById('customModal');
+        if (cstM && !cstM.classList.contains('hidden')) { closeModal(); return; }
+        if (idxM && !idxM.classList.contains('hidden')) { toggleIndexModal(); return; }
+      }
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
       if (e.key === 'ArrowLeft') nextPage();
       if (e.key === 'ArrowRight') prevPage();
@@ -1563,7 +1561,7 @@
 
                 <div class="flex flex-col gap-2 my-3">
                   ${quickTabs.map(t => `
-                    <button onclick="goToPage(${t.page})"
+                    <button type="button" onclick="goToPage(${t.page})"
                       style="background-color: ${t.bg};"
                       class="btn-cozy w-full py-1.5 px-2 rounded-xl border border-[#4A2E20]/40 text-right flex items-center justify-between gap-1 hover:brightness-105 transition">
                       <span class="text-[11px] sm:text-xs font-extrabold text-[#3B1E12] truncate">${t.label}</span>
@@ -1605,14 +1603,14 @@
                   <p class="text-xs text-[#6E4B35] mb-3.5 leading-relaxed">
                     ١٦ صفحة تفاعلية للتخطيط الهادئ، مؤقت التركيز، وتفريغ المشتتات
                   </p>
-                  <button onclick="goToPage(2)" class="btn-cozy bg-[#6E2835] hover:bg-[#571D28] text-[#FDF4E3] border border-[#D5AB63] px-6 py-2 rounded-full text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
+                  <button type="button" onclick="goToPage(2)" class="btn-cozy bg-[#6E2835] hover:bg-[#571D28] text-[#FDF4E3] border border-[#D5AB63] px-6 py-2 rounded-full text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
                     <span>افتح الدفتر</span>
                     <span dir="ltr">&lt;</span>
                   </button>
                 </div>
 
                 <div class="flex items-end justify-between pt-2 px-1 z-10">
-                  <button onclick="toggleIndexModal()" class="text-xs font-bold text-[#6E2835] hover:underline">
+                  <button type="button" onclick="toggleIndexModal()" class="text-xs font-bold text-[#6E2835] hover:underline">
                     استعراض الفهرس 📑
                   </button>
                   <div class="flex items-center gap-1.5 bg-[#EFE2C9] border border-[#C99B42] px-3 py-1 rounded-full shadow-sm animate-float">
@@ -1660,7 +1658,7 @@
 
               <div class="flex flex-wrap justify-center gap-1 mt-3 bg-[#EFE2C9] p-1.5 rounded-2xl border border-[#D4BC98]">
                 ${avatars.map(av => `
-                  <button onclick="state.polaroidAvatar='${av}'; state.polaroidPhotoDataUrl=''; saveState(); playSound('click'); renderCurrentPage();"
+                  <button type="button" onclick="state.polaroidAvatar='${av}'; state.polaroidPhotoDataUrl=''; saveState(); playSound('click'); renderCurrentPage();"
                     class="w-7 h-7 rounded-lg flex items-center justify-center text-base hover:bg-white ${!state.polaroidPhotoDataUrl && state.polaroidAvatar === av ? 'bg-white ring-2 ring-[#6E2835]' : ''}">
                     ${av}
                   </button>
@@ -1682,7 +1680,7 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                <button onclick="openDedicationModal()" class="sm:col-span-7 btn-cozy bg-gradient-to-br from-[#F2C6CE] to-[#E09FA9] border-2 border-[#B87B84] rounded-2xl p-4 flex items-center justify-between text-right">
+                <button type="button" onclick="openDedicationModal()" class="sm:col-span-7 btn-cozy bg-gradient-to-br from-[#F2C6CE] to-[#E09FA9] border-2 border-[#B87B84] rounded-2xl p-4 flex items-center justify-between text-right">
                   <div>
                     <div class="font-extrabold text-[#4E1D26] text-base">رسالة لنفسي 💌</div>
                     <div class="text-xs text-[#632934] mt-0.5">اضغط لفتح الظرف وكتابة رسالتك التشجيعية</div>
@@ -1729,13 +1727,13 @@
       openModal(`
         <div class="bg-[#6E2835] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
           <h3 class="font-bold text-base sm:text-lg">💌 رسالتي التشجيعية الخاصة</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
         </div>
         <div class="p-5 space-y-3">
           <textarea id="dedicationInput" rows="4" class="w-full bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 text-sm leading-relaxed focus:outline-none">${escapeHtml(state.dedicationText)}</textarea>
           <div class="flex justify-end gap-2">
-            <button onclick="closeModal()" class="px-4 py-1.5 rounded-full bg-[#EFE2C9] text-xs font-bold">إغلاق</button>
-            <button onclick="state.dedicationText=document.getElementById('dedicationInput').value; saveState(); closeModal(); showToast('تم حفظ رسالتك الخاصة 💌');" class="btn-cozy px-5 py-1.5 rounded-full bg-[#647F5D] text-white text-xs font-bold">حفظ الرسالة</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-1.5 rounded-full bg-[#EFE2C9] text-xs font-bold">إغلاق</button>
+            <button type="button" onclick="state.dedicationText=document.getElementById('dedicationInput').value; saveState(); closeModal(); showToast('تم حفظ رسالتك الخاصة 💌');" class="btn-cozy px-5 py-1.5 rounded-full bg-[#647F5D] text-white text-xs font-bold">حفظ الرسالة</button>
           </div>
         </div>
       `);
@@ -1832,10 +1830,10 @@
                     onchange="applyCustomRoomTimerMinutes(this.value)"
                     class="w-12 bg-[#1A2736] text-[#F8E396] border border-[#D5AB63]/60 rounded-lg px-1 py-0.5 text-center text-xs font-extrabold focus:outline-none" />
                   <span class="text-[10px] text-[#F4DFB6]">د</span>
-                  <button onclick="toggleFocusTimer()" class="btn-cozy bg-[#9E3343] text-white px-3 py-1 rounded-full text-xs font-bold">
+                  <button type="button" onclick="toggleFocusTimer()" class="btn-cozy bg-[#9E3343] text-white px-3 py-1 rounded-full text-xs font-bold">
                     ${isRunning ? 'إيقاف ⏸' : 'تشغيل ▶'}
                   </button>
-                  <button onclick="goToPage(7, { autoStartFocusTimer: true })" class="btn-cozy bg-[#F8E396] text-[#3B1C10] px-3 py-1 rounded-full text-xs font-extrabold">
+                  <button type="button" onclick="goToPage(7, { autoStartFocusTimer: true })" class="btn-cozy bg-[#F8E396] text-[#3B1C10] px-3 py-1 rounded-full text-xs font-extrabold">
                     فتح المؤقت الكامل <span dir="ltr">&lt;</span>
                   </button>
                 </div>
@@ -2547,7 +2545,7 @@
               <div class="col-span-full bg-[#E4EEDC] border-2 border-[#8AA87D] rounded-2xl p-5 text-center flex flex-col items-center justify-center">
                 <div class="text-3xl mb-1">🌿✨</div>
                 <div class="font-extrabold text-[#354A30] text-sm">تم تفريغ جميع المشتتات.</div>
-                <button onclick="restoreDistractions()" class="mt-2 text-xs text-[#6E2835] underline font-bold">إعادة المشتتات للأعلى ↺</button>
+                <button type="button" onclick="restoreDistractions()" class="mt-2 text-xs text-[#6E2835] underline font-bold">إعادة المشتتات للأعلى ↺</button>
               </div>
             ` : activeItems.map(item => `
               <div data-draggable="true" data-distraction-id="${item.id}" data-icon="${item.icon}"
@@ -2555,8 +2553,8 @@
                 <div class="text-3xl mb-1 pointer-events-none">${item.icon}</div>
                 <div class="text-xs font-extrabold text-[#4A2E20] mb-2 pointer-events-none">${item.label}</div>
                 <div class="flex gap-1 w-full">
-                  <button onclick="stowDistraction('${item.id}', 'dismiss')" class="flex-1 bg-[#EFE2C9] hover:bg-[#E0CEAE] text-[#4A2E20] rounded-lg py-1 text-[10px] font-bold">تجاهل</button>
-                  <button onclick="stowDistraction('${item.id}', 'later')" class="flex-1 bg-[#F8E396] hover:bg-[#F0D675] text-[#4A2E20] rounded-lg py-1 text-[10px] font-bold">لاحقاً</button>
+                  <button type="button" onclick="stowDistraction('${item.id}', 'dismiss')" class="flex-1 bg-[#EFE2C9] hover:bg-[#E0CEAE] text-[#4A2E20] rounded-lg py-1 text-[10px] font-bold">تجاهل</button>
+                  <button type="button" onclick="stowDistraction('${item.id}', 'later')" class="flex-1 bg-[#F8E396] hover:bg-[#F0D675] text-[#4A2E20] rounded-lg py-1 text-[10px] font-bold">لاحقاً</button>
                 </div>
               </div>
             `).join('')}
@@ -2572,7 +2570,7 @@
               <div class="w-16 h-2 bg-[#D5AB63] rounded-full mx-auto my-2"></div>
               <div class="flex justify-between items-center text-[11px] text-[#F4DFB6]">
                 <span>مشتتات مستبعدة الآن</span>
-                <button onclick="restoreDistractions()" class="underline hover:text-white">استعادة ↺</button>
+                <button type="button" onclick="restoreDistractions()" class="underline hover:text-white">استعادة ↺</button>
               </div>
             </div>
 
@@ -2618,40 +2616,68 @@
         const id = card.getAttribute('data-distraction-id');
         const icon = card.getAttribute('data-icon');
 
-        card.addEventListener('mousedown', (e) => {
-          if (e.target.closest('button')) return;
-          e.preventDefault();
+        const beginDragAt = (clientX, clientY, e) => {
+          if (e && e.cancelable) e.preventDefault();
           let active = true;
+          let lastX = clientX;
+          let lastY = clientY;
           ghost.textContent = icon;
-          ghost.style.left = e.clientX + 'px';
-          ghost.style.top = e.clientY + 'px';
+          ghost.style.left = clientX + 'px';
+          ghost.style.top = clientY + 'px';
           ghost.classList.remove('hidden');
 
-          const onMove = (ev) => {
+          const onMoveCoord = (mx, my, me) => {
             if (!active) return;
-            ghost.style.left = ev.clientX + 'px';
-            ghost.style.top = ev.clientY + 'px';
+            if (me && me.cancelable) me.preventDefault();
+            lastX = mx;
+            lastY = my;
+            ghost.style.left = mx + 'px';
+            ghost.style.top = my + 'px';
           };
 
-          const onUp = (ev) => {
+          const onMouseMove = (ev) => onMoveCoord(ev.clientX, ev.clientY, ev);
+          const onTouchMove = (ev) => {
+            if (ev.touches && ev.touches[0]) onMoveCoord(ev.touches[0].clientX, ev.touches[0].clientY, ev);
+          };
+
+          const finishAt = (fx, fy) => {
             if (!active) return;
             active = false;
             ghost.classList.add('hidden');
-            window.removeEventListener('mousemove', onMove);
-            window.removeEventListener('mouseup', onUp);
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onMouseUp);
+            window.removeEventListener('touchmove', onTouchMove);
+            window.removeEventListener('touchend', onTouchEnd);
 
             [dzDismiss, dzLater].forEach(dz => {
               if (!dz) return;
               const r = dz.getBoundingClientRect();
-              if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+              if (fx >= r.left && fx <= r.right && fy >= r.top && fy <= r.bottom) {
                 stowDistraction(id, dz.getAttribute('data-drop-target'));
               }
             });
           };
 
-          window.addEventListener('mousemove', onMove);
-          window.addEventListener('mouseup', onUp);
+          const onMouseUp = (ev) => finishAt(ev.clientX, ev.clientY);
+          const onTouchEnd = () => finishAt(lastX, lastY);
+
+          window.addEventListener('mousemove', onMouseMove);
+          window.addEventListener('mouseup', onMouseUp);
+          window.addEventListener('touchmove', onTouchMove, { passive: false });
+          window.addEventListener('touchend', onTouchEnd);
+        };
+
+        card.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button')) return;
+          beginDragAt(e.clientX, e.clientY, e);
         });
+
+        card.addEventListener('touchstart', (e) => {
+          if (e.target.closest('button')) return;
+          if (e.touches && e.touches[0]) {
+            beginDragAt(e.touches[0].clientX, e.touches[0].clientY, e);
+          }
+        }, { passive: false });
       });
     }
 
@@ -2673,7 +2699,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-center my-auto">
             <div class="md:col-span-3 flex flex-wrap md:flex-col justify-center gap-2">
               ${[10, 15, 25, 45].map(m => `
-                <button onclick="setTimerPreset(${m})"
+                <button type="button" onclick="setTimerPreset(${m})"
                   class="btn-cozy w-14 h-14 rounded-full border-2 font-extrabold text-sm flex flex-col items-center justify-center mx-auto ${
                     state.timerDuration === m
                       ? 'bg-[#6E2835] text-[#FDF4E3] border-[#D5AB63] scale-105'
@@ -2694,7 +2720,7 @@
                 </div>
               </div>
 
-              <button onclick="openBreathingModal()" class="btn-cozy bg-[#F2C6CE] hover:bg-[#E8B2BC] border-2 border-[#B57384] text-[#4E1D26] px-3 py-2 rounded-2xl text-xs font-extrabold flex flex-col items-center justify-center mx-auto">
+              <button type="button" onclick="openBreathingModal()" class="btn-cozy bg-[#F2C6CE] hover:bg-[#E8B2BC] border-2 border-[#B57384] text-[#4E1D26] px-3 py-2 rounded-2xl text-xs font-extrabold flex flex-col items-center justify-center mx-auto">
                 <span class="text-lg">🪷</span>
                 <span>تنفس</span>
               </button>
@@ -2708,10 +2734,10 @@
                 </div>
 
                 <div class="flex items-center gap-3 mt-4">
-                  <button onclick="toggleFocusTimer()" class="btn-cozy w-12 h-12 rounded-full bg-[#9E3343] hover:bg-[#B53B4D] border-2 border-[#F4DFB6] text-white flex items-center justify-center text-lg shadow-lg">
+                  <button type="button" onclick="toggleFocusTimer()" class="btn-cozy w-12 h-12 rounded-full bg-[#9E3343] hover:bg-[#B53B4D] border-2 border-[#F4DFB6] text-white flex items-center justify-center text-lg shadow-lg">
                     ${isRunning ? '⏸' : '▶'}
                   </button>
-                  <button onclick="resetFocusTimer()" title="إعادة ضبط" class="btn-cozy w-10 h-10 rounded-full bg-[#EFE2C9] text-[#3B2316] font-bold flex items-center justify-center text-sm">
+                  <button type="button" onclick="resetFocusTimer()" title="إعادة ضبط" class="btn-cozy w-10 h-10 rounded-full bg-[#EFE2C9] text-[#3B2316] font-bold flex items-center justify-center text-sm">
                     ↺
                   </button>
                 </div>
@@ -2747,7 +2773,7 @@
       openModal(`
         <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
           <h3 class="font-bold text-base sm:text-lg">🪷 تمرين التنفس الهادئ</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
         </div>
         <div class="p-6 text-center space-y-4">
           <div class="flex justify-center gap-2 text-xs font-extrabold text-[#6E2835]">
@@ -2760,7 +2786,7 @@
               🪷
             </div>
           </div>
-          <button onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-6 py-2 rounded-full text-sm font-bold">أشعر بهدوء الآن ✨</button>
+          <button type="button" onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-6 py-2 rounded-full text-sm font-bold">أشعر بهدوء الآن ✨</button>
         </div>
       `);
     }
@@ -2909,13 +2935,13 @@
             <div class="md:col-span-5 flex flex-col items-center gap-3">
               <div class="grid grid-cols-3 gap-2 w-full">
                 ${[1, 2, 3].map(() => `
-                  <button onclick="shuffleBreakCards()" class="btn-cozy h-28 rounded-xl bg-[#5A222D] border-2 border-[#D5AB63] flex items-center justify-center text-2xl text-[#E8C474] shadow">
+                  <button type="button" onclick="shuffleBreakCards()" class="btn-cozy h-28 rounded-xl bg-[#5A222D] border-2 border-[#D5AB63] flex items-center justify-center text-2xl text-[#E8C474] shadow">
                     🌿
                   </button>
                 `).join('')}
               </div>
 
-              <button onclick="shuffleBreakCards()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-5 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2">
+              <button type="button" onclick="shuffleBreakCards()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-5 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2">
                 <span>🔀</span>
                 <span>سحب بطاقات جديدة</span>
               </button>
@@ -2927,7 +2953,7 @@
               <span id="breakTimerDisplay" class="bg-[#2C3E50] text-[#F8E192] px-3.5 py-1 rounded-full font-mono font-extrabold text-base">
                 ${formatTime(state.breakSecondsLeft)}
               </span>
-              <button onclick="toggleBreakTimer()" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-full text-xs font-bold">
+              <button type="button" onclick="toggleBreakTimer()" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-full text-xs font-bold">
                 ${isBreakRunning ? 'إيقاف مؤقت ⏸' : 'ابدأ الاستراحة 05:00 ▶'}
               </button>
             </div>
@@ -2967,12 +2993,12 @@
             ${state.openWhenLetters.map((item, idx) => `
               <div class="relative bg-gradient-to-b ${colors[idx % colors.length]} border-2 border-[#A88A76] rounded-2xl p-3 flex flex-col items-center justify-between min-h-[120px] shadow-sm">
                 ${item.isCustom ? `
-                  <button onclick="deleteCustomOpenWhen('${item.id}')" title="حذف الرسالة"
+                  <button type="button" onclick="deleteCustomOpenWhen('${item.id}')" title="حذف الرسالة"
                     class="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-white/85 hover:bg-white text-[#6E2835] text-xs font-bold flex items-center justify-center">
                     ✕
                   </button>
                 ` : ''}
-                <button onclick="openWhenLetterByIndex(${idx})" class="w-full flex-1 flex flex-col items-center justify-between text-center">
+                <button type="button" onclick="openWhenLetterByIndex(${idx})" class="w-full flex-1 flex flex-col items-center justify-between text-center">
                   <div class="bg-[#FFFDF8]/95 px-2.5 py-0.5 rounded-full text-xs font-extrabold text-[#4A2E20] shadow-sm">
                     ${escapeHtml(item.trigger)}
                   </div>
@@ -3010,14 +3036,14 @@
       openModal(`
         <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
           <h3 class="font-bold text-base sm:text-lg">✉️ ${escapeHtml(item.trigger)}</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
+          <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
         </div>
         <div class="p-5 space-y-3">
           <div class="bg-[#FFFDF8] border border-[#D6BE9C] rounded-2xl p-4 font-serif text-lg leading-relaxed text-[#3D2314]">
             "${escapeHtml(item.message)}"
           </div>
           <div class="flex justify-end">
-            <button onclick="closeModal()" class="btn-cozy px-5 py-1.5 rounded-full bg-[#647F5D] text-white text-xs font-bold">إغلاق ✨</button>
+            <button type="button" onclick="closeModal()" class="btn-cozy px-5 py-1.5 rounded-full bg-[#647F5D] text-white text-xs font-bold">إغلاق ✨</button>
           </div>
         </div>
       `);
@@ -3095,7 +3121,7 @@
                   const stampedColor = state.bingoStamps[idx];
                   const isWinCell = winningLine && winningLine.includes(idx);
                   return `
-                    <button onclick="stampHabitCell(${idx})"
+                    <button type="button" onclick="stampHabitCell(${idx})"
                       class="rounded-xl p-2.5 border-2 flex flex-col items-center justify-center text-center transition relative min-h-[82px] ${
                         isWinCell
                           ? 'bg-[#FFF5D6] border-[#C99B42] ring-2 ring-[#6E2835] scale-105 shadow-md'
@@ -3120,7 +3146,7 @@
                 <div class="text-xs font-extrabold text-[#4A2E20] mb-2">🖋️ ألوان الحبر الأربعة:</div>
                 <div class="grid grid-cols-2 gap-2">
                   ${inkColors.map(ink => `
-                    <button onclick="state.selectedInkColor='${ink.hex}'; saveState(); playSound('click'); renderCurrentPage();"
+                    <button type="button" onclick="state.selectedInkColor='${ink.hex}'; saveState(); playSound('click'); renderCurrentPage();"
                       class="p-2 rounded-xl border-2 flex items-center justify-center gap-1.5 text-xs font-bold transition ${
                         state.selectedInkColor === ink.hex ? 'border-[#3B2316] bg-[#F8E396] scale-105' : 'border-[#E0CCB0] bg-[#F9F4E8]'
                       }">
@@ -3131,7 +3157,7 @@
                 </div>
               </div>
 
-              <button onclick="resetBingoStamps()" class="btn-cozy bg-[#EFE2C9] hover:bg-[#E2CFAF] border-2 border-[#B99668] text-[#4A2E20] py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold">
+              <button type="button" onclick="resetBingoStamps()" class="btn-cozy bg-[#EFE2C9] hover:bg-[#E2CFAF] border-2 border-[#B99668] text-[#4A2E20] py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold">
                 ↺ إعادة الضبط
               </button>
             </div>
@@ -3148,7 +3174,7 @@
                   ? `🎉 تم الكشف التلقائي عن المكافأة: ${escapeHtml(activeRewardText)}`
                   : `🔒 مكافأة متغيرة (تُكشف تلقائياً عند إتمام ٣ متجاورة): ${escapeHtml(activeRewardText)}`}
               </div>
-              <button onclick="cycleBingoReward()" class="btn-cozy bg-[#FFFDF8] hover:bg-white border border-[#B99668] text-[#4E1D26] px-3 py-1 rounded-full text-xs font-bold shrink-0">
+              <button type="button" onclick="cycleBingoReward()" class="btn-cozy bg-[#FFFDF8] hover:bg-white border border-[#B99668] text-[#4E1D26] px-3 py-1 rounded-full text-xs font-bold shrink-0">
                 🎲 تغيير المكافأة
               </button>
             </div>
@@ -3159,7 +3185,7 @@
                 oninput="state.bingoCustomReward=this.value; saveState();"
                 class="flex-1 bg-white/90 border border-[#CBB089] rounded-xl px-2.5 py-1 text-xs focus:outline-none" />
               ${state.bingoCustomReward ? `
-                <button onclick="state.bingoCustomReward=''; saveState(); renderCurrentPage();" class="text-xs font-bold text-[#6E2835] underline">مسح</button>
+                <button type="button" onclick="state.bingoCustomReward=''; saveState(); renderCurrentPage();" class="text-xs font-bold text-[#6E2835] underline">مسح</button>
               ` : ''}
             </div>
           </div>
@@ -3203,7 +3229,7 @@
         openModal(`
           <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
             <h3 class="font-extrabold text-base">🏆 كشف تلقائي لمكافأة ثلاثة متجاورة!</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
           </div>
           <div class="p-5 text-center space-y-3">
             <div class="text-3xl">🎉✨</div>
@@ -3211,7 +3237,7 @@
             <div class="bg-[#E3EEDB] border-2 border-[#647F5D] rounded-2xl p-3.5 font-extrabold text-sm text-[#2B4026]">
               ${escapeHtml(rewardTxt)}
             </div>
-            <button onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-6 py-2 rounded-full text-xs font-bold">رائع، أواصل بهدوء ✨</button>
+            <button type="button" onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-6 py-2 rounded-full text-xs font-bold">رائع، أواصل بهدوء ✨</button>
           </div>
         `);
       }
@@ -3246,7 +3272,7 @@
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-bold text-[#5C3A28] ml-1">لون القلم:</span>
                 ${colors.map(c => `
-                  <button onclick="state.scribbleColor='${c}'; saveState(); renderCurrentPage();"
+                  <button type="button" onclick="state.scribbleColor='${c}'; saveState(); renderCurrentPage();"
                     style="background:${c}"
                     class="w-7 h-7 rounded-full border-2 ${state.scribbleColor === c ? 'border-white ring-2 ring-[#3B2316] scale-110' : 'border-transparent'}"></button>
                 `).join('')}
@@ -3255,7 +3281,7 @@
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-bold text-[#5C3A28] ml-1">السمك:</span>
                 ${[2, 5, 11].map(sz => `
-                  <button onclick="state.scribbleSize=${sz}; saveState(); renderCurrentPage();"
+                  <button type="button" onclick="state.scribbleSize=${sz}; saveState(); renderCurrentPage();"
                     class="px-2.5 py-1 rounded-lg text-xs font-bold ${state.scribbleSize === sz ? 'bg-[#4E1D26] text-white' : 'bg-white/80'}">
                     ${sz === 2 ? 'رفيع' : sz === 5 ? 'متوسط' : 'عريض'}
                   </button>
@@ -3266,7 +3292,7 @@
             <div class="bg-gradient-to-b from-[#69635C] to-[#423E39] border-2 border-[#292623] rounded-2xl p-3 text-center text-white shadow-xl">
               <div class="flex items-center justify-between max-w-md mx-auto gap-3">
                 <span class="font-extrabold text-xs sm:text-sm">🗑️ آلة تمزيق الورق</span>
-                <button onclick="shredScribblePaper()" class="btn-cozy bg-[#B83B4C] hover:bg-[#9E2D3C] text-white px-5 py-2 rounded-full text-xs font-extrabold">
+                <button type="button" onclick="shredScribblePaper()" class="btn-cozy bg-[#B83B4C] hover:bg-[#9E2D3C] text-white px-5 py-2 rounded-full text-xs font-extrabold">
                   ⚡ تمزيق الورقة الآن
                 </button>
               </div>
@@ -3386,10 +3412,10 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-              <button onclick="cycleExcuseScenario()" class="btn-cozy bg-[#B83B4C] hover:bg-[#9C2B3B] text-white border-2 border-[#F8E396] px-5 py-2 rounded-full font-extrabold text-xs sm:text-sm">
+              <button type="button" onclick="cycleExcuseScenario()" class="btn-cozy bg-[#B83B4C] hover:bg-[#9C2B3B] text-white border-2 border-[#F8E396] px-5 py-2 rounded-full font-extrabold text-xs sm:text-sm">
                 🎰 عذر واضح آخر
               </button>
-              <button onclick="cycleGentleReply()" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4E1D26] border border-[#D5AB63] px-4 py-2 rounded-full font-extrabold text-xs sm:text-sm">
+              <button type="button" onclick="cycleGentleReply()" class="btn-cozy bg-[#F9F4E8] hover:bg-white text-[#4E1D26] border border-[#D5AB63] px-4 py-2 rounded-full font-extrabold text-xs sm:text-sm">
                 💬 رد لطيف متغير
               </button>
             </div>
@@ -3400,7 +3426,7 @@
             <div class="font-extrabold text-xs sm:text-sm text-[#3D2618] leading-relaxed">
               ${escapeHtml(activeReply)}
             </div>
-            <button onclick="goToPage(5)" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full text-xs font-bold">
+            <button type="button" onclick="goToPage(5)" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full text-xs font-bold">
               تجاوز العذر وابدأ الآن <span dir="ltr">&lt;</span>
             </button>
           </div>
@@ -3475,14 +3501,14 @@
               <div class="w-full h-2 bg-[#EFE2C9] rounded-full overflow-hidden mb-1.5">
                 <div class="h-full bg-[#647F5D] transition-all" style="width:${prog.milestonesPct}%"></div>
               </div>
-              <button onclick="resetProgressBoard()" class="text-[11px] font-bold text-[#6E2835] underline">إعادة ضبط المحطات</button>
+              <button type="button" onclick="resetProgressBoard()" class="text-[11px] font-bold text-[#6E2835] underline">إعادة ضبط المحطات</button>
             </div>
           </div>
 
           <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-4 mt-3 shadow-sm">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs sm:text-sm font-extrabold text-[#4E1D26]">✨ محطات استعادة التركيز</span>
-              <button onclick="goToPage(16)" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] px-3.5 py-1 rounded-full text-xs font-bold">
+              <button type="button" onclick="goToPage(16)" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] px-3.5 py-1 rounded-full text-xs font-bold">
                 ظرف المكافأة ١٦ 🏆
               </button>
             </div>
@@ -3562,7 +3588,7 @@
             <div class="md:col-span-6 flex flex-col items-center gap-2.5">
               <div class="flex items-center justify-between w-full max-w-sm">
                 <span class="text-xs font-extrabold text-[#4E1D26]">🎁 ${escapeHtml(reward.title)}</span>
-                <button onclick="cycleOutroReward()" class="btn-cozy bg-[#EFE2C9] hover:bg-white border border-[#B99668] text-[#4E1D26] px-3 py-1 rounded-full text-xs font-bold">
+                <button type="button" onclick="cycleOutroReward()" class="btn-cozy bg-[#EFE2C9] hover:bg-white border border-[#B99668] text-[#4E1D26] px-3 py-1 rounded-full text-xs font-bold">
                   🎲 مكافأة متغيرة أخرى
                 </button>
               </div>
@@ -3584,12 +3610,12 @@
                 ${milestonesReady ? `
                   <div class="text-2xl">🎁✨</div>
                   <div id="outroGiftDisplay" class="font-extrabold text-xs sm:text-sm text-[#4E1D26] mt-1 px-2">${escapeHtml(reward.gift)}</div>
-                  <button onclick="state.giftScratched=false; saveState(); renderCurrentPage();" class="text-[11px] text-[#6E2835] underline mt-1">إعادة تغطية للكشط</button>
+                  <button type="button" onclick="state.giftScratched=false; saveState(); renderCurrentPage();" class="text-[11px] text-[#6E2835] underline mt-1">إعادة تغطية للكشط</button>
                   ${!state.giftScratched ? `<canvas id="scratchCanvas" class="absolute inset-0 w-full h-full touch-none cursor-pointer"></canvas>` : ''}
                 ` : `
                   <div class="text-2xl">🔒</div>
                   <div class="font-extrabold text-xs sm:text-sm text-[#4E1D26] mt-1 px-2">بطاقة الكشط والمكافأة مقفلة حتى إتمام المحطات الثلاث (${doneM}/${totalM})</div>
-                  <button onclick="goToPage(15)" class="mt-2 bg-[#EFE2C9] text-[#4E1D26] border border-[#CBB089] px-3 py-1 rounded-full text-[11px] font-bold">إكمال المحطات في ص١٥</button>
+                  <button type="button" onclick="goToPage(15)" class="mt-2 bg-[#EFE2C9] text-[#4E1D26] border border-[#CBB089] px-3 py-1 rounded-full text-[11px] font-bold">إكمال المحطات في ص١٥</button>
                 `}
               </div>
             </div>
@@ -3616,14 +3642,14 @@
 
                 <div class="flex flex-wrap justify-center gap-2 pt-1">
                   ${milestonesReady ? `
-                    <button onclick="openRewardEnvelope()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-4 py-1.5 rounded-full text-xs font-bold">
+                    <button type="button" onclick="openRewardEnvelope()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-4 py-1.5 rounded-full text-xs font-bold">
                       ${state.envelopeOpened ? '✉️ تم فتح الظرف' : '✉️ افتح ظرف المكافأة'}
                     </button>
-                    <button onclick="downloadCertificatePNG()" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-full text-xs font-bold">
+                    <button type="button" onclick="downloadCertificatePNG()" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-full text-xs font-bold">
                       🖼️ حفظ الشهادة PNG
                     </button>
                   ` : `
-                    <button onclick="goToPage(15)" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-full text-xs font-bold">
+                    <button type="button" onclick="goToPage(15)" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-full text-xs font-bold">
                       الانتقال إلى لوحة التقدم (ص١٥) 🌿
                     </button>
                   `}
@@ -3644,7 +3670,7 @@
                     <div class="text-[10px] text-[#6E4B35]">© جميع حقوق النشر محفوظة — زاهي | تفاصيل تزهو بك</div>
                   </div>
                 </div>
-                <button onclick="goToPage(1)" class="text-xs font-extrabold text-[#6E2835] underline shrink-0">الغلاف</button>
+                <button type="button" onclick="goToPage(1)" class="text-xs font-extrabold text-[#6E2835] underline shrink-0">الغلاف</button>
               </div>
             </div>
           </div>
@@ -3743,7 +3769,7 @@
           <div class="bg-[#F8E6BE] border-2 border-[#C99B42] rounded-2xl p-3 font-extrabold text-[#4E1D26]">
             ${escapeHtml(reward.voucher)}
           </div>
-          <button onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-6 py-2 rounded-full text-sm font-bold">شكراً لك ✨</button>
+          <button type="button" onclick="closeModal()" class="btn-cozy bg-[#647F5D] text-white px-6 py-2 rounded-full text-sm font-bold">شكراً لك ✨</button>
         </div>
       `);
     }
@@ -3824,7 +3850,7 @@
       if (modal.classList.contains('hidden')) {
         const grid = document.getElementById('indexGrid');
         grid.innerHTML = PAGES_META.map(p => `
-          <button onclick="goToPage(${p.id}); toggleIndexModal();"
+          <button type="button" onclick="goToPage(${p.id}); toggleIndexModal();"
             class="p-3 rounded-2xl border-2 text-right flex items-center gap-2.5 transition ${
               p.id === state.currentPage
                 ? 'bg-[#6E2835] text-[#FDF4E3] border-[#D5AB63]'
@@ -3867,7 +3893,7 @@
         saveState();
         var payload = {
           app: 'focus-recovery-notebook',
-          version: 20,
+          version: 21,
           exportedAt: new Date().toISOString(),
           storageKey: STORAGE_KEY,
           state: state
@@ -3900,7 +3926,7 @@
           if (parsed && parsed.state && typeof parsed.state === 'object') {
             incomingState = parsed.state;
           } else if (parsed && parsed.data && typeof parsed.data === 'object') {
-            var rawStr = parsed.data[STORAGE_KEY] || parsed.data['focus_recovery_notebook_pwa_v19'] || Object.values(parsed.data)[0];
+            var rawStr = parsed.data[STORAGE_KEY] || parsed.data['focus_recovery_notebook_pwa_v20'] || parsed.data['focus_recovery_notebook_pwa_v19'] || Object.values(parsed.data)[0];
             incomingState = typeof rawStr === 'string' ? JSON.parse(rawStr) : rawStr;
           } else if (parsed && typeof parsed === 'object' && ('currentPage' in parsed || 'tasks' in parsed)) {
             incomingState = parsed;
@@ -3937,8 +3963,8 @@
             هل تريد مسح جميع المدخلات والبيانات المحفوظة وإعادة الدفتر إلى حالته الأصلية النظيفة؟
           </p>
           <div class="flex justify-end gap-2">
-            <button onclick="closeModal()" class="px-4 py-2 rounded-full bg-[#EFE2C9] text-xs font-bold">إلغاء</button>
-            <button onclick="performFullReset()" class="px-4 py-2 rounded-full bg-[#B83B4C] text-white text-xs font-bold">نعم، إعادة ضبط شاملة</button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-full bg-[#EFE2C9] text-xs font-bold">إلغاء</button>
+            <button type="button" onclick="performFullReset()" class="px-4 py-2 rounded-full bg-[#B83B4C] text-white text-xs font-bold">نعم، إعادة ضبط شاملة</button>
           </div>
         </div>
       `);
