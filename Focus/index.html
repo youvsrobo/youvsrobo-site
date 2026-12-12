@@ -511,11 +511,11 @@
       { id: 1,  num: '01', title: 'الغلاف', icon: '📕' },
       { id: 2,  num: '02', title: 'هذه النسخة تخص', icon: '🪪' },
       { id: 3,  num: '03', title: 'غرفة التركيز', icon: '🪟' },
-      { id: 4,  num: '04', title: 'البلانر اليومي', icon: '📅' },
-      { id: 5,  num: '05', title: 'مهمتي الآن', icon: '📌' },
-      { id: 6,  num: '06', title: 'درج المشتتات', icon: '🗄️' },
-      { id: 7,  num: '07', title: 'مؤقت التركيز', icon: '⏱️' },
-      { id: 8,  num: '08', title: 'البلانر الأسبوعي', icon: '🗓️' },
+      { id: 4,  num: '04', title: 'البلانر الأسبوعي', icon: '🗓️' },
+      { id: 5,  num: '05', title: 'البلانر اليومي', icon: '📅' },
+      { id: 6,  num: '06', title: 'مهمتي الآن', icon: '📌' },
+      { id: 7,  num: '07', title: 'درج المشتتات', icon: '🗄️' },
+      { id: 8,  num: '08', title: 'مؤقت التركيز', icon: '⏱️' },
       { id: 9,  num: '09', title: 'حالة العقل اليوم', icon: '🌤️' },
       { id: 10, num: '10', title: 'بطاقات الاستراحة', icon: '🃏' },
       { id: 11, num: '11', title: 'افتح عندما', icon: '✉️' },
@@ -1276,7 +1276,7 @@
         markRestTaken();
       }
       saveState();
-      if (options.autoStartFocusTimer && target === 7) {
+      if (options.autoStartFocusTimer && target === 8) {
         startFocusTimerIfIdle();
       }
       renderCurrentPage();
@@ -1507,11 +1507,11 @@
         case 1:  html = renderPage01(); break;
         case 2:  html = renderPage02(); break;
         case 3:  html = renderPage03(); break;
-        case 4:  html = renderPage04DailyPlanner(); break;
-        case 5:  html = renderPage05MyTaskNow(); break;
-        case 6:  html = renderPage06Distractions(); break;
-        case 7:  html = renderPage07FocusTimer(); break;
-        case 8:  html = renderPage08WeeklyPlanner(); break;
+        case 4:  html = renderPage08WeeklyPlanner(); break;
+        case 5:  html = renderPage04DailyPlanner(); break;
+        case 6:  html = renderPage05MyTaskNow(); break;
+        case 7:  html = renderPage06Distractions(); break;
+        case 8:  html = renderPage07FocusTimer(); break;
         case 9:  html = renderPage09MindState(); break;
         case 10: html = renderPage10(); break;
         case 11: html = renderPage11(); break;
@@ -1526,7 +1526,7 @@
       vp.innerHTML = html;
 
       if (p === 3) initStickerDragging('#focusRoomStage');
-      if (p === 6) initDistractionDragDrop();
+      if (p === 7) initDistractionDragDrop();
       if (p === 13) initScribbleCanvas();
       if (p === 16 && areAllMilestonesCompleted() && !state.giftScratched) initScratchCardCanvas();
     }
@@ -1534,9 +1534,9 @@
     /* ---------------- PAGE 01: الغلاف ---------------- */
     function renderPage01() {
       const quickTabs = [
-        { page: 8,  num: '08', label: 'البلانر الأسبوعي', bg: '#E3D2F2' },
-        { page: 4,  num: '04', label: 'البلانر اليومي', bg: '#F8E396' },
-        { page: 5,  num: '05', label: 'مهمتي الآن', bg: '#CDE2B8' },
+        { page: 4,  num: '04', label: 'البلانر الأسبوعي', bg: '#E3D2F2' },
+        { page: 5,  num: '05', label: 'البلانر اليومي', bg: '#F8E396' },
+        { page: 6,  num: '06', label: 'مهمتي الآن', bg: '#CDE2B8' },
         { page: 15, num: '15', label: 'لوحة التقدم', bg: '#F2C6CE' }
       ];
 
@@ -1833,7 +1833,7 @@
                   <button type="button" onclick="toggleFocusTimer()" class="btn-cozy bg-[#9E3343] text-white px-3 py-1 rounded-full text-xs font-bold">
                     ${isRunning ? 'إيقاف ⏸' : 'تشغيل ▶'}
                   </button>
-                  <button type="button" onclick="goToPage(7, { autoStartFocusTimer: true })" class="btn-cozy bg-[#F8E396] text-[#3B1C10] px-3 py-1 rounded-full text-xs font-extrabold">
+                  <button type="button" onclick="goToPage(8, { autoStartFocusTimer: true })" class="btn-cozy bg-[#F8E396] text-[#3B1C10] px-3 py-1 rounded-full text-xs font-extrabold">
                     فتح المؤقت الكامل <span dir="ltr">&lt;</span>
                   </button>
                 </div>
@@ -1845,7 +1845,7 @@
     }
 
     /*************************************************************************
-     * LINKED CHAIN: WEEKLY (08) -> DAILY (04) -> TASK NOW (05)
+     * LINKED CHAIN: WEEKLY (04) -> DAILY (05) -> TASK NOW (06)
      *************************************************************************/
     function getTaskSubSteps(taskId) {
       if (!taskId) return [];
@@ -1875,9 +1875,83 @@
       saveState();
     }
 
+    function addTaskToDayAutomatically(day, rawText, period = 'الصباح') {
+      const cleanTitle = String(rawText || '').replace(/^[-•*✓✔+\d.)]+\s*/, '').trim();
+      if (!cleanTitle || !WEEK_DAYS.includes(day)) return null;
+      const colors = ['bg-[#F8E396]', 'bg-[#CDE2B8]', 'bg-[#F5C6CB]', 'bg-[#C5DFEA]'];
+      const newId = Date.now() + Math.floor(Math.random() * 999);
+      const taskObj = {
+        id: newId,
+        text: cleanTitle,
+        day: day,
+        originalDay: day,
+        period: period || 'الصباح',
+        priority: 'عادية',
+        note: '',
+        durationMinutes: 25,
+        color: colors[state.tasks.length % colors.length],
+        done: false,
+        edited: false
+      };
+      state.tasks.push(taskObj);
+      state.subTasksByTaskId[newId] = [];
+      if (!state.selectedTaskId) state.selectedTaskId = newId;
+      return taskObj;
+    }
+
+    function addWeeklyDayRowTask(day) {
+      const inp = document.getElementById('weeklyQuickAddInput_' + day);
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) {
+        inp.focus();
+        return;
+      }
+      const added = addTaskToDayAutomatically(day, txt, 'الصباح');
+      if (added) {
+        inp.value = '';
+        saveState();
+        playSound('click');
+        showToast('✓ تمت إضافة «' + added.text + '» إلى ' + day + ' والبلانر اليومي تلقائياً');
+        renderCurrentPage();
+      }
+    }
+
     function syncWeeklyTextToDay(day, textVal) {
       if (!state.weeklyNotes) state.weeklyNotes = {};
       state.weeklyNotes[day] = textVal;
+
+      // تلقائياً نزامن السطور غير الفارغة إلى مهام اليوم في البلانر اليومي
+      const lines = textVal.split(/\r?\n/).map(l => l.replace(/^[-•*✓✔+\d.)]+\s*/, '').trim()).filter(Boolean);
+      const existingForDay = state.tasks.filter(t => (t.day || 'الأحد') === day);
+
+      // أضف أي سطر جديد غير موجود بنفس النص لهذا اليوم
+      lines.forEach(lineText => {
+        const exists = state.tasks.some(t => (t.day || 'الأحد') === day && t.text.trim() === lineText);
+        if (!exists) {
+          addTaskToDayAutomatically(day, lineText, 'الصباح');
+        }
+      });
+
+      // إذا مسح المستخدم سطراً كان قد أُضيف من الأسبوع ولم يكتمل، نحذفه تلقائياً ليبقى متزامناً
+      if (lines.length < existingForDay.length) {
+        // نحتفظ بالمهام التي تم تعديلها أو إنجازها أو نقلها يدوياً
+        const kept = [];
+        for (const t of state.tasks) {
+          if ((t.day || 'الأحد') !== day) {
+            kept.push(t);
+          } else {
+            const matchedInLines = lines.includes(t.text.trim());
+            if (matchedInLines || t.done || t.edited || (t.originalDay && t.originalDay !== day)) {
+              kept.push(t);
+            } else {
+              if (state.subTasksByTaskId) delete state.subTasksByTaskId[t.id];
+            }
+          }
+        }
+        state.tasks = kept;
+      }
+
       saveState();
     }
 
@@ -1888,30 +1962,13 @@
         showToast('لا توجد سطور مهام مكتوبة في «' + day + '» بالأسبوعي');
         return;
       }
-      const colors = ['bg-[#F8E396]', 'bg-[#CDE2B8]', 'bg-[#F5C6CB]', 'bg-[#C5DFEA]'];
       let added = 0;
-      lines.forEach((line, idx) => {
-        const cleanTitle = line.replace(/^[-•*✓✔\d.)]+\s*/, '').trim();
+      lines.forEach((line) => {
+        const cleanTitle = line.replace(/^[-•*✓✔+\d.)]+\s*/, '').trim();
         if (!cleanTitle) return;
         const alreadyExists = state.tasks.some(t => t.day === day && t.text === cleanTitle);
         if (!alreadyExists) {
-          const newId = Date.now() + idx + Math.floor(Math.random() * 50);
-          state.tasks.push({
-            id: newId,
-            text: cleanTitle,
-            day: day,
-            originalDay: day,
-            period: 'الصباح',
-            priority: 'عادية',
-            note: '',
-            durationMinutes: 25,
-            color: colors[(state.tasks.length + idx) % colors.length],
-            done: false,
-            edited: false
-          });
-          state.subTasksByTaskId[newId] = [];
-          if (!state.selectedTaskId) state.selectedTaskId = newId;
-          added++;
+          if (addTaskToDayAutomatically(day, cleanTitle, 'الصباح')) added++;
         }
       });
       saveState();
@@ -2078,33 +2135,18 @@
       e.preventDefault();
       const inp = document.getElementById('dailyPlannerTaskInput');
       const slotSel = document.getElementById('dailyPlannerSlotSelect');
-      const prioSel = document.getElementById('dailyPlannerPrioSelect');
-      const noteInp = document.getElementById('dailyPlannerNoteInput');
       if (!inp || !inp.value.trim()) return;
-      const colors = ['bg-[#F8E396]', 'bg-[#CDE2B8]', 'bg-[#F5C6CB]', 'bg-[#C5DFEA]'];
-      const newId = Date.now();
       const dayVal = WEEK_DAYS.includes(state.selectedDay) ? state.selectedDay : 'الأحد';
       const period = slotSel ? slotSel.value : 'الصباح';
-      const priority = prioSel ? prioSel.value : 'عادية';
-      const note = noteInp ? noteInp.value.trim() : '';
 
-      const obj = {
-        id: newId,
-        text: inp.value.trim(),
-        day: dayVal,
-        originalDay: dayVal,
-        period: period,
-        priority: priority,
-        note: note,
-        durationMinutes: 25,
-        color: colors[state.tasks.length % colors.length],
-        done: false,
-        edited: false
-      };
-      state.tasks.push(obj);
-      state.subTasksByTaskId[newId] = [];
-      if (!state.selectedTaskId) {
-        state.selectedTaskId = newId;
+      const obj = addTaskToDayAutomatically(dayVal, inp.value.trim(), period);
+      if (obj) {
+        // نعكس الإضافة أيضاً في ملاحظات الأسبوع لليوم نفسه إذا لم تكن موجودة
+        const curNotes = (state.weeklyNotes && state.weeklyNotes[dayVal]) ? state.weeklyNotes[dayVal] : '';
+        const lines = curNotes.split(/\r?\n/).map(l => l.replace(/^[-•*✓✔+\d.)]+\s*/, '').trim()).filter(Boolean);
+        if (!lines.includes(obj.text)) {
+          state.weeklyNotes[dayVal] = curNotes.trim() ? (curNotes.trim() + '\n' + obj.text) : obj.text;
+        }
       }
       saveState();
       playSound('click');
@@ -2120,10 +2162,10 @@
         state.subTasksByTaskId[task.id] = [];
       }
       saveState();
-      goToPage(5);
+      goToPage(6);
     }
 
-    /* ---------------- PAGE 08: البلانر الأسبوعي ---------------- */
+    /* ---------------- PAGE 04: البلانر الأسبوعي ---------------- */
     function renderPage08WeeklyPlanner() {
       const stickyColors = ['bg-[#F8E396]', 'bg-[#F5C6CB]', 'bg-[#CDE2B8]', 'bg-[#C5DFEA]', 'bg-[#F8E396]', 'bg-[#E3D2F2]', 'bg-[#CDE2B8]'];
       const totalWeeklyTasks = state.tasks.length;
@@ -2133,7 +2175,7 @@
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-3">
           ${renderBinderRings()}
-          ${renderPageHeader('08', 'البلانر الأسبوعي')}
+          ${renderPageHeader('04', 'البلانر الأسبوعي')}
 
           <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 my-auto">
             ${WEEK_DAYS.map((day, i) => {
@@ -2141,19 +2183,40 @@
               const dayDone = dayTasks.filter(t => t.done).length;
               const isCustomized = Boolean(state.dailyDayCustomized && state.dailyDayCustomized[day]);
               return `
-                <div onclick="if(!event.target.closest('textarea')){ goToPage(4, { day: '${day}' }); }"
-                  class="bg-[#FFFDF8] hover:bg-[#FFF9EE] border border-[#CBB089] rounded-xl p-2 flex flex-col justify-between min-h-[152px] cursor-pointer transition">
+                <div onclick="if(!event.target.closest('textarea') && !event.target.closest('input') && !event.target.closest('button')){ goToPage(5, { day: '${day}' }); }"
+                  class="bg-[#FFFDF8] hover:bg-[#FFF9EE] border border-[#CBB089] rounded-xl p-2 flex flex-col justify-between min-h-[176px] cursor-pointer transition">
                   <div>
                     <div class="flex items-center justify-between gap-1 bg-[#EFE2C9] text-[#4A2E20] font-extrabold text-xs px-1.5 py-1 rounded-lg mb-1">
                       <span>${day}</span>
                       ${isCustomized ? `<span class="bg-[#647F5D] text-white text-[9px] px-1.5 py-0.2 rounded">معدّل</span>` : ''}
                     </div>
-                    <textarea placeholder="مهام الأسبوع..."
+
+                    <!-- صفوف مهام اليوم في الأسبوعي -->
+                    <div class="space-y-1 mb-1.5 max-h-20 overflow-y-auto pr-0.5">
+                      ${dayTasks.map(dt => `
+                        <div class="${stickyColors[i]} rounded-md px-1.5 py-0.5 text-[10px] font-bold text-[#3B2316] flex items-center justify-between gap-1 shadow-2xs">
+                          <span class="truncate ${dt.done ? 'line-through opacity-60' : ''}">• ${escapeHtml(dt.text)}</span>
+                          <button type="button" onclick="event.stopPropagation(); deleteTask(${dt.id});" title="حذف" class="text-[9px] text-[#7A3B3B] hover:text-red-700 font-black shrink-0">✕</button>
+                        </div>
+                      `).join('')}
+                    </div>
+
+                    <!-- صف إضافة سريعة مع رمز + -->
+                    <div class="flex items-center gap-1 mb-1">
+                      <input id="weeklyQuickAddInput_${day}" type="text" placeholder="مهمة جديدة..."
+                        onkeydown="if(event.key==='Enter'){ event.preventDefault(); addWeeklyDayRowTask('${day}'); }"
+                        class="w-full bg-[#F9F4E8] border border-[#CBB089] rounded-md px-1.5 py-0.5 text-[10px] font-bold text-[#3B2316] focus:outline-none" />
+                      <button type="button" onclick="event.stopPropagation(); addWeeklyDayRowTask('${day}');"
+                        title="إضافة مهمة لـ ${day}"
+                        class="btn-cozy bg-[#647F5D] hover:bg-[#556E4F] text-white w-5 h-5 rounded-md text-xs font-black flex items-center justify-center shrink-0">+</button>
+                    </div>
+
+                    <textarea placeholder="ملاحظات إضافية لليوم..."
                       oninput="syncWeeklyTextToDay('${day}', this.value);"
-                      class="${stickyColors[i]} w-full h-20 rounded-lg p-1.5 text-[11px] leading-relaxed text-[#3B2316] resize-none focus:outline-none shadow-sm">${escapeHtml(state.weeklyNotes[day] || '')}</textarea>
+                      class="bg-[#F9F4E8]/80 border border-dashed border-[#D4BC98] w-full h-11 rounded-lg p-1 text-[10px] leading-snug text-[#3B2316] resize-none focus:outline-none">${escapeHtml(state.weeklyNotes[day] || '')}</textarea>
                   </div>
 
-                  <div class="mt-1.5 flex items-center justify-between gap-1 pt-1 border-t border-dashed border-[#E0CCB0]">
+                  <div class="mt-1 flex items-center justify-between gap-1 pt-1 border-t border-dashed border-[#E0CCB0]">
                     <span class="text-[10px] font-bold text-[#5C3A28]">${dayDone}/${dayTasks.length} مهام</span>
                   </div>
                 </div>
@@ -2197,7 +2260,7 @@
       `;
     }
 
-    /* ---------------- PAGE 04: البلانر اليومي ---------------- */
+    /* ---------------- PAGE 05: البلانر اليومي ---------------- */
     function renderPage04DailyPlanner() {
       const currentDay = WEEK_DAYS.includes(state.selectedDay) ? state.selectedDay : 'الأحد';
       const dayTasks = state.tasks.filter(t => (t.day || 'الأحد') === currentDay);
@@ -2207,7 +2270,7 @@
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-3">
           ${renderBinderRings()}
-          ${renderPageHeader('04', 'البلانر اليومي')}
+          ${renderPageHeader('05', 'البلانر اليومي')}
 
           <div class="bg-[#FFFDF8] border border-[#CBB089] rounded-2xl p-3 space-y-2">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -2227,23 +2290,19 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <div class="sm:col-span-5 flex items-center gap-1.5 bg-[#F9F4E8] border border-[#D4BC98] rounded-xl px-2.5 py-1.5">
+              <div class="sm:col-span-6 flex items-center gap-1.5 bg-[#F9F4E8] border border-[#D4BC98] rounded-xl px-2.5 py-1.5">
                 <span class="text-[11px] font-extrabold text-[#4E1D26] shrink-0">تركيز اليوم:</span>
                 <input type="text" value="${escapeHtml(getDayTitle(currentDay))}"
                   oninput="updateDayTitle('${currentDay}', this.value)"
                   class="w-full bg-transparent text-xs font-extrabold text-[#3D2618] focus:outline-none" />
               </div>
-              <div class="sm:col-span-5 flex items-center gap-1.5 bg-[#F9F4E8] border border-[#D4BC98] rounded-xl px-2.5 py-1.5">
+              <div class="sm:col-span-6 flex items-center gap-1.5 bg-[#F9F4E8] border border-[#D4BC98] rounded-xl px-2.5 py-1.5">
                 <span class="text-[11px] font-extrabold text-[#4E1D26] shrink-0">ملاحظة اليوم:</span>
                 <input type="text" value="${escapeHtml((state.dailyDayNotes && state.dailyDayNotes[currentDay]) || '')}"
                   placeholder="تدوين هادئ لليوم..."
                   oninput="updateDayNote('${currentDay}', this.value)"
                   class="w-full bg-transparent text-xs font-bold text-[#3D2618] focus:outline-none" />
               </div>
-              <button type="button" onclick="importWeeklyLinesIntoDay('${currentDay}')"
-                class="sm:col-span-2 btn-cozy bg-[#647F5D] text-white rounded-xl px-2 py-1 text-[11px] font-extrabold">
-                ↓ سحب من الأسبوع
-              </button>
             </div>
           </div>
 
@@ -2346,7 +2405,7 @@
       `;
     }
 
-    /* ---------------- PAGE 05: مهمتي الآن ---------------- */
+    /* ---------------- PAGE 06: مهمتي الآن ---------------- */
     function renderPage05MyTaskNow() {
       const activeTask = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0] || null;
       const subSteps = activeTask ? getTaskSubSteps(activeTask.id) : [];
@@ -2355,7 +2414,7 @@
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-3">
           ${renderBinderRings()}
-          ${renderPageHeader('05', 'مهمتي الآن')}
+          ${renderPageHeader('06', 'مهمتي الآن')}
 
           ${state.tasks.length ? `
             <div class="bg-[#F5EBD6] border border-[#CBB089] rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -2463,7 +2522,13 @@
     }
 
     function deleteTask(id) {
+      const removed = state.tasks.find(x => x.id === id);
       state.tasks = state.tasks.filter(x => x.id !== id);
+      if (removed && removed.day && state.weeklyNotes && state.weeklyNotes[removed.day]) {
+        const lines = state.weeklyNotes[removed.day].split(/\r?\n/);
+        const filteredLines = lines.filter(l => l.replace(/^[-•*✓✔+\d.)]+\s*/, '').trim() !== removed.text.trim());
+        state.weeklyNotes[removed.day] = filteredLines.join('\n');
+      }
       if (state.editingTaskId === id) state.editingTaskId = null;
       if (state.subTasksByTaskId) delete state.subTasksByTaskId[id];
       if (state.selectedTaskId === id) {
@@ -2525,7 +2590,7 @@
       saveState(); playSound('click'); renderCurrentPage();
     }
 
-    /* ---------------- PAGE 06: درج المشتتات ---------------- */
+    /* ---------------- PAGE 07: درج المشتتات ---------------- */
     function renderPage06Distractions() {
       const activeItems = state.distractions.filter(d => !d.stowed);
       const laterCount = state.distractions.filter(d => d.stowed === 'later').length;
@@ -2534,7 +2599,7 @@
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
-          ${renderPageHeader('06', 'درج المشتتات')}
+          ${renderPageHeader('07', 'درج المشتتات')}
 
           <p class="text-center text-xs sm:text-sm text-[#6E4B35] -mt-1 mb-2">
             اضغط على الأزرار لنقل المشتت أو اسحبه نحو <strong>درج التجاهل</strong> أو <strong>لاحقاً</strong> 🗄️
@@ -2688,13 +2753,13 @@
       renderCurrentPage();
     }
 
-    /* ---------------- PAGE 07: مؤقت التركيز ---------------- */
+    /* ---------------- PAGE 08: مؤقت التركيز ---------------- */
     function renderPage07FocusTimer() {
       const isRunning = Boolean(focusInterval);
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
-          ${renderPageHeader('07', 'مؤقت التركيز')}
+          ${renderPageHeader('08', 'مؤقت التركيز')}
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-center my-auto">
             <div class="md:col-span-3 flex flex-wrap md:flex-col justify-center gap-2">
@@ -3426,7 +3491,7 @@
             <div class="font-extrabold text-xs sm:text-sm text-[#3D2618] leading-relaxed">
               ${escapeHtml(activeReply)}
             </div>
-            <button type="button" onclick="goToPage(5)" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full text-xs font-bold">
+            <button type="button" onclick="goToPage(6)" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full text-xs font-bold">
               تجاوز العذر وابدأ الآن <span dir="ltr">&lt;</span>
             </button>
           </div>
@@ -3469,7 +3534,7 @@
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-auto">
             <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 text-center shadow-sm flex flex-col justify-between">
-              <div class="text-xs font-extrabold text-[#4E1D26]">📅 البلانر اليومي (ص٠٤)</div>
+              <div class="text-xs font-extrabold text-[#4E1D26]">📅 البلانر اليومي (ص٠٥)</div>
               <div class="text-xl sm:text-2xl font-extrabold text-[#3D2618] my-1">${prog.doneTasks}/${prog.totalTasks} (${prog.tasksPct}%)</div>
               <div class="w-full h-2 bg-[#EFE2C9] rounded-full overflow-hidden mb-1.5">
                 <div class="h-full bg-[#647F5D] transition-all" style="width:${prog.tasksPct}%"></div>
@@ -3478,7 +3543,7 @@
             </div>
 
             <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 text-center shadow-sm flex flex-col justify-between">
-              <div class="text-xs font-extrabold text-[#4E1D26]">📌 خطوات مهمتي (ص٠٥)</div>
+              <div class="text-xs font-extrabold text-[#4E1D26]">📌 خطوات مهمتي (ص٠٦)</div>
               <div class="text-xl sm:text-2xl font-extrabold text-[#3D2618] my-1">${prog.doneActiveSub}/${prog.activeSubSteps.length} (${prog.activeSubPct}%)</div>
               <div class="w-full h-2 bg-[#EFE2C9] rounded-full overflow-hidden mb-1.5">
                 <div class="h-full bg-[#647F5D] transition-all" style="width:${prog.activeSubPct}%"></div>
