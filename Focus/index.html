@@ -490,7 +490,6 @@
 
     /*************************************************************************
      * 3. STATE & FULL LOCALSTORAGE PERSISTENCE (Exact 16 Pages)
-     * Weekly (08) -> Daily (04) -> Task Now (05) + Optional Move + Extended Edit + Summary
      *************************************************************************/
     const STORAGE_KEY = 'focus_recovery_notebook_pwa_v19';
     const WEEK_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -1529,7 +1528,7 @@
       if (p === 16 && areAllMilestonesCompleted() && !state.giftScratched) initScratchCardCanvas();
     }
 
-    /* ---------------- PAGE 01: الغلاف (بدون إهداء من / إلى) ---------------- */
+    /* ---------------- PAGE 01: الغلاف ---------------- */
     function renderPage01() {
       const quickTabs = [
         { page: 8,  num: '08', label: 'البلانر الأسبوعي', bg: '#E3D2F2' },
@@ -1628,7 +1627,7 @@
       `;
     }
 
-    /* ---------------- PAGE 02: هذه النسخة تخص (بدون إهداء من / إلى) ---------------- */
+    /* ---------------- PAGE 02: هذه النسخة تخص ---------------- */
     function renderPage02() {
       const avatars = ['🏔️', '☕', '🌿', '📚', '🌸', '🐱', '🎨'];
       return `
@@ -1844,7 +1843,6 @@
 
     /*************************************************************************
      * LINKED CHAIN: WEEKLY (08) -> DAILY (04) -> TASK NOW (05)
-     * + OPTIONAL TASK MOVE + EXTENDED DAILY EDITING + SUMMARY
      *************************************************************************/
     function getTaskSubSteps(taskId) {
       if (!taskId) return [];
@@ -2021,7 +2019,7 @@
       state.editingTaskId = null;
       saveState();
       playSound('stamp');
-      showToast('✏️ تم حفظ التعديل الممتد للمهمة');
+      showToast('✏️ تم حفظ التعديل بنجاح');
       renderCurrentPage();
     }
 
@@ -2127,23 +2125,12 @@
       const stickyColors = ['bg-[#F8E396]', 'bg-[#F5C6CB]', 'bg-[#CDE2B8]', 'bg-[#C5DFEA]', 'bg-[#F8E396]', 'bg-[#E3D2F2]', 'bg-[#CDE2B8]'];
       const totalWeeklyTasks = state.tasks.length;
       const doneWeeklyTasks = state.tasks.filter(t => t.done).length;
-      const movedCount = (state.movedTasksLog || []).length;
-      const editedCount = (state.editedTasksLog || []).length;
+      const weekPct = totalWeeklyTasks ? Math.round((doneWeeklyTasks / totalWeeklyTasks) * 100) : 0;
 
       return `
-        <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-2.5">
+        <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-3">
           ${renderBinderRings()}
           ${renderPageHeader('08', 'البلانر الأسبوعي')}
-
-          <!-- شريط التسلسل: أسبوعي (٠٨) ← يومي (٠٤) ← مهمة (٠٥) -->
-          <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-extrabold text-[#4E1D26]">
-              🗓️ خطوة ١: الأسبوعي ← ثم اليومي (٠٤) ← ثم المهمة (٠٥)
-            </div>
-            <button type="button" onclick="goToPage(4, { day: state.selectedDay })" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-3.5 py-1 rounded-full text-xs font-extrabold">
-              انتقل إلى اليومي (٠٤) <span dir="ltr">&lt;</span>
-            </button>
-          </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 my-auto">
             ${WEEK_DAYS.map((day, i) => {
@@ -2151,7 +2138,8 @@
               const dayDone = dayTasks.filter(t => t.done).length;
               const isCustomized = Boolean(state.dailyDayCustomized && state.dailyDayCustomized[day]);
               return `
-                <div class="bg-[#FFFDF8] border border-[#CBB089] rounded-xl p-2 flex flex-col justify-between min-h-[156px]">
+                <div onclick="if(!event.target.closest('textarea')){ goToPage(4, { day: '${day}' }); }"
+                  class="bg-[#FFFDF8] hover:bg-[#FFF9EE] border border-[#CBB089] rounded-xl p-2 flex flex-col justify-between min-h-[152px] cursor-pointer transition">
                   <div>
                     <div class="flex items-center justify-between gap-1 bg-[#EFE2C9] text-[#4A2E20] font-extrabold text-xs px-1.5 py-1 rounded-lg mb-1">
                       <span>${day}</span>
@@ -2164,10 +2152,6 @@
 
                   <div class="mt-1.5 flex items-center justify-between gap-1 pt-1 border-t border-dashed border-[#E0CCB0]">
                     <span class="text-[10px] font-bold text-[#5C3A28]">${dayDone}/${dayTasks.length} مهام</span>
-                    <button type="button" onclick="goToPage(4, { day: '${day}' })"
-                      class="bg-[#4E1D26] text-[#FDF4E3] px-2 py-0.5 rounded text-[10px] font-extrabold hover:bg-[#682532]">
-                      اليومي ◀
-                    </button>
                   </div>
                 </div>
               `;
@@ -2193,60 +2177,39 @@
 
             <div class="md:col-span-6 bg-[#F5D5A8] border border-[#C99E67] rounded-2xl p-3 flex flex-col justify-between gap-2">
               <div>
-                <div class="text-xs font-extrabold text-[#4A2E20] mb-1">📌 ملخص الأسبوع العام</div>
-                <div class="text-xs font-bold text-[#3B2316]">
-                  إجمالي المهام اليومية المنجزة: <strong>${doneWeeklyTasks}/${totalWeeklyTasks}</strong> • عمليات النقل الاختيارية: <strong>${movedCount}</strong> • التعديلات الممتدة: <strong>${editedCount}</strong>
+                <div class="text-xs font-extrabold text-[#4A2E20] mb-1">📌 إنجاز الأسبوع ككل</div>
+                <div class="text-xs font-extrabold text-[#3B2316]">
+                  ${doneWeeklyTasks}/${totalWeeklyTasks} (${weekPct}%)
                 </div>
               </div>
-              <textarea rows="2" placeholder="ملاحظات عامة للأسبوع..."
-                oninput="state.plannerNote=this.value; saveState();"
-                class="w-full bg-white/60 rounded-lg p-1.5 text-xs focus:outline-none resize-none">${escapeHtml(state.plannerNote)}</textarea>
+              <div>
+                <div class="text-[11px] font-bold text-[#4A2E20] mb-1">ملاحظة</div>
+                <textarea rows="2" placeholder="ملاحظة..."
+                  oninput="state.plannerNote=this.value; saveState();"
+                  class="w-full bg-white/60 rounded-lg p-1.5 text-xs focus:outline-none resize-none">${escapeHtml(state.plannerNote)}</textarea>
+              </div>
             </div>
           </div>
         </div>
       `;
     }
 
-    /* ---------------- PAGE 04: البلانر اليومي (الخطوة ٢ + تعديل ممتد + نقل اختياري + ملخص اليوم) ---------------- */
+    /* ---------------- PAGE 04: البلانر اليومي (الخطوة ٢: هادئ ومباشر بعد الأسبوعي وقبل المهام) ---------------- */
     function renderPage04DailyPlanner() {
       const currentDay = WEEK_DAYS.includes(state.selectedDay) ? state.selectedDay : 'الأحد';
       const dayTasks = state.tasks.filter(t => (t.day || 'الأحد') === currentDay);
       const doneDayTasks = dayTasks.filter(t => t.done).length;
-      const movedDayTasks = dayTasks.filter(t => t.originalDay && t.originalDay !== t.day);
-      const editedDayTasks = dayTasks.filter(t => t.edited);
       const dayPct = dayTasks.length ? Math.round((doneDayTasks / dayTasks.length) * 100) : 0;
 
-      const totalAllTasks = state.tasks.length;
-      const doneAllTasks = state.tasks.filter(t => t.done).length;
-      const totalMoved = (state.movedTasksLog || []).length;
-      const totalEdited = (state.editedTasksLog || []).length;
-
       return `
-        <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-2.5">
+        <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-3">
           ${renderBinderRings()}
           ${renderPageHeader('04', 'البلانر اليومي')}
 
-          <!-- شريط الربط بالأسبوعي ومهمتي الآن -->
-          <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 text-xs font-extrabold text-[#4E1D26]">
-              <span>🔗 أسبوعي (٠٨) ← يومي (٠٤) ← مهمة (٠٥)</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="goToPage(8)" class="btn-cozy bg-[#FFFDF8] text-[#4A2E20] border border-[#CBB089] px-2.5 py-1 rounded-full text-xs font-bold">
-                الأسبوعي (٠٨)
-              </button>
-              <button type="button" onclick="goToPage(5)" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-3 py-1 rounded-full text-xs font-extrabold">
-                مهمتي الآن (٠٥) <span dir="ltr">&lt;</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- اختيار يوم الأسبوع + تعديل عنوان اليوم وملاحظته -->
-          <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 shadow-sm space-y-2">
+          <div class="bg-[#FFFDF8] border border-[#CBB089] rounded-2xl p-3 space-y-2">
             <div class="flex flex-wrap items-center gap-1.5">
               ${WEEK_DAYS.map(d => {
                 const isSel = d === currentDay;
-                const dCount = state.tasks.filter(t => (t.day || 'الأحد') === d).length;
                 return `
                   <button type="button" onclick="state.selectedDay='${d}'; saveState(); playSound('click'); renderCurrentPage();"
                     class="px-2.5 py-1 rounded-xl text-xs font-extrabold border transition ${
@@ -2254,23 +2217,23 @@
                         ? 'bg-[#4E1D26] text-[#FDF4E3] border-[#D5AB63]'
                         : 'bg-[#F9F4E8] hover:bg-[#EFE2C9] text-[#4A2E20] border-[#D4BC98]'
                     }">
-                    ${d}${dCount ? ` (${dCount})` : ''}
+                    ${d}
                   </button>
                 `;
               }).join('')}
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
-              <div class="sm:col-span-5 flex items-center gap-1.5 bg-[#F9F4E8] border border-[#D4BC98] rounded-xl px-2.5 py-1">
-                <span class="text-[11px] font-extrabold text-[#4E1D26] shrink-0">عنوان اليوم:</span>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-5 flex items-center gap-1.5 bg-[#F9F4E8] border border-[#D4BC98] rounded-xl px-2.5 py-1.5">
+                <span class="text-[11px] font-extrabold text-[#4E1D26] shrink-0">تركيز اليوم:</span>
                 <input type="text" value="${escapeHtml(getDayTitle(currentDay))}"
                   oninput="updateDayTitle('${currentDay}', this.value)"
                   class="w-full bg-transparent text-xs font-extrabold text-[#3D2618] focus:outline-none" />
               </div>
-              <div class="sm:col-span-5 flex items-center gap-1.5 bg-[#F9F4E8] border border-[#D4BC98] rounded-xl px-2.5 py-1">
+              <div class="sm:col-span-5 flex items-center gap-1.5 bg-[#F9F4E8] border border-[#D4BC98] rounded-xl px-2.5 py-1.5">
                 <span class="text-[11px] font-extrabold text-[#4E1D26] shrink-0">ملاحظة اليوم:</span>
                 <input type="text" value="${escapeHtml((state.dailyDayNotes && state.dailyDayNotes[currentDay]) || '')}"
-                  placeholder="تعديل أو ملاحظة مرنة لهذا اليوم..."
+                  placeholder="تدوين هادئ لليوم..."
                   oninput="updateDayNote('${currentDay}', this.value)"
                   class="w-full bg-transparent text-xs font-bold text-[#3D2618] focus:outline-none" />
               </div>
@@ -2281,69 +2244,48 @@
             </div>
           </div>
 
-          <!-- إضافة مهمة لليوم المحدد -->
-          <form onsubmit="addDailyPlannerTask(event)" class="bg-[#FFFDF8] border-2 border-[#6E2835]/35 rounded-2xl p-2.5 space-y-2 shadow-sm">
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="dailyPlannerSlotSelect" class="bg-[#EFE2C9] border border-[#CBB089] rounded-xl px-2 py-1.5 text-xs font-extrabold text-[#4A2E20] focus:outline-none">
-                <option value="الصباح">🌅 الصباح</option>
-                <option value="الظهيرة">☀️ الظهيرة</option>
-                <option value="المساء">🌙 المساء</option>
-              </select>
-              <select id="dailyPlannerPrioSelect" class="bg-[#EFE2C9] border border-[#CBB089] rounded-xl px-2 py-1.5 text-xs font-extrabold text-[#4A2E20] focus:outline-none">
-                <option value="أولوية عليا">⭐ أولوية عليا</option>
-                <option value="عادية" selected>📌 عادية</option>
-                <option value="خفيفة">🌿 خفيفة</option>
-              </select>
-              <input id="dailyPlannerTaskInput" type="text" placeholder="أضف مهمة ليوم ${currentDay}..."
-                class="flex-1 min-w-[140px] bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold focus:outline-none" />
-              <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-xl text-xs font-extrabold">+ إضافة</button>
-            </div>
-            <input id="dailyPlannerNoteInput" type="text" placeholder="(اختياري) تفاصيل أو ملاحظة إضافية للمهمة..."
-              class="w-full bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl px-3 py-1 text-xs focus:outline-none" />
+          <form onsubmit="addDailyPlannerTask(event)" class="bg-[#FFFDF8] border border-[#CBB089] rounded-2xl p-2.5 flex flex-wrap items-center gap-2">
+            <select id="dailyPlannerSlotSelect" class="bg-[#EFE2C9] border border-[#CBB089] rounded-xl px-2 py-1.5 text-xs font-extrabold text-[#4A2E20] focus:outline-none">
+              <option value="الصباح">🌅 الصباح</option>
+              <option value="الظهيرة">☀️ الظهيرة</option>
+              <option value="المساء">🌙 المساء</option>
+            </select>
+            <input id="dailyPlannerTaskInput" type="text" placeholder="أضف مهمة ليوم ${currentDay}..."
+              class="flex-1 min-w-[150px] bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold focus:outline-none" />
+            <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-xl text-xs font-extrabold">+ إضافة</button>
           </form>
 
-          <!-- قائمة مهام اليوم مع التعديل الممتد والنقل الاختياري -->
-          <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 flex-1 flex flex-col justify-between gap-2 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-1">
-              <span class="text-xs sm:text-sm font-extrabold text-[#4E1D26]">
-                📋 مهام ${escapeHtml(getDayTitle(currentDay))} (${doneDayTasks}/${dayTasks.length})
-              </span>
-              <span class="text-[11px] font-bold text-[#647F5D]">نسبة إنجاز اليوم: ${dayPct}%</span>
+          <div class="bg-[#FFFDF8] border border-[#CBB089] rounded-2xl p-3 flex-1 flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between text-xs font-extrabold text-[#4E1D26]">
+              <span>📋 ${escapeHtml(getDayTitle(currentDay))}</span>
+              <span>${doneDayTasks}/${dayTasks.length} (${dayPct}%)</span>
             </div>
 
             <div class="space-y-2 max-h-48 overflow-y-auto my-auto">
               ${dayTasks.length ? dayTasks.map(t => {
-                const subList = getTaskSubSteps(t.id);
-                const subDone = subList.filter(s => s.done).length;
                 const isSelected = state.selectedTaskId === t.id;
                 const isEditing = state.editingTaskId === t.id;
 
                 if (isEditing) {
                   return `
                     <div class="bg-[#F9F4E8] border-2 border-[#4E1D26] rounded-xl p-2.5 space-y-2">
-                      <div class="text-xs font-extrabold text-[#4E1D26]">✏️ تعديل ممتد للمهمة:</div>
                       <input id="editTaskTitle_${t.id}" type="text" value="${escapeHtml(t.text)}"
                         class="w-full bg-white border border-[#CBB089] rounded-lg px-2.5 py-1 text-xs font-extrabold focus:outline-none" />
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                      <div class="grid grid-cols-2 gap-1.5">
                         <select id="editTaskPeriod_${t.id}" class="bg-white border border-[#CBB089] rounded-lg px-2 py-1 text-xs font-bold">
                           <option value="الصباح" ${t.period === 'الصباح' ? 'selected' : ''}>🌅 الصباح</option>
                           <option value="الظهيرة" ${t.period === 'الظهيرة' ? 'selected' : ''}>☀️ الظهيرة</option>
                           <option value="المساء" ${t.period === 'المساء' ? 'selected' : ''}>🌙 المساء</option>
                         </select>
-                        <select id="editTaskPrio_${t.id}" class="bg-white border border-[#CBB089] rounded-lg px-2 py-1 text-xs font-bold">
-                          <option value="أولوية عليا" ${t.priority === 'أولوية عليا' ? 'selected' : ''}>⭐ أولوية عليا</option>
-                          <option value="عادية" ${t.priority === 'عادية' ? 'selected' : ''}>📌 عادية</option>
-                          <option value="خفيفة" ${t.priority === 'خفيفة' ? 'selected' : ''}>🌿 خفيفة</option>
-                        </select>
                         <select id="editTaskDay_${t.id}" class="bg-white border border-[#CBB089] rounded-lg px-2 py-1 text-xs font-bold">
                           ${WEEK_DAYS.map(wd => `<option value="${wd}" ${(t.day || 'الأحد') === wd ? 'selected' : ''}>${wd}</option>`).join('')}
                         </select>
                       </div>
-                      <input id="editTaskNote_${t.id}" type="text" value="${escapeHtml(t.note || '')}" placeholder="ملاحظة أو تفاصيل إضافية..."
+                      <input id="editTaskNote_${t.id}" type="text" value="${escapeHtml(t.note || '')}" placeholder="ملاحظة..."
                         class="w-full bg-white border border-[#CBB089] rounded-lg px-2.5 py-1 text-xs focus:outline-none" />
                       <div class="flex justify-end gap-1.5">
                         <button type="button" onclick="cancelExtendedEditTask()" class="px-3 py-1 rounded-lg bg-[#EFE2C9] text-xs font-bold">إلغاء</button>
-                        <button type="button" onclick="saveExtendedTaskEdit(${t.id})" class="btn-cozy px-3.5 py-1 rounded-lg bg-[#647F5D] text-white text-xs font-extrabold">حفظ التعديل</button>
+                        <button type="button" onclick="saveExtendedTaskEdit(${t.id})" class="btn-cozy px-3.5 py-1 rounded-lg bg-[#647F5D] text-white text-xs font-extrabold">حفظ</button>
                       </div>
                     </div>
                   `;
@@ -2351,32 +2293,25 @@
 
                 return `
                   <div class="${t.color} border ${isSelected ? 'border-2 border-[#4E1D26]' : 'border-black/15'} rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-start gap-2 flex-1 min-w-[150px]">
+                    <div class="flex items-center gap-2 flex-1 min-w-[140px]">
                       <input type="checkbox" ${t.done ? 'checked' : ''}
                         onchange="toggleTaskDone(${t.id})"
-                        class="w-4 h-4 accent-[#4E1D26] cursor-pointer shrink-0 mt-0.5" />
+                        class="w-4 h-4 accent-[#4E1D26] cursor-pointer shrink-0" />
                       <div>
-                        <div class="flex flex-wrap items-center gap-1">
-                          <span class="text-xs sm:text-sm font-extrabold text-[#3B2316] ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.text)}</span>
-                          <span class="bg-white/85 text-[#4A2E20] text-[10px] font-bold px-1.5 py-0.2 rounded">${escapeHtml(t.period || 'الصباح')}</span>
-                          <span class="bg-white/85 text-[#6E2835] text-[10px] font-bold px-1.5 py-0.2 rounded">${escapeHtml(t.priority || 'عادية')}</span>
-                          ${t.edited ? `<span class="bg-[#647F5D] text-white text-[9px] font-bold px-1.5 py-0.2 rounded">معدّلة</span>` : ''}
-                          ${t.originalDay && t.originalDay !== t.day ? `<span class="bg-[#4E1D26] text-[#FDF4E3] text-[9px] font-bold px-1.5 py-0.2 rounded">من ${escapeHtml(t.originalDay)}</span>` : ''}
-                        </div>
-                        ${t.note ? `<div class="text-[11px] text-[#4A2E20] mt-0.5">📝 ${escapeHtml(t.note)}</div>` : ''}
+                        <span class="text-xs sm:text-sm font-extrabold text-[#3B2316] ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.text)}</span>
+                        <span class="bg-white/85 text-[#4A2E20] text-[10px] font-bold px-1.5 py-0.2 rounded mr-1">${escapeHtml(t.period || 'الصباح')}</span>
                       </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-1">
-                      ${subList.length ? `<span class="bg-white/80 text-[#354A30] text-[10px] font-bold px-1.5 py-0.5 rounded">${subDone}/${subList.length}</span>` : ''}
+                    <div class="flex items-center gap-1">
                       <button type="button" onclick="startExtendedEditTask(${t.id})"
-                        class="bg-white/90 hover:bg-white text-[#4A2E20] border border-black/15 px-2 py-0.5 rounded-lg text-[10px] font-extrabold">
-                        ✏️ تعديل ممتد
+                        class="bg-white/90 hover:bg-white text-[#4A2E20] border border-black/15 px-2 py-0.5 rounded-lg text-[10px] font-bold">
+                        تعديل
                       </button>
-                      <select title="نقل اختياري إلى يوم آخر"
+                      <select title="نقل إلى يوم آخر"
                         onchange="if(this.value){ moveTaskToAnotherDay(${t.id}, this.value); this.value=''; }"
-                        class="bg-white/90 text-[#4E1D26] border border-black/15 rounded-lg px-1.5 py-0.5 text-[10px] font-extrabold focus:outline-none">
-                        <option value="">نقل ليوم ▾</option>
+                        class="bg-white/90 text-[#4E1D26] border border-black/15 rounded-lg px-1.5 py-0.5 text-[10px] font-bold focus:outline-none">
+                        <option value="">نقل ▾</option>
                         ${WEEK_DAYS.filter(wd => wd !== currentDay).map(wd => `<option value="${wd}">${wd}</option>`).join('')}
                       </select>
                       <button type="button" onclick="selectTaskAndGoToFocusPage(${t.id})"
@@ -2388,19 +2323,16 @@
                   </div>
                 `;
               }).join('') : `
-                <div class="text-center py-5 bg-[#F9F4E8] border border-dashed border-[#CBB089] rounded-xl space-y-1">
-                  <div class="text-xl">📝</div>
-                  <div class="text-xs font-extrabold text-[#4A2E20]">لا توجد مهام مسجلة ليوم ${currentDay} بعد</div>
-                  <div class="text-[11px] text-[#7A543C]">أضف مهمة جديدة أو اسحب مهامك من البلانر الأسبوعي</div>
+                <div class="text-center py-5 bg-[#F9F4E8] border border-dashed border-[#CBB089] rounded-xl text-xs font-bold text-[#6E4B35]">
+                  لا توجد مهام مسجلة ليوم ${currentDay} بعد
                 </div>
               `}
             </div>
 
-            <!-- ملخص اليوم المدمج (نعم ملخص) -->
-            <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-xl p-2.5 space-y-1">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-[#4E1D26]">
-                <span>📊 ملخص ${currentDay}: منجز ${doneDayTasks}/${dayTasks.length} (${dayPct}%) • منقول ${movedDayTasks.length} • معدّل ${editedDayTasks.length}</span>
-                <span class="text-[11px] text-[#5C3A28]">إجمالي الأسبوع: ${doneAllTasks}/${totalAllTasks} منجز | ${totalMoved} منقول | ${totalEdited} معدّل</span>
+            <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-xl p-2 space-y-1">
+              <div class="flex items-center justify-between text-xs font-extrabold text-[#4E1D26]">
+                <span>ملخص اليوم: ${doneDayTasks}/${dayTasks.length}</span>
+                <span>${dayPct}%</span>
               </div>
               <div class="w-full h-2 bg-[#D9C4A5] rounded-full overflow-hidden">
                 <div class="h-full bg-[#647F5D] transition-all duration-300" style="width:${dayPct}%"></div>
@@ -2411,119 +2343,62 @@
       `;
     }
 
-    /* ---------------- PAGE 05: مهمتي الآن (الخطوة ٣: اختيار المهمة + تقسيم اختياري + نقل اختياري + تعديل) ---------------- */
+    /* ---------------- PAGE 05: مهمتي الآن (الخطوة ٣: تنفيذ مباشر وواضح) ---------------- */
     function renderPage05MyTaskNow() {
       const activeTask = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0] || null;
       const subSteps = activeTask ? getTaskSubSteps(activeTask.id) : [];
       const doneCount = subSteps.filter(s => s.done).length;
-      const pct = subSteps.length ? Math.round((doneCount / subSteps.length) * 100) : 0;
 
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-3">
           ${renderBinderRings()}
           ${renderPageHeader('05', 'مهمتي الآن')}
 
-          <!-- شريط التسلسل الكامل: أسبوعي ← يومي ← مهمة -->
-          <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-xs font-extrabold text-[#4E1D26]">
-              <span>🔗 خطوة ٣: أسبوعي (٠٨) ← يومي (٠٤) ← مهمة الآن (٠٥)</span>
+          ${state.tasks.length ? `
+            <div class="bg-[#F5EBD6] border border-[#CBB089] rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+              <label for="dailyTaskPickerSelect" class="text-xs font-extrabold text-[#4A2E20]">المهمة الحالية:</label>
+              <select id="dailyTaskPickerSelect" onchange="activateTaskById(Number(this.value), true)"
+                class="bg-[#FFFDF8] border border-[#CBB089] rounded-xl px-3 py-1 text-xs font-extrabold text-[#3B2316] focus:outline-none flex-1 max-w-sm">
+                ${state.tasks.map(t => `
+                  <option value="${t.id}" ${activeTask && t.id === activeTask.id ? 'selected' : ''}>
+                    ${t.done ? '✓ ' : ''}${escapeHtml(t.text)} (${escapeHtml(t.day || 'الأحد')})
+                  </option>
+                `).join('')}
+              </select>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="goToPage(8)" class="btn-cozy bg-[#FFFDF8] text-[#4A2E20] border border-[#CBB089] px-2.5 py-1 rounded-full text-xs font-bold">
-                الأسبوعي (٠٨)
-              </button>
-              <button type="button" onclick="goToPage(4)" class="btn-cozy bg-[#FFFDF8] text-[#4A2E20] border border-[#CBB089] px-2.5 py-1 rounded-full text-xs font-bold">
-                اليومي (٠٤)
-              </button>
-            </div>
-          </div>
+          ` : ''}
 
-          <!-- اختيار المهمة من مهام اليوم -->
-          <div class="bg-[#F5EBD6] border border-[#CBB089] rounded-2xl p-3 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label for="dailyTaskPickerSelect" class="text-xs sm:text-sm font-extrabold text-[#4A2E20]">
-                📌 اختر مهمة من البلانر اليومي (${state.tasks.length}):
-              </label>
-              ${state.tasks.length ? `
-                <select id="dailyTaskPickerSelect" onchange="activateTaskById(Number(this.value), true)"
-                  class="bg-[#FFFDF8] border-2 border-[#6E2835] rounded-xl px-3 py-1 text-xs font-extrabold text-[#3B2316] focus:outline-none max-w-xs">
-                  ${state.tasks.map(t => `
-                    <option value="${t.id}" ${activeTask && t.id === activeTask.id ? 'selected' : ''}>
-                      ${t.done ? '✓ ' : ''}${escapeHtml(t.text)}${t.day ? ' • ' + escapeHtml(t.day) : ''}
-                    </option>
-                  `).join('')}
-                </select>
-              ` : ''}
-            </div>
-
-            ${state.tasks.length ? `
-              <div class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto pt-0.5">
-                ${state.tasks.map(t => {
-                  const isCur = activeTask && t.id === activeTask.id;
-                  return `
-                    <button type="button" onclick="activateTaskById(${t.id}, true)"
-                      class="${t.color} px-3 py-1 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition ${
-                        isCur ? 'ring-2 ring-[#4E1D26] border-[#4E1D26] scale-[1.02]' : 'border-black/15 opacity-85 hover:opacity-100'
-                      }">
-                      <span>${t.done ? '✅' : isCur ? '🎯' : '○'}</span>
-                      <span class="${t.done ? 'line-through' : ''}">${escapeHtml(t.text)}</span>
-                      <span class="text-[10px] opacity-75">(${escapeHtml(t.day || 'الأحد')})</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            ` : `
-              <div class="bg-[#FFFDF8] border border-dashed border-[#CBB089] rounded-xl p-3 text-center space-y-2">
-                <div class="text-xs text-[#6E4B35] font-bold">لم تضف أي مهام في «البلانر اليومي» بعد.</div>
-                <button type="button" onclick="goToPage(4)" class="btn-cozy bg-[#6E2835] text-white px-4 py-1.5 rounded-full text-xs font-extrabold">
-                  + أضف مهامك في البلانر اليومي (٠٤)
-                </button>
-              </div>
-            `}
-          </div>
-
-          <!-- بطاقة المهمة المختارة الآن + نقل اختياري + تقسيم اختياري -->
-          <div class="bg-[#FFFDF8] border-2 border-[#6E2835] rounded-2xl p-3.5 sm:p-4 shadow-sm flex-1 flex flex-col justify-between gap-3">
+          <div class="bg-[#FFFDF8] border border-[#CBB089] rounded-2xl p-4 shadow-sm flex-1 flex flex-col justify-between gap-3">
             ${activeTask ? `
-              <div class="border-b border-[#E5D3B5] pb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="border-b border-[#E5D3B5] pb-3 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
                   <input type="checkbox" ${activeTask.done ? 'checked' : ''}
                     onchange="toggleTaskDone(${activeTask.id})"
                     class="w-5 h-5 accent-[#647F5D] cursor-pointer shrink-0" />
                   <div>
-                    <div class="text-[11px] font-bold text-[#6E2835]">
-                      مهمتي الآن • ${escapeHtml(activeTask.day || 'الأحد')} • ${escapeHtml(activeTask.period || 'الصباح')} • ${escapeHtml(activeTask.priority || 'عادية')}
-                    </div>
                     <div class="font-extrabold text-sm sm:text-base text-[#3B2316] ${activeTask.done ? 'line-through opacity-60' : ''}">
                       ${escapeHtml(activeTask.text)}
                     </div>
-                    ${activeTask.note ? `<div class="text-xs text-[#6E4B35] mt-0.5">📝 ${escapeHtml(activeTask.note)}</div>` : ''}
+                    <div class="text-[11px] font-bold text-[#7A543C]">
+                      ${escapeHtml(activeTask.day || 'الأحد')} • ${escapeHtml(activeTask.period || 'الصباح')}
+                    </div>
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <select title="نقل المهمة اختيارياً ليوم آخر"
-                    onchange="if(this.value){ moveTaskToAnotherDay(${activeTask.id}, this.value); this.value=''; }"
-                    class="bg-[#EFE2C9] text-[#4E1D26] border border-[#CBB089] rounded-full px-2.5 py-1 text-xs font-extrabold focus:outline-none">
-                    <option value="">نقل اختياري ليوم ▾</option>
-                    ${WEEK_DAYS.filter(wd => wd !== (activeTask.day || 'الأحد')).map(wd => `<option value="${wd}">${wd}</option>`).join('')}
-                  </select>
-                  <button type="button" onclick="toggleTaskDone(${activeTask.id})"
-                    class="btn-cozy ${activeTask.done ? 'bg-[#647F5D] text-white' : 'bg-[#EFE2C9] text-[#4E1D26] border border-[#CBB089]'} px-3 py-1 rounded-full text-xs font-extrabold">
-                    ${activeTask.done ? 'تم الإنجاز ✓' : 'إتمام المهمة ✓'}
-                  </button>
-                </div>
+                <button type="button" onclick="toggleTaskDone(${activeTask.id})"
+                  class="btn-cozy ${activeTask.done ? 'bg-[#647F5D] text-white' : 'bg-[#EFE2C9] text-[#4A2E20] border border-[#CBB089]'} px-3.5 py-1 rounded-full text-xs font-extrabold">
+                  ${activeTask.done ? 'منجز ✓' : 'تحديد كمنجز'}
+                </button>
               </div>
 
-              <!-- قسم التقسيم الاختياري إلى خطوات صغيرة -->
               <div class="space-y-2 flex-1 flex flex-col justify-between">
-                <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-bold text-[#5C3A28]">
-                  <span>🧩 تقسيم المهمة إلى خطوات صغيرة <span class="bg-[#EFE2C9] text-[#6E2835] px-2 py-0.5 rounded-full text-[10px]">اختياري</span></span>
-                  <span>${subSteps.length ? `${doneCount}/${subSteps.length} (${pct}%)` : 'يمكنك تنفيذ المهمة مباشرة أو تقسيمها بالأسفل'}</span>
+                <div class="flex items-center justify-between text-xs font-bold text-[#5C3A28]">
+                  <span>خطوات صغيرة (اختياري)</span>
+                  ${subSteps.length ? `<span>${doneCount}/${subSteps.length}</span>` : ''}
                 </div>
 
                 <div class="space-y-2 max-h-40 overflow-y-auto my-auto">
-                  ${subSteps.length ? subSteps.map((step, idx) => {
+                  ${subSteps.map((step, idx) => {
                     const key = `${activeTask.id}:${step.id}`;
                     const isRunning = Boolean(subStepInterval && activeSubStepKey === key);
                     const minsVal = getSubStepDurationMins(step);
@@ -2531,53 +2406,41 @@
                     return `
                       <div class="bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2 flex-1 min-w-[140px]">
-                          <span class="text-xs font-extrabold text-[#7A543C]">${idx + 1}.</span>
+                          <span class="text-xs font-bold text-[#7A543C]">${idx + 1}.</span>
                           <input type="checkbox" ${step.done ? 'checked' : ''}
                             onchange="toggleSubTaskDone(${activeTask.id}, ${step.id})"
                             class="w-4 h-4 accent-[#647F5D] cursor-pointer shrink-0" />
                           <span class="text-xs sm:text-sm ${step.done ? 'line-through text-[#8C6E58]' : 'text-[#3D2618] font-bold'}">${escapeHtml(step.text)}</span>
                         </div>
 
-                        <div class="flex items-center gap-1.5 bg-[#293D52] text-[#FDF4E3] px-2.5 py-1 rounded-xl border border-[#C99B42]">
-                          <span id="subStepTimer_${activeTask.id}_${step.id}" class="font-mono font-extrabold text-xs sm:text-sm">${formatTime(secVal)}</span>
-                          <input type="number" min="1" max="240" value="${minsVal}" title="مدة الخطوة بالدقائق"
+                        <div class="flex items-center gap-1.5 bg-[#293D52] text-[#FDF4E3] px-2.5 py-1 rounded-xl">
+                          <span id="subStepTimer_${activeTask.id}_${step.id}" class="font-mono font-extrabold text-xs">${formatTime(secVal)}</span>
+                          <input type="number" min="1" max="240" value="${minsVal}"
                             onchange="setSubStepDuration(${activeTask.id}, ${step.id}, this.value)"
-                            class="w-10 bg-[#1A2736] text-[#F8E396] rounded px-1 py-0.5 text-center text-[11px] font-extrabold focus:outline-none" />
-                          <span class="text-[10px] text-[#F4DFB6]">د</span>
+                            class="w-10 bg-[#1A2736] text-[#F8E396] rounded px-1 py-0.5 text-center text-[11px] font-bold focus:outline-none" />
                           <button type="button" onclick="toggleSubStepTimer(${activeTask.id}, ${step.id})"
-                            class="btn-cozy bg-[#9E3343] text-white px-2 py-0.5 rounded-lg text-[11px] font-extrabold">
+                            class="btn-cozy bg-[#9E3343] text-white px-2 py-0.5 rounded-lg text-[11px] font-bold">
                             ${isRunning ? 'إيقاف' : 'بدء'}
                           </button>
-                          <button type="button" onclick="resetSubStepTimer(${activeTask.id}, ${step.id})"
-                            class="bg-[#EFE2C9] text-[#3B2316] px-1.5 py-0.5 rounded-lg text-[11px] font-bold">↺</button>
                         </div>
 
                         <button type="button" onclick="deleteSubTask(${activeTask.id}, ${step.id})" class="text-xs text-[#9C7853] hover:text-red-700 px-1">✕</button>
                       </div>
                     `;
-                  }).join('') : `
-                    <div class="text-xs text-[#7A543C] text-center py-3 bg-[#F9F4E8] rounded-xl border border-dashed border-[#D4BC98]">
-                      هذه المهمة جاهزة للتنفيذ كما هي — أو أضف خطوة صغيرة بالأسفل إذا رغبت في تقسيمها.
-                    </div>
-                  `}
+                  }).join('')}
                 </div>
 
-                <form onsubmit="addSubTaskForActive(event)" class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <input id="newSubTaskInput" type="text" placeholder="(اختياري) أضف خطوة صغيرة لتقسيم هذه المهمة..."
-                    class="flex-1 min-w-[150px] bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs focus:outline-none" />
-                  <div class="flex items-center gap-1 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-2 py-1 text-xs font-bold text-[#4A2E20]">
-                    <input id="newSubTaskMinutesInput" type="number" min="1" max="240" value="10"
-                      class="w-11 text-center font-extrabold bg-transparent focus:outline-none" />
-                    <span>د</span>
-                  </div>
-                  <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ تقسيم بخطوة</button>
+                <form onsubmit="addSubTaskForActive(event)" class="flex items-center gap-1.5 pt-1">
+                  <input id="newSubTaskInput" type="text" placeholder="أضف خطوة صغيرة..."
+                    class="flex-1 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs focus:outline-none" />
+                  <input id="newSubTaskMinutesInput" type="number" min="1" max="240" value="10"
+                    class="w-14 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-2 py-1.5 text-center text-xs font-bold focus:outline-none" />
+                  <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ إضافة</button>
                 </form>
               </div>
             ` : `
               <div class="my-auto text-center py-6 space-y-2">
-                <div class="text-3xl">🎯</div>
-                <div class="font-extrabold text-sm text-[#3B2316]">اختر مهمة من البلانر اليومي للبدء</div>
-                <p class="text-xs text-[#6E4B35]">أضف مهامك في صفحة «البلانر اليومي» أولاً ثم اختر المهمة التي تريد التركيز عليها الآن.</p>
+                <div class="text-xs font-bold text-[#6E4B35]">أضف مهمة في البلانر اليومي أولاً</div>
               </div>
             `}
           </div>
