@@ -648,6 +648,12 @@
         laterBoxNote: '',
         timerDuration: 25,
         timerSecondsLeft: 25 * 60,
+        focusRunning: false,
+        focusEndTimeMs: null,
+        taskRunning: false,
+        taskEndTimeMs: null,
+        breakRunning: false,
+        breakEndTimeMs: null,
         sessionNote: '',
         sessionsCompleted: 0,
         weeklyNotes: {
@@ -856,29 +862,61 @@
     let taskLastTickMs = 0;
 
     function syncTimerDisplays() {
+      var formattedFocus = formatTime(state.timerSecondsLeft);
+      var d0 = document.getElementById('roomFocusTimerDisplay');
+      if (d0) d0.textContent = formattedFocus;
       var d1 = document.getElementById('focusTimerDisplay');
-      if (d1) d1.textContent = formatTime(state.timerSecondsLeft);
+      if (d1) d1.textContent = formattedFocus;
       var d2 = document.getElementById('breakTimerDisplay');
       if (d2) d2.textContent = formatTime(state.breakSecondsLeft);
       var d3 = document.getElementById('taskTimerDisplay');
       if (d3) d3.textContent = formatTime(state.taskTimerSecondsLeft);
     }
 
+    function syncAutomaticMilestones() {
+      if (!Array.isArray(state.focusMilestones)) return;
+      const hasTaskOrCalm = state.tasks.length > 0 || state.distractions.some(d => Boolean(d.stowed));
+      const hasTwoSessions = (Number(state.sessionsCompleted) || 0) >= 2;
+      const hasReviewOrRest =
+        state.dailyBlocks.some(b => b.done) ||
+        state.microWins.some(w => w.done) ||
+        Boolean(state.moodChoice && state.moodChoice !== 'هدوء متوازن') ||
+        Boolean(state.mindWeatherChoice && state.mindWeatherChoice !== 'وضوح الذهن') ||
+        (Number(state.breakSecondsLeft) !== 300);
+
+      state.focusMilestones.forEach(m => {
+        if (m.id === 'm1' && hasTaskOrCalm) m.done = true;
+        if (m.id === 'm2' && hasTwoSessions) m.done = true;
+        if (m.id === 'm3' && hasReviewOrRest) m.done = true;
+      });
+    }
+
+    function areAllMilestonesCompleted() {
+      return Array.isArray(state.focusMilestones) &&
+        state.focusMilestones.length > 0 &&
+        state.focusMilestones.every(m => Boolean(m.done));
+    }
+
     function stepFocusTimer() {
       var now = Date.now();
-      var elapsedSec = focusLastTickMs ? Math.max(1, Math.floor((now - focusLastTickMs) / 1000)) : 1;
-      focusLastTickMs = now;
+      var remSec = state.focusEndTimeMs
+        ? Math.max(0, Math.ceil((state.focusEndTimeMs - now) / 1000))
+        : Math.max(0, Number(state.timerSecondsLeft) || 0);
 
-      if (state.timerSecondsLeft > elapsedSec) {
-        state.timerSecondsLeft -= elapsedSec;
+      if (remSec > 0) {
+        state.timerSecondsLeft = remSec;
+        state.focusRunning = true;
         saveState();
         syncTimerDisplays();
       } else {
         clearInterval(focusInterval);
         focusInterval = null;
         focusLastTickMs = 0;
+        state.focusRunning = false;
+        state.focusEndTimeMs = null;
         state.sessionsCompleted = (Number(state.sessionsCompleted) || 0) + 1;
         state.timerSecondsLeft = (Number(state.timerDuration) || 25) * 60;
+        syncAutomaticMilestones();
         saveState();
         triggerCompletionAlert(
           'انتهى مؤقت غرفة التركيز!',
@@ -889,27 +927,36 @@
     }
 
     function startFocusTimerIfIdle() {
-      if (focusInterval) return;
       if (!state.timerSecondsLeft || state.timerSecondsLeft <= 0) {
         state.timerSecondsLeft = (Number(state.timerDuration) || 25) * 60;
       }
+      if (!state.focusEndTimeMs || state.focusEndTimeMs <= Date.now()) {
+        state.focusEndTimeMs = Date.now() + (Number(state.timerSecondsLeft) * 1000);
+      }
+      state.focusRunning = true;
       focusLastTickMs = Date.now();
-      focusInterval = setInterval(stepFocusTimer, 500);
+      if (focusInterval) clearInterval(focusInterval);
+      focusInterval = setInterval(stepFocusTimer, 250);
+      saveState();
       syncTimerDisplays();
     }
 
     function toggleFocusTimer() {
       playSound('click');
-      if (focusInterval) {
+      if (focusInterval || state.focusRunning) {
         clearInterval(focusInterval);
         focusInterval = null;
         focusLastTickMs = 0;
+        if (state.focusEndTimeMs) {
+          state.timerSecondsLeft = Math.max(0, Math.ceil((state.focusEndTimeMs - Date.now()) / 1000));
+        }
+        state.focusRunning = false;
+        state.focusEndTimeMs = null;
         saveState();
         renderCurrentPage();
         return;
       }
       startFocusTimerIfIdle();
-      saveState();
       renderCurrentPage();
     }
 
@@ -917,6 +964,8 @@
       playSound('click');
       const safeMins = Math.max(1, Math.min(240, Number(mins) || 25));
       if (focusInterval) { clearInterval(focusInterval); focusInterval = null; focusLastTickMs = 0; }
+      state.focusRunning = false;
+      state.focusEndTimeMs = null;
       state.timerDuration = safeMins;
       state.timerSecondsLeft = safeMins * 60;
       saveState();
@@ -932,6 +981,8 @@
     function resetFocusTimer() {
       playSound('click');
       if (focusInterval) { clearInterval(focusInterval); focusInterval = null; focusLastTickMs = 0; }
+      state.focusRunning = false;
+      state.focusEndTimeMs = null;
       state.timerSecondsLeft = (Number(state.timerDuration) || 25) * 60;
       saveState();
       renderCurrentPage();
@@ -1680,7 +1731,7 @@
 
     /* ---------------- PAGE 03: غرفة التركيز (Illustrated Room + Timer Gateway + Ambient + Stickers) ---------------- */
     function renderPage03() {
-      const isRunning = Boolean(focusInterval);
+      const isRunning = Boolean(focusInterval || state.focusRunning);
       return `
         <div class="notebook-page rounded-2xl p-3 sm:p-5 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-2.5">
           ${renderBinderRings()}
@@ -1770,7 +1821,7 @@
               <div class="flex items-center justify-between gap-2 bg-[#2B170D]/75 px-3 py-1.5 rounded-2xl border border-[#D5AB63]/60 text-[#FDF4E3]">
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-[#E8C474] font-bold">⏱️ مؤقت الجلسة:</span>
-                  <span class="font-mono font-extrabold text-sm sm:text-base">${formatTime(state.timerSecondsLeft)}</span>
+                  <span id="roomFocusTimerDisplay" class="font-mono font-extrabold text-sm sm:text-base">${formatTime(state.timerSecondsLeft)}</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <input type="number" min="1" max="240" value="${Number(state.timerDuration) || 25}" title="أدخل المدة بالدقائق"
@@ -1861,15 +1912,13 @@
       const totalMilestones = state.focusMilestones.length;
       const milestonesPct = totalMilestones ? Math.round((doneMilestones / totalMilestones) * 100) : 0;
 
-      const activeDimensions = [];
-      if (totalTasks > 0) activeDimensions.push(tasksPct);
-      if (doneBlocks > 0) activeDimensions.push(dailyBlocksPct);
-      if (doneHabits > 0) activeDimensions.push(habitsPct);
-      if (doneMilestones > 0) activeDimensions.push(milestonesPct);
-
-      const overallPct = activeDimensions.length
-        ? Math.round(activeDimensions.reduce((acc, v) => acc + v, 0) / activeDimensions.length)
-        : 0;
+      // Fixed weights across the 4 progress sections (25% each = 100%) so adding a new task or starting a new section never reduces overall percentage
+      const weightedScore =
+        (tasksPct * 0.25) +
+        (dailyBlocksPct * 0.25) +
+        (habitsPct * 0.25) +
+        (milestonesPct * 0.25);
+      const overallPct = Math.round(weightedScore);
 
       return {
         doneTasks,
@@ -3120,13 +3169,23 @@
       playSound('shred');
       const box = document.getElementById('scribbleBox');
       const strips = document.getElementById('shredStripsContainer');
-      if (box) box.style.transform = 'translateY(14px) scaleY(0.88)';
+      const canvas = document.getElementById('scribbleCanvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      if (box) {
+        box.style.transform = 'translateY(14px) scaleY(0.88)';
+        box.style.opacity = '0.72';
+      }
       if (strips) {
         strips.innerHTML = Array(9).fill('<div class="w-2.5 h-11 bg-white rounded-b shred-strip"></div>').join('');
       }
       setTimeout(() => {
-        if (box) box.style.transform = 'translateY(0) scaleY(1)';
-        const canvas = document.getElementById('scribbleCanvas');
+        if (box) {
+          box.style.transform = 'translateY(0) scaleY(1)';
+          box.style.opacity = '1';
+        }
         if (canvas) {
           const ctx = canvas.getContext('2d');
           ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -3203,6 +3262,7 @@
 
     /* ---------------- PAGE 15: لوحة التقدم (Page 15 — Progress Board Right Before Finale) ---------------- */
     function renderPage15() {
+      syncAutomaticMilestones();
       const prog = getUnifiedProgressStats();
 
       return `
@@ -3290,15 +3350,32 @@
     /* ---------------- PAGE 16: ظرف المكافأة (Reward Envelope + Scratch-Off) ---------------- */
     function getActiveOutroReward() {
       const base = OUTRO_REWARD_POOL[state.outroRewardIndex % OUTRO_REWARD_POOL.length];
+      const customV = state.outroCustomVoucher.trim();
+      const customG = state.outroCustomGift.trim();
+      const unified = customV || customG || base.voucher;
       return {
-        title: base.title,
-        voucher: state.outroCustomVoucher.trim() || base.voucher,
-        gift: state.outroCustomGift.trim() || base.gift
+        title: (customV || customG) ? 'مكافأتك المخصصة ✨' : base.title,
+        voucher: unified,
+        gift: (customV || customG) ? ('مكافأتك المخصصة: ' + unified) : base.gift
       };
     }
 
+    function updateOutroCustomReward(val) {
+      state.outroCustomVoucher = val;
+      state.outroCustomGift = val;
+      saveState();
+      const vEl = document.getElementById('outroVoucherDisplay');
+      if (vEl) vEl.textContent = getActiveOutroReward().voucher;
+      const gEl = document.getElementById('outroGiftDisplay');
+      if (gEl) gEl.textContent = getActiveOutroReward().gift;
+    }
+
     function renderPage16() {
+      syncAutomaticMilestones();
       const reward = getActiveOutroReward();
+      const milestonesReady = areAllMilestonesCompleted();
+      const doneM = state.focusMilestones.filter(m => m.done).length;
+      const totalM = state.focusMilestones.length;
 
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
@@ -3315,15 +3392,15 @@
               </div>
 
               <div class="w-full max-w-sm bg-gradient-to-b from-[#EAD0C7] to-[#D8B0A2] border-2 border-[#B37C6B] rounded-2xl p-4 shadow-md text-center">
-                <div class="text-xs font-extrabold text-[#4E1D26] mb-1">🎟️ بطاقة المكافأة المتغيرة</div>
-                <p class="text-xs sm:text-sm font-bold text-[#3B2316] leading-relaxed bg-white/85 rounded-xl p-2.5">
+                <div class="text-xs font-extrabold text-[#4E1D26] mb-1">🎟️ بطاقة المكافأة الموحّدة</div>
+                <p id="outroVoucherDisplay" class="text-xs sm:text-sm font-bold text-[#3B2316] leading-relaxed bg-white/85 rounded-xl p-2.5">
                   ${escapeHtml(reward.voucher)}
                 </p>
               </div>
 
               <div class="w-full max-w-sm bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-3 text-center relative overflow-hidden min-h-[108px] flex flex-col items-center justify-center shadow-sm">
                 <div class="text-2xl">🎁✨</div>
-                <div class="font-extrabold text-xs sm:text-sm text-[#4E1D26] mt-1 px-2">${escapeHtml(reward.gift)}</div>
+                <div id="outroGiftDisplay" class="font-extrabold text-xs sm:text-sm text-[#4E1D26] mt-1 px-2">${escapeHtml(reward.gift)}</div>
                 <button onclick="state.giftScratched=false; saveState(); renderCurrentPage();" class="text-[11px] text-[#6E2835] underline mt-1">إعادة تغطية للكشط</button>
                 ${!state.giftScratched ? `<canvas id="scratchCanvas" class="absolute inset-0 w-full h-full touch-none cursor-pointer"></canvas>` : ''}
               </div>
@@ -3333,25 +3410,42 @@
               <div class="bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-4 text-center shadow-md space-y-2">
                 <div class="text-xs font-bold text-[#8C6249]">🏅 شهادة إتمام واستعادة تركيز</div>
                 <h3 class="font-serif font-bold text-2xl text-[#4E1D26]">
-                  ${escapeHtml(state.ownerName.trim()) || 'صاحب الدفتر المميز'}
+                  ${escapeHtml(state.ownerName.trim()) || 'صاحب الدفتر المبدع'}
                 </h3>
                 <p class="text-xs text-[#5C3A28] leading-relaxed">
                   أتممت رحلة استعادة التركيز عبر ١٦ صفحة بكل هدوء وتنظيم — تاريخ اليوم: <strong>${escapeHtml(state.ownerDate)}</strong>
                 </p>
+
+                <div class="rounded-xl p-2 text-xs font-bold border ${
+                  milestonesReady
+                    ? 'bg-[#E3EEDB] border-[#647F5D] text-[#2B4026]'
+                    : 'bg-[#F8E396]/60 border-[#C99B42] text-[#4A2E20]'
+                }">
+                  ${milestonesReady
+                    ? '✅ تم إكمال جميع المحطات الثلاث — الشهادة والظرف متاحان بالكامل!'
+                    : `🔒 المحطات المكتملة: ${doneM}/${totalM} — أكمل المحطات الثلاث في لوحة التقدم لفتح الشهادة والظرف`}
+                </div>
+
                 <div class="flex flex-wrap justify-center gap-2 pt-1">
-                  <button onclick="openRewardEnvelope()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-4 py-1.5 rounded-full text-xs font-bold">
-                    ${state.envelopeOpened ? '✉️ تم فتح الظرف' : '✉️ افتح ظرف المكافأة'}
-                  </button>
-                  <button onclick="downloadCertificatePNG()" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-full text-xs font-bold">
-                    🖼️ حفظ الشهادة PNG
-                  </button>
+                  ${milestonesReady ? `
+                    <button onclick="openRewardEnvelope()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-4 py-1.5 rounded-full text-xs font-bold">
+                      ${state.envelopeOpened ? '✉️ تم فتح الظرف' : '✉️ افتح ظرف المكافأة'}
+                    </button>
+                    <button onclick="downloadCertificatePNG()" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-full text-xs font-bold">
+                      🖼️ حفظ الشهادة PNG
+                    </button>
+                  ` : `
+                    <button onclick="goToPage(15)" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-full text-xs font-bold">
+                      الانتقال إلى لوحة التقدم (ص١٥) 🌿
+                    </button>
+                  `}
                 </div>
               </div>
 
               <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-3 space-y-1.5">
-                <div class="text-[11px] font-extrabold text-[#4A2E20]">✏️ تخصيص المكافأة الختامية (اختياري):</div>
-                <input type="text" value="${escapeHtml(state.outroCustomVoucher)}" placeholder="اكتب مكافأة ختامية خاصة بك..."
-                  oninput="state.outroCustomVoucher=this.value; saveState();"
+                <div class="text-[11px] font-extrabold text-[#4A2E20]">✏️ تخصيص المكافأة الختامية (موحّد للظرف والكشط):</div>
+                <input type="text" value="${escapeHtml(state.outroCustomVoucher)}" placeholder="اكتب مكافأة ختامية خاصة بك (مثال: فطور صباحي)..."
+                  oninput="updateOutroCustomReward(this.value)"
                   class="w-full bg-white/90 border border-[#CBB089] rounded-lg px-2.5 py-1 text-xs focus:outline-none" />
               </div>
 
@@ -3439,6 +3533,10 @@
     }
 
     function openRewardEnvelope() {
+      if (!areAllMilestonesCompleted()) {
+        showToast('أكمل المحطات الثلاث في لوحة التقدم أولاً لفتح ظرف المكافأة');
+        return;
+      }
       playSound('chime');
       state.envelopeOpened = true;
       saveState();
@@ -3462,6 +3560,10 @@
     }
 
     function downloadCertificatePNG() {
+      if (!areAllMilestonesCompleted()) {
+        showToast('أكمل المحطات الثلاث في لوحة التقدم أولاً لتحميل الشهادة');
+        return;
+      }
       playSound('click');
       const displayName = state.ownerName.trim() || 'صاحب الدفتر المبدع';
       const canvas = document.createElement('canvas');
@@ -3507,11 +3609,20 @@
       ctx.font = 'bold 20px sans-serif';
       ctx.fillText('التاريخ: ' + state.ownerDate, 400, 395);
 
-      const link = document.createElement('a');
-      link.download = 'شهادة-استعادة-التركيز.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('🖼️ تم تحميل شهادة الإتمام كصورة!');
+      canvas.toBlob(function(blob) {
+        const url = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = 'certificate-focus-recovery.png';
+        link.href = url;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          if (link.parentNode) document.body.removeChild(link);
+          if (blob) URL.revokeObjectURL(url);
+        }, 400);
+        showToast('🖼️ تم بدء تنزيل شهادة الإتمام (PNG)!');
+      }, 'image/png');
     }
 
     /*************************************************************************
@@ -3646,7 +3757,7 @@
 
     function performFullReset() {
       purgeLegacyNotebookStorage();
-      if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
+      if (focusInterval) { clearInterval(focusInterval); focusInterval = null; focusLastTickMs = 0; }
       if (taskInterval) { clearInterval(taskInterval); taskInterval = null; }
       if (breakInterval) { clearInterval(breakInterval); breakInterval = null; }
       state = createInitialState();
@@ -3682,7 +3793,21 @@
       }
     });
 
+    function restoreFocusTimerOnReload() {
+      if (state.focusRunning && state.focusEndTimeMs) {
+        const rem = Math.ceil((state.focusEndTimeMs - Date.now()) / 1000);
+        if (rem > 0) {
+          state.timerSecondsLeft = rem;
+          startFocusTimerIfIdle();
+        } else {
+          stepFocusTimer();
+        }
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      restoreFocusTimerOnReload();
+      syncAutomaticMilestones();
       renderCurrentPage();
       updateNavStrip();
     });
