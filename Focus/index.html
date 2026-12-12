@@ -271,13 +271,11 @@
 
         const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
 
-        // Apple touch icon link
         const appleLink = document.createElement('link');
         appleLink.rel = 'apple-touch-icon';
         appleLink.href = svgDataUrl;
         document.head.appendChild(appleLink);
 
-        // Web App Manifest via Blob URL
         const manifestObj = {
           name: 'دفتر استعادة التركيز',
           short_name: 'دفتر التركيز',
@@ -306,16 +304,13 @@
         manifestLink.rel = 'manifest';
         manifestLink.href = manifestUrl;
         document.head.appendChild(manifestLink);
-      } catch (err) {
-        // Safely ignore manifest creation restrictions
-      }
+      } catch (err) {}
 
-      // Service Worker registration wrapped in try/catch for file:// and sandboxed origins
       try {
         const isLocalFile = window.location.protocol === 'file:' || window.location.href.startsWith('blob:');
         if ('serviceWorker' in navigator && window.isSecureContext && !isLocalFile) {
           const swScript = [
-            "const CACHE_NAME = 'focus-recovery-notebook-pwa-v16';",
+            "const CACHE_NAME = 'focus-recovery-notebook-pwa-v18';",
             "self.addEventListener('install', (event) => {",
             "  event.waitUntil(",
             "    caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href])).catch(() => {})",
@@ -352,9 +347,7 @@
             if (badge) badge.textContent = 'نشط';
           }).catch(() => {});
         }
-      } catch (err) {
-        // Gracefully handle restricted origins without throwing
-      }
+      } catch (err) {}
     })();
 
     let deferredInstallPrompt = null;
@@ -398,7 +391,7 @@
     }
 
     /*************************************************************************
-     * 2. AUDIO REMOVED BY REQUEST (CLEAN NO-OP HANDLERS)
+     * 2. AUDIO & COMPLETION ALERTS
      *************************************************************************/
     let currentAmbient = null;
     let audioCtx = null;
@@ -438,13 +431,12 @@
         };
 
         if (type === 'complete' || type === 'chime') {
-          // Warm multi-note completion melody + gentle double chime
-          tone(523.25, 0.00, 0.32, 0.16, 'triangle'); // C5
-          tone(659.25, 0.16, 0.35, 0.16, 'triangle'); // E5
-          tone(783.99, 0.32, 0.42, 0.18, 'triangle'); // G5
-          tone(1046.50, 0.50, 0.65, 0.20, 'sine');     // C6
-          tone(783.99, 0.85, 0.28, 0.12, 'triangle'); // G5
-          tone(1046.50, 1.02, 0.70, 0.18, 'sine');     // C6
+          tone(523.25, 0.00, 0.32, 0.16, 'triangle');
+          tone(659.25, 0.16, 0.35, 0.16, 'triangle');
+          tone(783.99, 0.32, 0.42, 0.18, 'triangle');
+          tone(1046.50, 0.50, 0.65, 0.20, 'sine');
+          tone(783.99, 0.85, 0.28, 0.12, 'triangle');
+          tone(1046.50, 1.02, 0.70, 0.18, 'sine');
         } else if (type === 'stamp') {
           tone(320, 0, 0.09, 0.10, 'triangle');
           tone(480, 0.05, 0.12, 0.09, 'sine');
@@ -466,7 +458,6 @@
       playSound('complete');
       showToast('🔔 ' + title + ' — ' + body);
 
-      // Show a crisp non-blocking alert modal/banner inside the app so it's always visible
       openModal(`
         <div class="bg-[#4E1D26] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
           <h3 class="font-extrabold text-base sm:text-lg">🔔 ${escapeHtml(title)}</h3>
@@ -485,19 +476,11 @@
       try {
         if ('Notification' in window) {
           if (Notification.permission === 'granted') {
-            new Notification(title, {
-              body: body,
-              dir: 'rtl',
-              lang: 'ar'
-            });
+            new Notification(title, { body: body, dir: 'rtl', lang: 'ar' });
           } else if (Notification.permission !== 'denied') {
             Notification.requestPermission().then((perm) => {
               if (perm === 'granted') {
-                new Notification(title, {
-                  body: body,
-                  dir: 'rtl',
-                  lang: 'ar'
-                });
+                new Notification(title, { body: body, dir: 'rtl', lang: 'ar' });
               }
             }).catch(() => {});
           }
@@ -505,45 +488,24 @@
       } catch (e) {}
     }
 
-    function requestNotificationPermissionNow() {
-      try {
-        if (!('Notification' in window)) {
-          showToast('المتصفح لا يدعم إشعارات النظام المباشرة، وسيعمل التنبيه داخل التطبيق مع الصوت');
-          return;
-        }
-        if (Notification.permission === 'granted') {
-          showToast('🔔 الإشعارات والصوت مفعّلان بالفعل');
-          playSound('complete');
-          return;
-        }
-        Notification.requestPermission().then((perm) => {
-          if (perm === 'granted') {
-            showToast('🔔 تم تفعيل الإشعارات والصوت بنجاح');
-            playSound('complete');
-          } else {
-            showToast('سيعمل الصوت والتنبيه داخل الدفتر عند انتهاء المؤقت');
-          }
-        }).catch(() => {});
-      } catch (e) {}
-    }
-
     /*************************************************************************
      * 3. STATE & FULL LOCALSTORAGE PERSISTENCE (Exact 16 Pages)
      *************************************************************************/
+    const STORAGE_KEY = 'focus_recovery_notebook_pwa_v18';
 
-    const STORAGE_KEY = 'focus_recovery_notebook_pwa_v17';
-
-    // Exact 16-page sequence: Page 15 = لوحة التقدم, Page 16 = ظرف المكافأة
+    // Exact 16-page sequence:
+    // Page 04 = البلانر اليومي (First)
+    // Page 05 = مهمتي الآن (Second - linked directly to Daily Planner tasks with optional breakdown)
     const PAGES_META = [
       { id: 1,  num: '01', title: 'الغلاف', icon: '📕' },
       { id: 2,  num: '02', title: 'هذه النسخة تخص', icon: '🪪' },
       { id: 3,  num: '03', title: 'غرفة التركيز', icon: '🪟' },
-      { id: 4,  num: '04', title: 'مهمتي الآن', icon: '📌' },
-      { id: 5,  num: '05', title: 'درج المشتتات', icon: '🗄️' },
-      { id: 6,  num: '06', title: 'مؤقت التركيز', icon: '⏱️' },
-      { id: 7,  num: '07', title: 'البلانر الأسبوعي', icon: '🗓️' },
-      { id: 8,  num: '08', title: 'حالة العقل اليوم', icon: '🌤️' },
-      { id: 9,  num: '09', title: 'البلانر اليومي وخطوات الإنجاز', icon: '✅' },
+      { id: 4,  num: '04', title: 'البلانر اليومي', icon: '📅' },
+      { id: 5,  num: '05', title: 'مهمتي الآن', icon: '📌' },
+      { id: 6,  num: '06', title: 'درج المشتتات', icon: '🗄️' },
+      { id: 7,  num: '07', title: 'مؤقت التركيز', icon: '⏱️' },
+      { id: 8,  num: '08', title: 'البلانر الأسبوعي', icon: '🗓️' },
+      { id: 9,  num: '09', title: 'حالة العقل اليوم', icon: '🌤️' },
       { id: 10, num: '10', title: 'بطاقات الاستراحة', icon: '🃏' },
       { id: 11, num: '11', title: 'افتح عندما', icon: '✉️' },
       { id: 12, num: '12', title: 'ثلاثة متجاورة', icon: '🎯' },
@@ -624,8 +586,6 @@
       return {
         currentPage: 1,
         ownerName: '',
-        fromName: '',
-        toName: '',
         ownerDate: new Date().toLocaleDateString('ar-EG'),
         dedicationText: 'إلى نفسي العزيزة.. تذكري أن كل خطوة هادئة تقربك من صفاء ذهنك وإنجازك.',
         polaroidAvatar: '🏔️',
@@ -736,7 +696,6 @@
     }
 
     function initCleanBuyerState() {
-      // Fresh buyer / first visit in browser or new device always starts with a clean empty notebook
       const hasSessionFlag = (() => {
         try {
           return sessionStorage.getItem(BUYER_SESSION_FLAG) === '1';
@@ -800,6 +759,7 @@
           merged.tasks = merged.tasks.map((t, idx) => ({
             id: t.id || (idx + 1),
             text: t.text || 'مهمة',
+            period: t.period || '',
             durationMinutes: Math.max(1, Math.min(240, Number(t.durationMinutes) || 25)),
             color: t.color || 'bg-[#F8E396]',
             done: Boolean(t.done)
@@ -810,9 +770,7 @@
         }
         merged.tasks.forEach((t) => {
           if (!Array.isArray(merged.subTasksByTaskId[t.id])) {
-            merged.subTasksByTaskId[t.id] = merged.id === t.id && Array.isArray(merged.microSteps)
-              ? merged.microSteps.slice()
-              : [];
+            merged.subTasksByTaskId[t.id] = [];
           }
         });
         const activeT = merged.tasks.find(t => t.id === merged.selectedTaskId) || merged.tasks[0];
@@ -844,7 +802,7 @@
     }
 
     /*************************************************************************
-     * 4. TIMERS (POMODORO FOCUS + BREAK)
+     * 4. TIMERS (POMODORO FOCUS + SUB-STEPS + BREAK)
      *************************************************************************/
     let focusInterval = null;
     let breakInterval = null;
@@ -1024,7 +982,6 @@
       renderCurrentPage();
     }
 
-    /* Independent Task Timer (linked to active task & custom user input) */
     function stepTaskTimer() {
       var now = Date.now();
       var elapsedSec = taskLastTickMs ? Math.max(1, Math.floor((now - taskLastTickMs) / 1000)) : 1;
@@ -1051,51 +1008,8 @@
       }
     }
 
-    function toggleTaskTimer() {
-      playSound('click');
-      if (taskInterval) {
-        clearInterval(taskInterval);
-        taskInterval = null;
-        taskLastTickMs = 0;
-        saveState();
-        renderCurrentPage();
-        return;
-      }
-      if (!state.taskTimerSecondsLeft || state.taskTimerSecondsLeft <= 0) {
-        state.taskTimerSecondsLeft = (Number(state.taskTimerDurationMins) || 25) * 60;
-      }
-      taskLastTickMs = Date.now();
-      taskInterval = setInterval(stepTaskTimer, 500);
-      saveState();
-      renderCurrentPage();
-    }
-
-    function setTaskTimerMinutes(mins, syncToTask = true) {
-      const safe = Math.max(1, Math.min(240, parseInt(mins, 10) || 1));
-      if (taskInterval) { clearInterval(taskInterval); taskInterval = null; taskLastTickMs = 0; }
-      state.taskTimerDurationMins = safe;
-      state.taskTimerSecondsLeft = safe * 60;
-      if (syncToTask) {
-        const active = state.tasks.find(t => t.id === state.selectedTaskId);
-        if (active) active.durationMinutes = safe;
-      }
-      saveState();
-      renderCurrentPage();
-    }
-
-    function resetTaskTimer() {
-      playSound('click');
-      if (taskInterval) { clearInterval(taskInterval); taskInterval = null; taskLastTickMs = 0; }
-      const active = state.tasks.find(t => t.id === state.selectedTaskId);
-      const mins = Math.max(1, Number(state.taskTimerDurationMins) || (active ? active.durationMinutes : 25) || 25);
-      state.taskTimerDurationMins = mins;
-      state.taskTimerSecondsLeft = mins * 60;
-      saveState();
-      renderCurrentPage();
-    }
-
     let subStepInterval = null;
-    let activeSubStepKey = null; // `${taskId}:${subId}`
+    let activeSubStepKey = null;
     let subStepLastTickMs = 0;
 
     function getSubStepDurationMins(step) {
@@ -1224,7 +1138,7 @@
       renderCurrentPage();
     }
 
-    function activateTaskById(taskId, fromDrag = false) {
+    function activateTaskById(taskId, fromSelection = false) {
       const task = state.tasks.find(t => t.id === taskId);
       if (!task) return;
       state.selectedTaskId = task.id;
@@ -1237,9 +1151,9 @@
       state.taskTimerDurationMins = mins;
       state.taskTimerSecondsLeft = mins * 60;
       saveState();
-      playSound(fromDrag ? 'stamp' : 'click');
-      if (fromDrag) {
-        showToast('🎯 تم نقل «' + task.text + '» إلى المهام النشطة (' + mins + ' د)');
+      playSound(fromSelection ? 'stamp' : 'click');
+      if (fromSelection) {
+        showToast('🎯 تم اختيار «' + task.text + '» كمهمتك الآن');
       }
       renderCurrentPage();
     }
@@ -1295,13 +1209,13 @@
       const target = Math.max(1, Math.min(TOTAL_PAGES, Number(num) || 1));
       if (target !== state.currentPage) playSound('page');
       state.currentPage = target;
-      if (target === 8) {
+      if (target === 9) {
         markMindStateReviewed();
       } else if (target === 10) {
         markRestTaken();
       }
       saveState();
-      if (options.autoStartFocusTimer && target === 6) {
+      if (options.autoStartFocusTimer && target === 7) {
         startFocusTimerIfIdle();
       }
       renderCurrentPage();
@@ -1526,12 +1440,12 @@
         case 1:  html = renderPage01(); break;
         case 2:  html = renderPage02(); break;
         case 3:  html = renderPage03(); break;
-        case 4:  html = renderPage04(); break;
-        case 5:  html = renderPage05(); break;
-        case 6:  html = renderPage06(); break;
-        case 7:  html = renderPage07(); break;
-        case 8:  html = renderPage08(); break;
-        case 9:  html = renderPage09(); break;
+        case 4:  html = renderPage04DailyPlanner(); break;
+        case 5:  html = renderPage05MyTaskNow(); break;
+        case 6:  html = renderPage06Distractions(); break;
+        case 7:  html = renderPage07FocusTimer(); break;
+        case 8:  html = renderPage08WeeklyPlanner(); break;
+        case 9:  html = renderPage09MindState(); break;
         case 10: html = renderPage10(); break;
         case 11: html = renderPage11(); break;
         case 12: html = renderPage12(); break;
@@ -1545,18 +1459,18 @@
       vp.innerHTML = html;
 
       if (p === 3) initStickerDragging('#focusRoomStage');
-      if (p === 5) initDistractionDragDrop();
+      if (p === 6) initDistractionDragDrop();
       if (p === 13) initScribbleCanvas();
       if (p === 16 && areAllMilestonesCompleted() && !state.giftScratched) initScratchCardCanvas();
     }
 
-    /* ---------------- PAGE 01: الغلاف ---------------- */
+    /* ---------------- PAGE 01: الغلاف (بدون إهداء من / إلى) ---------------- */
     function renderPage01() {
       const quickTabs = [
         { page: 3,  num: '03', label: 'غرفة التركيز', bg: '#F2C6CE' },
-        { page: 6,  num: '06', label: 'المؤقت', bg: '#CDE2B8' },
-        { page: 15, num: '15', label: 'لوحة التقدم', bg: '#F8E396' },
-        { page: 16, num: '16', label: 'ظرف المكافأة', bg: '#D8C7E8' }
+        { page: 4,  num: '04', label: 'البلانر اليومي', bg: '#F8E396' },
+        { page: 5,  num: '05', label: 'مهمتي الآن', bg: '#CDE2B8' },
+        { page: 15, num: '15', label: 'لوحة التقدم', bg: '#D8C7E8' }
       ];
 
       return `
@@ -1614,8 +1528,6 @@
                 </div>
 
                 <div class="my-auto mx-auto w-full max-w-xs sm:max-w-sm bg-[#FFFDF8] border-2 border-[#C99B42] rounded-2xl p-4 sm:p-5 text-center shadow-md z-10">
-                  <div class="flex justify-center mb-2">
-                    </div>
                   <div class="text-xs font-extrabold text-[#7A222E] tracking-wide mb-1">زاهي | تفاصيل تزهو بك</div>
                   <h2 class="font-serif font-bold text-2xl sm:text-4xl text-[#3E2416] leading-snug">
                     دفتر استعادة التركيز
@@ -1651,7 +1563,7 @@
       `;
     }
 
-    /* ---------------- PAGE 02: هذه النسخة تخص ---------------- */
+    /* ---------------- PAGE 02: هذه النسخة تخص (تمت إزالة الإهداء من / إلى) ---------------- */
     function renderPage02() {
       const avatars = ['🏔️', '☕', '🌿', '📚', '🌸', '🐱', '🎨'];
       return `
@@ -1689,34 +1601,22 @@
 
             <div class="md:col-span-7 flex flex-col gap-3.5">
               <div class="bg-[#FFFDF8] border border-[#D6BE9C] rounded-2xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center gap-2 border-b border-dashed border-[#CBB089] pb-1.5">
+                <div class="flex items-center gap-2 border-b border-dashed border-[#CBB089] pb-2">
                   <label class="font-bold text-[#5C3A28] w-16 shrink-0">الاسم:</label>
                   <input type="text" value="${escapeHtml(state.ownerName)}" placeholder="اكتب اسمك هنا..."
                     oninput="state.ownerName=this.value; saveState();"
-                    class="w-full bg-transparent focus:outline-none text-[#3D2314] font-bold" />
+                    class="w-full bg-transparent focus:outline-none text-[#3D2314] font-bold text-base" />
                 </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div class="flex items-center gap-2 border-b border-dashed border-[#CBB089] pb-1.5">
-                    <label class="font-bold text-[#5C3A28] shrink-0">من:</label>
-                    <input type="text" value="${escapeHtml(state.fromName)}" placeholder="اسم المُهدي"
-                      oninput="state.fromName=this.value; saveState();"
-                      class="w-full bg-transparent focus:outline-none text-[#3D2314]" />
-                  </div>
-                  <div class="flex items-center gap-2 border-b border-dashed border-[#CBB089] pb-1.5">
-                    <label class="font-bold text-[#5C3A28] shrink-0">إلى:</label>
-                    <input type="text" value="${escapeHtml(state.toName)}" placeholder="اسم المُهدى إليه"
-                      oninput="state.toName=this.value; saveState();"
-                      class="w-full bg-transparent focus:outline-none text-[#3D2314]" />
-                  </div>
-                </div>
+                <p class="text-xs text-[#7A543C] leading-relaxed">
+                  🌿 هذه النسخة مساحتك الخاصة لاستعادة التركيز وتنظيم مهامك بهدوء ووضوح.
+                </p>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                 <button onclick="openDedicationModal()" class="sm:col-span-7 btn-cozy bg-gradient-to-br from-[#F2C6CE] to-[#E09FA9] border-2 border-[#B87B84] rounded-2xl p-4 flex items-center justify-between text-right">
                   <div>
-                    <div class="font-extrabold text-[#4E1D26] text-base">رسالة إهداء 💌</div>
-                    <div class="text-xs text-[#632934] mt-0.5">اضغط لفتح الظرف وقراءة أو تعديل الرسالة</div>
+                    <div class="font-extrabold text-[#4E1D26] text-base">رسالة لنفسي 💌</div>
+                    <div class="text-xs text-[#632934] mt-0.5">اضغط لفتح الظرف وكتابة رسالتك التشجيعية</div>
                   </div>
                   <div class="wax-seal w-11 h-11 rounded-full flex items-center justify-center text-[#FDF4E3] font-bold text-sm shrink-0">♥</div>
                 </button>
@@ -1759,20 +1659,20 @@
       playSound('page');
       openModal(`
         <div class="bg-[#6E2835] text-[#FDF4E3] px-5 py-3.5 flex items-center justify-between border-b-2 border-[#D5AB63]">
-          <h3 class="font-bold text-base sm:text-lg">💌 رسالة الإهداء الخاصة</h3>
+          <h3 class="font-bold text-base sm:text-lg">💌 رسالتي التشجيعية الخاصة</h3>
           <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15">✕</button>
         </div>
         <div class="p-5 space-y-3">
           <textarea id="dedicationInput" rows="4" class="w-full bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 text-sm leading-relaxed focus:outline-none">${escapeHtml(state.dedicationText)}</textarea>
           <div class="flex justify-end gap-2">
             <button onclick="closeModal()" class="px-4 py-1.5 rounded-full bg-[#EFE2C9] text-xs font-bold">إغلاق</button>
-            <button onclick="state.dedicationText=document.getElementById('dedicationInput').value; saveState(); closeModal(); showToast('تم حفظ رسالة الإهداء 💌');" class="btn-cozy px-5 py-1.5 rounded-full bg-[#647F5D] text-white text-xs font-bold">حفظ الرسالة</button>
+            <button onclick="state.dedicationText=document.getElementById('dedicationInput').value; saveState(); closeModal(); showToast('تم حفظ رسالتك الخاصة 💌');" class="btn-cozy px-5 py-1.5 rounded-full bg-[#647F5D] text-white text-xs font-bold">حفظ الرسالة</button>
           </div>
         </div>
       `);
     }
 
-    /* ---------------- PAGE 03: غرفة التركيز (Illustrated Room + Timer Gateway + Ambient + Stickers) ---------------- */
+    /* ---------------- PAGE 03: غرفة التركيز ---------------- */
     function renderPage03() {
       const isRunning = Boolean(focusInterval || state.focusRunning);
       return `
@@ -1809,7 +1709,6 @@
                 </radialGradient>
               </defs>
 
-              <!-- Banner Header -->
               <rect x="0" y="0" width="420" height="168" fill="url(#creamBannerGrad)"/>
               <line x1="0" y1="168" x2="420" y2="168" stroke="#C5A678" stroke-width="2"/>
               <text x="210" y="72" text-anchor="middle" fill="#4E1620" font-family="Amiri, serif" font-size="27" font-weight="bold">
@@ -1820,11 +1719,9 @@
               </text>
               <line x1="88" y1="142" x2="332" y2="142" stroke="#C69D4E" stroke-width="1.5"/>
 
-              <!-- Room Wall & Floor -->
               <rect x="0" y="170" width="420" height="335" fill="#EAD6BC"/>
               <polygon points="0,502 420,502 420,590 0,590" fill="#5D3A22"/>
 
-              <!-- Bookshelf -->
               <rect x="336" y="170" width="84" height="334" fill="#6D4124" stroke="#472814" stroke-width="2"/>
               <rect x="344" y="220" width="76" height="8" fill="#4E2D17"/>
               <rect x="344" y="300" width="76" height="8" fill="#4E2D17"/>
@@ -1835,23 +1732,19 @@
               <rect x="373" y="262" width="10" height="38" rx="1.5" fill="#546E58"/>
               <rect x="385" y="266" width="9" height="34" rx="1.5" fill="#A67B5B"/>
 
-              <!-- Window & Curtains -->
               <rect x="64" y="188" width="132" height="224" rx="4" fill="url(#sunsetWindowGrad)" stroke="#5A3923" stroke-width="7"/>
               <line x1="130" y1="188" x2="130" y2="412" stroke="#5A3923" stroke-width="5"/>
               <line x1="64" y1="286" x2="196" y2="286" stroke="#5A3923" stroke-width="5"/>
               <rect x="14" y="170" width="54" height="332" fill="#FBF5EA" opacity="0.88"/>
               <rect x="12" y="174" width="58" height="8" rx="4" fill="#9E7349"/>
 
-              <!-- Warm Lamp Cone -->
               <polygon points="258,298 145,465 375,465" fill="url(#lampWarmGlow)"/>
 
-              <!-- Desk -->
               <rect x="34" y="410" width="328" height="20" rx="4" fill="url(#woodDeskGrad)" stroke="#4A2B16" stroke-width="2"/>
               <rect x="46" y="430" width="304" height="28" fill="#7D4C2B" stroke="#4A2B16" stroke-width="1.5"/>
               <rect x="52" y="458" width="16" height="52" fill="#5A351C"/>
               <rect x="328" y="458" width="16" height="52" fill="#5A351C"/>
 
-              <!-- Mug & Laptop & Lamp -->
               <rect x="138" y="382" width="26" height="28" rx="6" fill="#F5EFE4" stroke="#A68C70" stroke-width="1.5"/>
               <path d="M164,388 Q174,388 174,396 Q174,404 164,404" fill="none" stroke="#F5EFE4" stroke-width="3.5"/>
               <polygon points="195,402 314,402 322,410 188,410" fill="#C9CFD6" stroke="#7E8691" stroke-width="1.5"/>
@@ -1859,7 +1752,6 @@
               <polygon points="234,290 268,280 278,310 242,316" fill="#D8AF58" stroke="#8C6A28" stroke-width="1.5"/>
             </svg>
 
-            <!-- Integrated Pomodoro Quick Control Bar & Gateway to Page 06 -->
             <div class="bg-gradient-to-b from-[#664128] to-[#4A2D19] px-3.5 py-3 flex flex-col gap-2 border-t-2 border-[#8F6240]">
               <div class="flex items-center justify-between gap-2 bg-[#2B170D]/75 px-3 py-1.5 rounded-2xl border border-[#D5AB63]/60 text-[#FDF4E3]">
                 <div class="flex items-center gap-2">
@@ -1874,7 +1766,7 @@
                   <button onclick="toggleFocusTimer()" class="btn-cozy bg-[#9E3343] text-white px-3 py-1 rounded-full text-xs font-bold">
                     ${isRunning ? 'إيقاف ⏸' : 'تشغيل ▶'}
                   </button>
-                  <button onclick="goToPage(6, { autoStartFocusTimer: true })" class="btn-cozy bg-[#F8E396] text-[#3B1C10] px-3 py-1 rounded-full text-xs font-extrabold">
+                  <button onclick="goToPage(7, { autoStartFocusTimer: true })" class="btn-cozy bg-[#F8E396] text-[#3B1C10] px-3 py-1 rounded-full text-xs font-extrabold">
                     فتح المؤقت الكامل <span dir="ltr">&lt;</span>
                   </button>
                 </div>
@@ -1885,7 +1777,6 @@
       `;
     }
 
-    /* ---------------- PAGE 04: مهمتي الآن ---------------- */
     function getTaskSubSteps(taskId) {
       if (!taskId) return [];
       if (!Array.isArray(state.subTasksByTaskId[taskId])) {
@@ -1894,47 +1785,7 @@
       return state.subTasksByTaskId[taskId];
     }
 
-    function renderTaskQueueCard(t, isActive) {
-      const mins = Math.max(1, Number(t.durationMinutes) || 25);
-      const subList = getTaskSubSteps(t.id);
-      const subDone = subList.filter(s => s.done).length;
-      return `
-        <div data-task-card="true" data-task-id="${t.id}"
-          onclick="activateTaskById(${t.id}, false)"
-          class="${t.color} p-2.5 rounded-xl border-2 cursor-grab active:cursor-grabbing flex flex-wrap items-center justify-between gap-2 shadow-sm transition ${
-            isActive ? 'ring-2 ring-[#4E1D26] border-[#4E1D26]' : 'border-black/15 hover:brightness-[0.99]'
-          }">
-          <div class="flex items-center gap-2 flex-1 min-w-[150px]">
-            <span class="text-xs text-[#6E4B35] select-none" title="اسحب إلى المهام النشطة">⠿</span>
-            <input type="checkbox" ${t.done ? 'checked' : ''}
-              onclick="event.stopPropagation(); toggleTaskDone(${t.id})"
-              class="w-4 h-4 accent-[#4E1D26] cursor-pointer shrink-0" />
-            <span class="text-xs sm:text-sm font-extrabold text-[#3B2316] ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.text)}</span>
-          </div>
-
-          <div class="flex items-center gap-1.5" onclick="event.stopPropagation();">
-            <span class="text-[10px] font-bold bg-white/80 text-[#4A2E20] px-2 py-0.5 rounded-md border border-black/10">
-              ${subDone}/${subList.length} أصغر
-            </span>
-            <label class="inline-flex items-center gap-1 bg-white/85 border border-black/15 rounded-lg px-1.5 py-0.5 text-[10px] font-bold text-[#3B2316]">
-              <span>⏱</span>
-              <input type="number" min="1" max="240" value="${mins}"
-                onchange="updateSingleTaskDuration(${t.id}, this.value)"
-                class="w-11 bg-transparent text-center font-extrabold focus:outline-none" />
-              <span>د</span>
-            </label>
-            <button type="button" onclick="activateTaskById(${t.id}, true)"
-              class="bg-[#4E1D26] text-[#FDF4E3] px-2 py-0.5 rounded-lg text-[10px] font-bold">
-              ${isActive ? 'نشطة ✓' : 'تفعيل'}
-            </button>
-            <button type="button" onclick="deleteTask(${t.id})"
-              class="text-xs text-[#7A3B3B] hover:text-red-700 px-1 font-bold" title="حذف المهمة">✕</button>
-          </div>
-        </div>
-      `;
-    }
-
-        function getUnifiedProgressStats() {
+    function getUnifiedProgressStats() {
       const doneTasks = state.tasks.filter(t => t.done).length;
       const totalTasks = state.tasks.length;
       const tasksPct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
@@ -1944,8 +1795,9 @@
       const doneActiveSub = activeSubSteps.filter(s => s.done).length;
       const activeSubPct = activeSubSteps.length ? Math.round((doneActiveSub / activeSubSteps.length) * 100) : 0;
 
-      const doneBlocks = state.dailyBlocks.filter(b => b.done).length;
-      const totalBlocks = state.dailyBlocks.length;
+      const populatedBlocks = state.dailyBlocks.filter(b => (b.plan && b.plan.trim()) || b.done);
+      const doneBlocks = populatedBlocks.length ? populatedBlocks.filter(b => b.done).length : doneTasks;
+      const totalBlocks = populatedBlocks.length ? populatedBlocks.length : totalTasks;
       const dailyBlocksPct = totalBlocks ? Math.round((doneBlocks / totalBlocks) * 100) : 0;
 
       const doneHabits = state.bingoStamps.filter(Boolean).length;
@@ -1955,7 +1807,6 @@
       const totalMilestones = state.focusMilestones.length;
       const milestonesPct = totalMilestones ? Math.round((doneMilestones / totalMilestones) * 100) : 0;
 
-      // Fixed weights across the 4 progress sections (25% each = 100%) so adding a new task or starting a new section never reduces overall percentage
       const weightedScore =
         (tasksPct * 0.25) +
         (dailyBlocksPct * 0.25) +
@@ -1982,7 +1833,146 @@
       };
     }
 
-    function renderPage04() {
+    function addDailyPlannerTask(e) {
+      e.preventDefault();
+      const inp = document.getElementById('dailyPlannerTaskInput');
+      const slotSel = document.getElementById('dailyPlannerSlotSelect');
+      if (!inp || !inp.value.trim()) return;
+      const colors = ['bg-[#F8E396]', 'bg-[#CDE2B8]', 'bg-[#F5C6CB]', 'bg-[#C5DFEA]'];
+      const newId = Date.now();
+      const period = slotSel ? slotSel.value : 'الصباح';
+      const obj = {
+        id: newId,
+        text: inp.value.trim(),
+        period: period,
+        color: colors[state.tasks.length % colors.length],
+        done: false
+      };
+      state.tasks.push(obj);
+      state.subTasksByTaskId[newId] = [];
+      if (!state.selectedTaskId) {
+        state.selectedTaskId = newId;
+      }
+      saveState();
+      playSound('click');
+      renderCurrentPage();
+    }
+
+    function selectTaskAndGoToFocusPage(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      state.selectedTaskId = task.id;
+      if (!Array.isArray(state.subTasksByTaskId[task.id])) {
+        state.subTasksByTaskId[task.id] = [];
+      }
+      saveState();
+      goToPage(5);
+    }
+
+    /* ---------------- PAGE 04: البلانر اليومي (الصفحة الأولى المرتبطة بـ مهمتي الآن) ---------------- */
+    function renderPage04DailyPlanner() {
+      const doneTasks = state.tasks.filter(t => t.done).length;
+      const totalTasks = state.tasks.length;
+      const tasksPct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      return `
+        <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-3">
+          ${renderBinderRings()}
+          ${renderPageHeader('04', 'البلانر اليومي')}
+
+          <!-- شريط الربط بين البلانر اليومي (١) ومهمتي الآن (٢) -->
+          <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-extrabold text-[#4E1D26]">
+              <span>🔗 ١ / ٢:</span>
+              <span class="text-[#5C3A28] font-bold">سجّل مهام يومك هنا، ثم انتقل لصفحة «مهمتي الآن» لاختيار إحداها وتقسيمها اختيارياً</span>
+            </div>
+            <button type="button" onclick="goToPage(5)" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-3.5 py-1 rounded-full text-xs font-extrabold shrink-0">
+              انتقل إلى مهمتي الآن (٠٥) <span dir="ltr">&lt;</span>
+            </button>
+          </div>
+
+          <!-- هدف اليوم الأساسي -->
+          <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label class="text-xs font-extrabold text-[#4E1D26]">🎯 هدف اليوم الأساسي:</label>
+              <span class="text-xs font-bold bg-[#E4EEDC] text-[#354A30] px-2.5 py-0.5 rounded-full">المهام المنجزة: ${doneTasks}/${totalTasks} (${tasksPct}%)</span>
+            </div>
+            <input type="text" value="${escapeHtml(state.dailyGoalText)}" placeholder="اكتب تركيزك أو هدفك الرئيسي لهذا اليوم..."
+              oninput="state.dailyGoalText=this.value; saveState();"
+              class="w-full bg-[#F9F4E8] border border-[#D4BC98] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-[#3D2618] focus:outline-none" />
+          </div>
+
+          <!-- إضافة مهمة إلى قائمة اليوم -->
+          <form onsubmit="addDailyPlannerTask(event)" class="bg-[#FFFDF8] border-2 border-[#6E2835]/35 rounded-2xl p-2.5 flex flex-wrap items-center gap-2 shadow-sm">
+            <select id="dailyPlannerSlotSelect" class="bg-[#EFE2C9] border border-[#CBB089] rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-[#4A2E20] focus:outline-none">
+              <option value="الصباح">🌅 الصباح</option>
+              <option value="الظهيرة">☀️ الظهيرة</option>
+              <option value="المساء">🌙 المساء</option>
+              <option value="خلال اليوم">📌 خلال اليوم</option>
+            </select>
+            <input id="dailyPlannerTaskInput" type="text" placeholder="أضف مهمة في البلانر اليومي..."
+              class="flex-1 min-w-[160px] bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold focus:outline-none" />
+            <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-4 py-1.5 rounded-xl text-xs font-extrabold">+ إضافة لليوم</button>
+          </form>
+
+          <!-- قائمة مهام اليوم المرتبطة -->
+          <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 flex-1 flex flex-col justify-between gap-2.5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs sm:text-sm font-extrabold text-[#4E1D26]">📋 مهام اليوم المضافة (${totalTasks}):</span>
+              <span class="text-[11px] text-[#7A543C] font-bold">اختر «ابدأ الآن» للانتقال إلى صفحة مهمتي الآن</span>
+            </div>
+
+            <div class="space-y-2 max-h-56 overflow-y-auto my-auto">
+              ${state.tasks.length ? state.tasks.map(t => {
+                const subList = getTaskSubSteps(t.id);
+                const subDone = subList.filter(s => s.done).length;
+                const isSelected = state.selectedTaskId === t.id;
+                return `
+                  <div class="${t.color} border ${isSelected ? 'border-2 border-[#4E1D26] ring-1 ring-[#4E1D26]/30' : 'border-black/15'} rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 flex-1 min-w-[150px]">
+                      <input type="checkbox" ${t.done ? 'checked' : ''}
+                        onchange="toggleTaskDone(${t.id})"
+                        class="w-4 h-4 accent-[#4E1D26] cursor-pointer shrink-0" />
+                      ${t.period ? `<span class="bg-white/85 text-[#4A2E20] text-[10px] font-extrabold px-2 py-0.5 rounded-md shrink-0">${escapeHtml(t.period)}</span>` : ''}
+                      <span class="text-xs sm:text-sm font-extrabold text-[#3B2316] ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.text)}</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                      ${subList.length ? `<span class="bg-white/80 text-[#354A30] text-[10px] font-bold px-2 py-0.5 rounded-md">${subDone}/${subList.length} خطوات</span>` : ''}
+                      <button type="button" onclick="selectTaskAndGoToFocusPage(${t.id})"
+                        class="btn-cozy bg-[#4E1D26] text-[#FDF4E3] px-2.5 py-1 rounded-lg text-[11px] font-extrabold">
+                        ${isSelected ? 'مختارة • مهمتي الآن ◀' : 'ابدأ الآن ◀'}
+                      </button>
+                      <button type="button" onclick="deleteTask(${t.id})" class="text-xs text-[#7A3B3B] hover:text-red-700 font-bold px-1" title="حذف">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `
+                <div class="text-center py-8 bg-[#F9F4E8] border border-dashed border-[#CBB089] rounded-xl space-y-1">
+                  <div class="text-2xl">📝</div>
+                  <div class="text-xs font-extrabold text-[#4A2E20]">قائمة يومك فارغة حالياً</div>
+                  <div class="text-[11px] text-[#7A543C]">أضف مهامك اليومية من الأعلى، وستظهر تلقائياً في صفحة «مهمتي الآن» لاختيارها والبدء بها.</div>
+                </div>
+              `}
+            </div>
+
+            <!-- شريط التقدم السريع -->
+            <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-xl p-2 flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-[#4A2E20] shrink-0">إنجاز اليوم (${tasksPct}%):</span>
+              <div class="flex-1 min-w-[90px] h-2.5 bg-[#D9C4A5] rounded-full overflow-hidden">
+                <div class="h-full bg-[#647F5D] transition-all duration-300" style="width:${tasksPct}%"></div>
+              </div>
+              <button type="button" onclick="goToPage(5)" class="text-xs font-extrabold text-[#6E2835] underline shrink-0">
+                متابعة إلى مهمتي الآن (٠٥) ←
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- PAGE 05: مهمتي الآن (اختيار مهمة من البلانر اليومي + تقسيم اختياري) ---------------- */
+    function renderPage05MyTaskNow() {
       const activeTask = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0] || null;
       const subSteps = activeTask ? getTaskSubSteps(activeTask.id) : [];
       const doneCount = subSteps.filter(s => s.done).length;
@@ -1991,224 +1981,156 @@
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-3">
           ${renderBinderRings()}
-          ${renderPageHeader('04', 'مهمتي الآن')}
+          ${renderPageHeader('05', 'مهمتي الآن')}
 
-          <!-- إضافة مهمة جديدة لدعم أكثر من مهمة -->
-          <form onsubmit="addNewTask(event)" class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2.5 flex items-center gap-2">
-            <input id="newTaskInput" type="text" placeholder="اكتب عنوان مهمة جديدة (يمكنك إضافة عدة مهام)..."
-              class="flex-1 bg-white border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold focus:outline-none" />
-            <button type="submit" class="btn-cozy bg-[#6E2835] text-white px-4 py-1.5 rounded-xl text-xs font-extrabold">+ إضافة مهمة</button>
-          </form>
+          <!-- شريط الربط بالبلانر اليومي -->
+          <div class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-extrabold text-[#4E1D26]">
+              <span>🔗 ٢ / ٢:</span>
+              <span class="text-[#5C3A28] font-bold">اختر إحدى المهام المضافة في البلانر اليومي للتركيز عليها (التقسيم اختياري)</span>
+            </div>
+            <button type="button" onclick="goToPage(4)" class="btn-cozy bg-[#FFFDF8] text-[#4A2E20] border border-[#CBB089] px-3 py-1 rounded-full text-xs font-extrabold shrink-0">
+              <span dir="ltr">&gt;</span> العودة للبلانر اليومي (٠٤)
+            </button>
+          </div>
 
-          <!-- تفاصيل المهمة الحالية + الخطوات الصغيرة ومؤقت كل خطوة -->
-          <div class="bg-[#FFFDF8] border-2 border-[#6E2835] rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
-            <div class="border-b border-[#E5D3B5] pb-2 flex items-center justify-between gap-2 flex-wrap">
-              <div>
-                <div class="text-[11px] font-bold text-[#6E2835]">عنوان المهمة الحالية</div>
-                <div class="font-extrabold text-sm sm:text-base text-[#3B2316]">
-                  ${activeTask ? escapeHtml(activeTask.text) : 'أضف مهمة لتبدأ تقسيمها إلى خطوات صغيرة'}
-                </div>
-              </div>
-              ${activeTask ? `
-                <span class="bg-[#E6F4EA] text-[#2F7A4B] border border-[#9FD0B0] px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">
-                  مهمة نشطة
-                </span>
+          <!-- اختيار المهمة من مهام البلانر اليومي -->
+          <div class="bg-[#F5EBD6] border border-[#CBB089] rounded-2xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="dailyTaskPickerSelect" class="text-xs sm:text-sm font-extrabold text-[#4A2E20]">
+                📌 اختر مهمة من البلانر اليومي (${state.tasks.length}):
+              </label>
+              ${state.tasks.length ? `
+                <select id="dailyTaskPickerSelect" onchange="activateTaskById(Number(this.value), true)"
+                  class="bg-[#FFFDF8] border-2 border-[#6E2835] rounded-xl px-3 py-1 text-xs font-extrabold text-[#3B2316] focus:outline-none max-w-xs">
+                  ${state.tasks.map(t => `
+                    <option value="${t.id}" ${activeTask && t.id === activeTask.id ? 'selected' : ''}>
+                      ${t.done ? '✓ ' : ''}${escapeHtml(t.text)}${t.period ? ' (' + escapeHtml(t.period) + ')' : ''}
+                    </option>
+                  `).join('')}
+                </select>
               ` : ''}
             </div>
 
-            <div class="space-y-2">
-              <div class="flex items-center justify-between text-xs font-bold text-[#5C3A28]">
-                <span>الخطوات الصغيرة ومؤقت كل خطوة</span>
-                <span>${doneCount}/${subSteps.length} (${pct}%)</span>
-              </div>
-
-              <div class="space-y-2 max-h-52 overflow-y-auto">
-                ${activeTask && subSteps.length ? subSteps.map((step, idx) => {
-                  const key = `${activeTask.id}:${step.id}`;
-                  const isRunning = Boolean(subStepInterval && activeSubStepKey === key);
-                  const minsVal = getSubStepDurationMins(step);
-                  const secVal = getSubStepRemainingSec(step);
+            ${state.tasks.length ? `
+              <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pt-0.5">
+                ${state.tasks.map(t => {
+                  const isCur = activeTask && t.id === activeTask.id;
                   return `
-                    <div class="bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
-                      <div class="flex items-center gap-2 flex-1 min-w-[140px]">
-                        <span class="text-xs font-extrabold text-[#7A543C]">${idx + 1}.</span>
-                        <input type="checkbox" ${step.done ? 'checked' : ''}
-                          onchange="toggleSubTaskDone(${activeTask.id}, ${step.id})"
-                          class="w-4 h-4 accent-[#647F5D] cursor-pointer shrink-0" />
-                        <span class="text-xs sm:text-sm ${step.done ? 'line-through text-[#8C6E58]' : 'text-[#3D2618] font-bold'}">${escapeHtml(step.text)}</span>
-                      </div>
-
-                      <div class="flex items-center gap-1.5 bg-[#293D52] text-[#FDF4E3] px-2.5 py-1 rounded-xl border border-[#C99B42]">
-                        <span id="subStepTimer_${activeTask.id}_${step.id}" class="font-mono font-extrabold text-xs sm:text-sm">${formatTime(secVal)}</span>
-                        <input type="number" min="1" max="240" value="${minsVal}" title="مدة الخطوة بالدقائق"
-                          onchange="setSubStepDuration(${activeTask.id}, ${step.id}, this.value)"
-                          class="w-10 bg-[#1A2736] text-[#F8E396] rounded px-1 py-0.5 text-center text-[11px] font-extrabold focus:outline-none" />
-                        <span class="text-[10px] text-[#F4DFB6]">د</span>
-                        <button type="button" onclick="toggleSubStepTimer(${activeTask.id}, ${step.id})"
-                          class="btn-cozy bg-[#9E3343] text-white px-2 py-0.5 rounded-lg text-[11px] font-extrabold">
-                          ${isRunning ? 'إيقاف' : 'بدء'}
-                        </button>
-                        <button type="button" onclick="resetSubStepTimer(${activeTask.id}, ${step.id})"
-                          class="bg-[#EFE2C9] text-[#3B2316] px-1.5 py-0.5 rounded-lg text-[11px] font-bold">↺</button>
-                      </div>
-
-                      <button type="button" onclick="deleteSubTask(${activeTask.id}, ${step.id})" class="text-xs text-[#9C7853] hover:text-red-700 px-1">✕</button>
-                    </div>
+                    <button type="button" onclick="activateTaskById(${t.id}, true)"
+                      class="${t.color} px-3 py-1.5 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition ${
+                        isCur ? 'ring-2 ring-[#4E1D26] border-[#4E1D26] scale-[1.02]' : 'border-black/15 opacity-85 hover:opacity-100'
+                      }">
+                      <span>${t.done ? '✅' : isCur ? '🎯' : '○'}</span>
+                      <span class="${t.done ? 'line-through' : ''}">${escapeHtml(t.text)}</span>
+                    </button>
                   `;
-                }).join('') : `<div class="text-xs text-[#8C6E58] text-center py-3 bg-[#F9F4E8] rounded-xl">لا توجد خطوات صغيرة بعد — أضف خطوتك الأولى بالأسفل</div>`}
+                }).join('')}
+              </div>
+            ` : `
+              <div class="bg-[#FFFDF8] border border-dashed border-[#CBB089] rounded-xl p-3 text-center space-y-2">
+                <div class="text-xs text-[#6E4B35] font-bold">لم تضف أي مهام في «البلانر اليومي» بعد.</div>
+                <button type="button" onclick="goToPage(4)" class="btn-cozy bg-[#6E2835] text-white px-4 py-1.5 rounded-full text-xs font-extrabold">
+                  + أضف مهامك في البلانر اليومي (٠٤)
+                </button>
+              </div>
+            `}
+          </div>
+
+          <!-- بطاقة المهمة المختارة الآن + التقسيم الاختياري -->
+          <div class="bg-[#FFFDF8] border-2 border-[#6E2835] rounded-2xl p-3.5 sm:p-4 shadow-sm flex-1 flex flex-col justify-between gap-3">
+            ${activeTask ? `
+              <div class="border-b border-[#E5D3B5] pb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <input type="checkbox" ${activeTask.done ? 'checked' : ''}
+                    onchange="toggleTaskDone(${activeTask.id})"
+                    class="w-5 h-5 accent-[#647F5D] cursor-pointer shrink-0" />
+                  <div>
+                    <div class="text-[11px] font-bold text-[#6E2835]">
+                      مهمتي المختارة الآن ${activeTask.period ? '• ' + escapeHtml(activeTask.period) : ''}
+                    </div>
+                    <div class="font-extrabold text-sm sm:text-base text-[#3B2316] ${activeTask.done ? 'line-through opacity-60' : ''}">
+                      ${escapeHtml(activeTask.text)}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="toggleTaskDone(${activeTask.id})"
+                    class="btn-cozy ${activeTask.done ? 'bg-[#647F5D] text-white' : 'bg-[#EFE2C9] text-[#4E1D26] border border-[#CBB089]'} px-3 py-1 rounded-full text-xs font-extrabold">
+                    ${activeTask.done ? 'تم الإنجاز ✓' : 'إتمام المهمة مباشرة ✓'}
+                  </button>
+                </div>
               </div>
 
-              ${activeTask ? `
+              <!-- قسم التقسيم الاختياري إلى خطوات صغيرة -->
+              <div class="space-y-2 flex-1 flex flex-col justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-bold text-[#5C3A28]">
+                  <span>🧩 تقسيم المهمة إلى خطوات صغيرة <span class="bg-[#EFE2C9] text-[#6E2835] px-2 py-0.5 rounded-full text-[10px]">اختياري</span></span>
+                  <span>${subSteps.length ? `${doneCount}/${subSteps.length} (${pct}%)` : 'يمكنك تنفيذ المهمة مباشرة أو تقسيمها بالأسفل'}</span>
+                </div>
+
+                <div class="space-y-2 max-h-44 overflow-y-auto my-auto">
+                  ${subSteps.length ? subSteps.map((step, idx) => {
+                    const key = `${activeTask.id}:${step.id}`;
+                    const isRunning = Boolean(subStepInterval && activeSubStepKey === key);
+                    const minsVal = getSubStepDurationMins(step);
+                    const secVal = getSubStepRemainingSec(step);
+                    return `
+                      <div class="bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 flex-1 min-w-[140px]">
+                          <span class="text-xs font-extrabold text-[#7A543C]">${idx + 1}.</span>
+                          <input type="checkbox" ${step.done ? 'checked' : ''}
+                            onchange="toggleSubTaskDone(${activeTask.id}, ${step.id})"
+                            class="w-4 h-4 accent-[#647F5D] cursor-pointer shrink-0" />
+                          <span class="text-xs sm:text-sm ${step.done ? 'line-through text-[#8C6E58]' : 'text-[#3D2618] font-bold'}">${escapeHtml(step.text)}</span>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 bg-[#293D52] text-[#FDF4E3] px-2.5 py-1 rounded-xl border border-[#C99B42]">
+                          <span id="subStepTimer_${activeTask.id}_${step.id}" class="font-mono font-extrabold text-xs sm:text-sm">${formatTime(secVal)}</span>
+                          <input type="number" min="1" max="240" value="${minsVal}" title="مدة الخطوة بالدقائق"
+                            onchange="setSubStepDuration(${activeTask.id}, ${step.id}, this.value)"
+                            class="w-10 bg-[#1A2736] text-[#F8E396] rounded px-1 py-0.5 text-center text-[11px] font-extrabold focus:outline-none" />
+                          <span class="text-[10px] text-[#F4DFB6]">د</span>
+                          <button type="button" onclick="toggleSubStepTimer(${activeTask.id}, ${step.id})"
+                            class="btn-cozy bg-[#9E3343] text-white px-2 py-0.5 rounded-lg text-[11px] font-extrabold">
+                            ${isRunning ? 'إيقاف' : 'بدء'}
+                          </button>
+                          <button type="button" onclick="resetSubStepTimer(${activeTask.id}, ${step.id})"
+                            class="bg-[#EFE2C9] text-[#3B2316] px-1.5 py-0.5 rounded-lg text-[11px] font-bold">↺</button>
+                        </div>
+
+                        <button type="button" onclick="deleteSubTask(${activeTask.id}, ${step.id})" class="text-xs text-[#9C7853] hover:text-red-700 px-1">✕</button>
+                      </div>
+                    `;
+                  }).join('') : `
+                    <div class="text-xs text-[#7A543C] text-center py-3 bg-[#F9F4E8] rounded-xl border border-dashed border-[#D4BC98]">
+                      هذه المهمة جاهزة للتنفيذ كما هي — أو أضف خطوة صغيرة بالأسفل إذا رغبت في تقسيمها.
+                    </div>
+                  `}
+                </div>
+
                 <form onsubmit="addSubTaskForActive(event)" class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <input id="newSubTaskInput" type="text" placeholder="أضف خطوة صغيرة..."
-                    class="flex-1 min-w-[140px] bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs focus:outline-none" />
+                  <input id="newSubTaskInput" type="text" placeholder="(اختياري) أضف خطوة صغيرة لتقسيم هذه المهمة..."
+                    class="flex-1 min-w-[150px] bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs focus:outline-none" />
                   <div class="flex items-center gap-1 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-2 py-1 text-xs font-bold text-[#4A2E20]">
                     <input id="newSubTaskMinutesInput" type="number" min="1" max="240" value="10"
                       class="w-11 text-center font-extrabold bg-transparent focus:outline-none" />
                     <span>د</span>
                   </div>
-                  <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ خطوة</button>
+                  <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ تقسيم بخطوة</button>
                 </form>
-              ` : ''}
-            </div>
-          </div>
-
-          <!-- قائمة المهام المضافة لدعم التبديل بين أكثر من مهمة -->
-          <div class="bg-[#F5EBD6] border border-[#CBB089] rounded-2xl p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="text-xs sm:text-sm font-extrabold text-[#4A2E20]">قائمة المهام (${state.tasks.length})</div>
-              <span class="text-[11px] text-[#6E4B35] font-bold">اضغط على أي مهمة للتبديل إليها وعرض خطواتها ومؤقتها</span>
-            </div>
-            ${state.tasks.length ? `
-              <div class="space-y-1.5 max-h-36 overflow-y-auto">
-                ${state.tasks.map(t => {
-                  const isCur = activeTask && t.id === activeTask.id;
-                  const tSub = getTaskSubSteps(t.id);
-                  const tSubDone = tSub.filter(s => s.done).length;
-                  return `
-                    <div onclick="activateTaskById(${t.id}, false)"
-                      class="${t.color} px-3 py-2 rounded-xl border flex items-center justify-between gap-2 cursor-pointer transition ${
-                        isCur ? 'ring-2 ring-[#4E1D26] border-[#4E1D26]' : 'border-black/15 hover:brightness-[0.98]'
-                      }">
-                      <div class="flex items-center gap-2 flex-1 min-w-0">
-                        <input type="checkbox" ${t.done ? 'checked' : ''}
-                          onclick="event.stopPropagation(); toggleTaskDone(${t.id})"
-                          class="w-4 h-4 accent-[#4E1D26] cursor-pointer shrink-0" />
-                        <span class="text-xs sm:text-sm font-bold text-[#3B2316] truncate ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.text)}</span>
-                        ${isCur ? `<span class="bg-white/90 text-[#2F7A4B] border border-[#9FD0B0] text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">نشطة</span>` : ''}
-                      </div>
-                      <div class="flex items-center gap-2 shrink-0">
-                        <span class="text-[10px] font-bold bg-white/75 text-[#4A2E20] px-2 py-0.5 rounded-md">${tSubDone}/${tSub.length} خطوات</span>
-                        <button type="button" onclick="event.stopPropagation(); deleteTask(${t.id})" class="text-xs text-[#7A3B3B] hover:text-red-700 font-bold px-1" title="حذف المهمة">✕</button>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
               </div>
-            ` : `<div class="text-xs text-[#8C6E58] text-center py-2">لا توجد مهام بعد — أضف مهمة من الأعلى للبدء</div>`}
+            ` : `
+              <div class="my-auto text-center py-6 space-y-2">
+                <div class="text-3xl">🎯</div>
+                <div class="font-extrabold text-sm text-[#3B2316]">اختر مهمة من البلانر اليومي للبدء</div>
+                <p class="text-xs text-[#6E4B35]">أضف مهامك في صفحة «البلانر اليومي» أولاً ثم اختر المهمة التي تريد التركيز عليها الآن.</p>
+              </div>
+            `}
           </div>
         </div>
       `;
-    }
-
-    function initTaskDragToActive() {
-      const dropZone = document.getElementById('activeTaskDropZone');
-      const cards = document.querySelectorAll('[data-task-card="true"]');
-      const ghost = document.getElementById('dragGhost');
-      if (!dropZone || !cards.length) return;
-
-      const isOverDropZone = (clientX, clientY) => {
-        const r = dropZone.getBoundingClientRect();
-        return clientX >= r.left - 12 && clientX <= r.right + 12 && clientY >= r.top - 12 && clientY <= r.bottom + 12;
-      };
-
-      cards.forEach(card => {
-        const tid = Number(card.getAttribute('data-task-id'));
-        const taskObj = state.tasks.find(t => t.id === tid);
-
-        const beginDrag = (clientX, clientY, e) => {
-          if (e && e.target && e.target.closest('button, input, label')) return;
-          let moved = false;
-          let active = true;
-
-          const onMove = (mx, my, me) => {
-            if (!active) return;
-            if (Math.abs(mx - clientX) > 6 || Math.abs(my - clientY) > 6) {
-              moved = true;
-            }
-            if (!moved) return;
-            if (me && me.cancelable) me.preventDefault();
-            if (ghost) {
-              ghost.textContent = '🎯';
-              ghost.style.left = mx + 'px';
-              ghost.style.top = my + 'px';
-              ghost.classList.remove('hidden');
-            }
-            if (isOverDropZone(mx, my)) {
-              dropZone.classList.add('ring-4', 'ring-[#D5AB63]');
-            } else {
-              dropZone.classList.remove('ring-4', 'ring-[#D5AB63]');
-            }
-          };
-
-          const finish = (ux, uy) => {
-            if (!active) return;
-            active = false;
-            if (ghost) ghost.classList.add('hidden');
-            dropZone.classList.remove('ring-4', 'ring-[#D5AB63]');
-            window.removeEventListener('pointermove', onPtrMove);
-            window.removeEventListener('pointerup', onPtrUp);
-            window.removeEventListener('pointercancel', onPtrUp);
-            window.removeEventListener('touchmove', onTchMove);
-            window.removeEventListener('touchend', onTchUp);
-            window.removeEventListener('touchcancel', onTchUp);
-
-            if (moved && isOverDropZone(ux, uy) && taskObj) {
-              activateTaskById(tid, true);
-            }
-          };
-
-          const onPtrMove = (pe) => onMove(pe.clientX, pe.clientY, pe);
-          const onPtrUp = (pe) => finish(pe.clientX, pe.clientY);
-          const onTchMove = (te) => {
-            if (te.touches && te.touches[0]) onMove(te.touches[0].clientX, te.touches[0].clientY, te);
-          };
-          const onTchUp = (te) => {
-            const touch = (te.changedTouches && te.changedTouches[0]) || { clientX: clientX, clientY: clientY };
-            finish(touch.clientX, touch.clientY);
-          };
-
-          window.addEventListener('pointermove', onPtrMove, { passive: false });
-          window.addEventListener('pointerup', onPtrUp);
-          window.addEventListener('pointercancel', onPtrUp);
-          window.addEventListener('touchmove', onTchMove, { passive: false });
-          window.addEventListener('touchend', onTchUp);
-          window.addEventListener('touchcancel', onTchUp);
-        };
-
-        card.addEventListener('pointerdown', (e) => {
-          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-          beginDrag(e.clientX, e.clientY, e);
-        });
-        card.addEventListener('touchstart', (e) => {
-          if (e.touches && e.touches[0]) beginDrag(e.touches[0].clientX, e.touches[0].clientY, e);
-        }, { passive: false });
-      });
-    }
-
-    function updateSingleTaskDuration(taskId, minsVal) {
-      const safe = Math.max(1, Math.min(240, parseInt(minsVal, 10) || 1));
-      const t = state.tasks.find(x => x.id === taskId);
-      if (!t) return;
-      t.durationMinutes = safe;
-      if (state.selectedTaskId === taskId) {
-        if (taskInterval) { clearInterval(taskInterval); taskInterval = null; taskLastTickMs = 0; }
-        state.taskTimerDurationMins = safe;
-        state.taskTimerSecondsLeft = safe * 60;
-      }
-      saveState();
-      playSound('click');
-      renderCurrentPage();
     }
 
     function toggleTaskDone(id) {
@@ -2233,24 +2155,6 @@
           state.taskTimerSecondsLeft = state.taskTimerDurationMins * 60;
         }
       }
-      saveState(); playSound('click'); renderCurrentPage();
-    }
-
-    function addNewTask(e) {
-      e.preventDefault();
-      const inp = document.getElementById('newTaskInput');
-      if (!inp || !inp.value.trim()) return;
-      const colors = ['bg-[#F8E396]', 'bg-[#CDE2B8]', 'bg-[#F5C6CB]', 'bg-[#C5DFEA]'];
-      const newId = Date.now();
-      const obj = {
-        id: newId,
-        text: inp.value.trim(),
-        color: colors[state.tasks.length % colors.length],
-        done: false
-      };
-      state.tasks.push(obj);
-      state.subTasksByTaskId[newId] = [];
-      state.selectedTaskId = newId;
       saveState(); playSound('click'); renderCurrentPage();
     }
 
@@ -2302,8 +2206,8 @@
       saveState(); playSound('click'); renderCurrentPage();
     }
 
-    /* ---------------- PAGE 05: درج المشتتات ---------------- */
-    function renderPage05() {
+    /* ---------------- PAGE 06: درج المشتتات ---------------- */
+    function renderPage06Distractions() {
       const activeItems = state.distractions.filter(d => !d.stowed);
       const laterCount = state.distractions.filter(d => d.stowed === 'later').length;
       const dismissCount = state.distractions.filter(d => d.stowed === 'dismiss').length;
@@ -2311,7 +2215,7 @@
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
-          ${renderPageHeader('05', 'درج المشتتات')}
+          ${renderPageHeader('06', 'درج المشتتات')}
 
           <p class="text-center text-xs sm:text-sm text-[#6E4B35] -mt-1 mb-2">
             اضغط على الأزرار لنقل المشتت أو اسحبه نحو <strong>درج التجاهل</strong> أو <strong>لاحقاً</strong> 🗄️
@@ -2437,13 +2341,13 @@
       renderCurrentPage();
     }
 
-    /* ---------------- PAGE 06: مؤقت التركيز ---------------- */
-    function renderPage06() {
+    /* ---------------- PAGE 07: مؤقت التركيز ---------------- */
+    function renderPage07FocusTimer() {
       const isRunning = Boolean(focusInterval);
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
-          ${renderPageHeader('06', 'مؤقت التركيز')}
+          ${renderPageHeader('07', 'مؤقت التركيز')}
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-center my-auto">
             <div class="md:col-span-3 flex flex-wrap md:flex-col justify-center gap-2">
@@ -2540,15 +2444,15 @@
       `);
     }
 
-    /* ---------------- PAGE 07: البلانر الأسبوعي ---------------- */
-    function renderPage07() {
+    /* ---------------- PAGE 08: البلانر الأسبوعي ---------------- */
+    function renderPage08WeeklyPlanner() {
       const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
       const stickyColors = ['bg-[#F8E396]', 'bg-[#F5C6CB]', 'bg-[#CDE2B8]', 'bg-[#C5DFEA]', 'bg-[#F8E396]', 'bg-[#E3D2F2]', 'bg-[#CDE2B8]'];
 
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
-          ${renderPageHeader('07', 'البلانر الأسبوعي')}
+          ${renderPageHeader('08', 'البلانر الأسبوعي')}
 
           <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 my-auto">
             ${days.map((day, i) => `
@@ -2589,8 +2493,8 @@
       `;
     }
 
-    /* ---------------- PAGE 08: حالة العقل اليوم (Mood/Weather Menus, No Focus Scale) ---------------- */
-    function renderPage08() {
+    /* ---------------- PAGE 09: حالة العقل اليوم ---------------- */
+    function renderPage09MindState() {
       const weatherOptions = [
         { label: 'وضوح الذهن', icon: '☀️' },
         { label: 'تشتت عابر', icon: '🌬️' },
@@ -2610,7 +2514,7 @@
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
           ${renderBinderRings()}
-          ${renderPageHeader('08', 'حالة العقل اليوم')}
+          ${renderPageHeader('09', 'حالة العقل اليوم')}
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 my-auto">
             <div class="md:col-span-8 flex flex-col gap-3">
@@ -2698,91 +2602,6 @@
       `;
     }
 
-    /* ---------------- PAGE 09: البلانر اليومي وخطوات الإنجاز ---------------- */
-    function renderPage09() {
-      const prog = getUnifiedProgressStats();
-      const doneBlocks = prog.doneBlocks;
-      const pct = prog.dailyBlocksPct;
-
-      return `
-        <div class="notebook-page rounded-2xl p-4 sm:p-7 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between">
-          ${renderBinderRings()}
-          ${renderPageHeader('09', 'البلانر اليومي وخطوات الإنجاز')}
-
-          <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 mb-3 shadow-sm">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <label class="text-xs font-extrabold text-[#4E1D26]">🎯 هدف اليوم الأساسي:</label>
-              <span class="text-xs font-bold bg-[#E4EEDC] text-[#354A30] px-2.5 py-0.5 rounded-full">إنجاز الفترات: ${pct}%</span>
-            </div>
-            <input type="text" value="${escapeHtml(state.dailyGoalText)}" placeholder="اكتب هدفك الرئيسي اليوم..."
-              oninput="state.dailyGoalText=this.value; saveState();"
-              class="w-full bg-[#F9F4E8] border border-[#D4BC98] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-[#3D2618] focus:outline-none" />
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 my-auto">
-            <div class="md:col-span-7 bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3.5 space-y-2.5 shadow-sm">
-              <div class="text-xs font-extrabold text-[#4E1D26]">🗓️ فترات اليوم وخطوات التنفيذ:</div>
-              ${state.dailyBlocks.map((blk, idx) => `
-                <div class="flex items-center gap-2.5 bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl p-2.5">
-                  <input type="checkbox" ${blk.done ? 'checked' : ''}
-                    onchange="state.dailyBlocks[${idx}].done=this.checked; saveState(); playSound('click'); renderCurrentPage();"
-                    class="w-4 h-4 accent-[#647F5D] cursor-pointer shrink-0" />
-                  <span class="bg-[#EFE2C9] text-[#4A2E20] text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0">${escapeHtml(blk.slot)}</span>
-                  <input type="text" value="${escapeHtml(blk.plan)}"
-                    oninput="state.dailyBlocks[${idx}].plan=this.value; saveState();"
-                    class="flex-1 bg-transparent text-xs sm:text-sm font-bold text-[#3D2618] focus:outline-none ${blk.done ? 'line-through opacity-60' : ''}" />
-                </div>
-              `).join('')}
-            </div>
-
-            <div class="md:col-span-5 bg-[#EFE2C9] border-2 border-[#CBB089] rounded-2xl p-3.5 flex flex-col justify-between">
-              <div>
-                <div class="text-xs font-extrabold text-[#4E1D26] mb-2">🌱 خطوات صغيرة منجزة اليوم:</div>
-                <div class="space-y-2 max-h-44 overflow-y-auto">
-                  ${state.microWins.map((mw, idx) => `
-                    <div class="flex items-center gap-2 bg-[#FFFDF8] border border-[#D4BC98] rounded-xl px-2.5 py-1.5">
-                      <input type="checkbox" ${mw.done ? 'checked' : ''}
-                        onchange="state.microWins[${idx}].done=this.checked; saveState(); playSound('click'); renderCurrentPage();"
-                        class="w-4 h-4 accent-[#647F5D]" />
-                      <span class="text-xs flex-1 font-bold ${mw.done ? 'line-through opacity-60' : ''}">${escapeHtml(mw.text)}</span>
-                      <button onclick="deleteMicroWin(${idx})" class="text-xs text-[#8C5A36]">✕</button>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-
-              <form onsubmit="addMicroWin(event)" class="mt-2.5 flex gap-1.5">
-                <input id="microWinInput" type="text" placeholder="أضف خطوة صغيرة..."
-                  class="flex-1 bg-white/95 border border-[#CBB089] rounded-xl px-2.5 py-1.5 text-xs focus:outline-none" />
-                <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ أضف</button>
-              </form>
-            </div>
-          </div>
-
-          <div class="mt-3 bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2.5 flex flex-wrap items-center gap-2.5">
-            <span class="text-xs font-bold text-[#4A2E20] shrink-0">شريط اليوم (${pct}%) • التقدم العام (${prog.overallPct}%):</span>
-            <div class="flex-1 min-w-[100px] h-3 bg-[#D9C4A5] rounded-full overflow-hidden">
-              <div class="h-full bg-[#647F5D] transition-all duration-300" style="width:${pct}%"></div>
-            </div>
-            <button onclick="goToPage(15)" class="btn-cozy bg-[#6E2835] text-white px-3 py-1 rounded-full text-xs font-bold shrink-0">لوحة التقدم (${prog.overallPct}%) 🌿</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function addMicroWin(e) {
-      e.preventDefault();
-      const inp = document.getElementById('microWinInput');
-      if (!inp || !inp.value.trim()) return;
-      state.microWins.push({ id: Date.now(), text: inp.value.trim(), done: false });
-      saveState(); playSound('click'); renderCurrentPage();
-    }
-
-    function deleteMicroWin(idx) {
-      state.microWins.splice(idx, 1);
-      saveState(); playSound('click'); renderCurrentPage();
-    }
-
     /* ---------------- PAGE 10: بطاقات الاستراحة ---------------- */
     function renderPage10() {
       const cards = [
@@ -2856,7 +2675,7 @@
       renderCurrentPage();
     }
 
-    /* ---------------- PAGE 11: افتح عندما (Customizable Cards) ---------------- */
+    /* ---------------- PAGE 11: افتح عندما ---------------- */
     function renderPage11() {
       const colors = [
         'from-[#E5C1B8] to-[#D4A397]',
@@ -2962,7 +2781,7 @@
       renderCurrentPage();
     }
 
-    /* ---------------- PAGE 12: ثلاثة متجاورة (3x3 Game + Variable Rewards + Auto Reveal) ---------------- */
+    /* ---------------- PAGE 12: ثلاثة متجاورة ---------------- */
     function renderPage12() {
       const habits = [
         { icon: '🧹', label: 'ترتيب المكتب' },
@@ -3309,7 +3128,7 @@
             <div class="font-extrabold text-xs sm:text-sm text-[#3D2618] leading-relaxed">
               ${escapeHtml(activeReply)}
             </div>
-            <button onclick="goToPage(4)" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full text-xs font-bold">
+            <button onclick="goToPage(5)" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full text-xs font-bold">
               تجاوز العذر وابدأ الآن <span dir="ltr">&lt;</span>
             </button>
           </div>
@@ -3332,7 +3151,7 @@
       renderCurrentPage();
     }
 
-    /* ---------------- PAGE 15: لوحة التقدم (Page 15 — Progress Board Right Before Finale) ---------------- */
+    /* ---------------- PAGE 15: لوحة التقدم ---------------- */
     function renderPage15() {
       ensureMilestoneBaseline();
       const prog = getUnifiedProgressStats();
@@ -3352,7 +3171,7 @@
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-auto">
             <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 text-center shadow-sm flex flex-col justify-between">
-              <div class="text-xs font-extrabold text-[#4E1D26]">📌 المهام (ص٠٤)</div>
+              <div class="text-xs font-extrabold text-[#4E1D26]">📅 البلانر اليومي (ص٠٤)</div>
               <div class="text-xl sm:text-2xl font-extrabold text-[#3D2618] my-1">${prog.doneTasks}/${prog.totalTasks} (${prog.tasksPct}%)</div>
               <div class="w-full h-2 bg-[#EFE2C9] rounded-full overflow-hidden mb-1.5">
                 <div class="h-full bg-[#647F5D] transition-all" style="width:${prog.tasksPct}%"></div>
@@ -3361,12 +3180,12 @@
             </div>
 
             <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 text-center shadow-sm flex flex-col justify-between">
-              <div class="text-xs font-extrabold text-[#4E1D26]">✅ فترات اليوم (ص٠٩)</div>
-              <div class="text-xl sm:text-2xl font-extrabold text-[#3D2618] my-1">${prog.doneBlocks}/${prog.totalBlocks} (${prog.dailyBlocksPct}%)</div>
+              <div class="text-xs font-extrabold text-[#4E1D26]">📌 خطوات مهمتي (ص٠٥)</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-[#3D2618] my-1">${prog.doneActiveSub}/${prog.activeSubSteps.length} (${prog.activeSubPct}%)</div>
               <div class="w-full h-2 bg-[#EFE2C9] rounded-full overflow-hidden mb-1.5">
-                <div class="h-full bg-[#647F5D] transition-all" style="width:${prog.dailyBlocksPct}%"></div>
+                <div class="h-full bg-[#647F5D] transition-all" style="width:${prog.activeSubPct}%"></div>
               </div>
-              <span class="text-[11px] text-[#7A543C]">البلانر اليومي</span>
+              <span class="text-[11px] text-[#7A543C]">المهمة النشطة</span>
             </div>
 
             <div class="bg-[#FFFDF8] border-2 border-[#CBB089] rounded-2xl p-3 text-center shadow-sm flex flex-col justify-between">
@@ -3431,7 +3250,7 @@
       renderCurrentPage();
     }
 
-    /* ---------------- PAGE 16: ظرف المكافأة (Reward Envelope + Scratch-Off) ---------------- */
+    /* ---------------- PAGE 16: ظرف المكافأة ---------------- */
     function getActiveOutroReward() {
       const base = OUTRO_REWARD_POOL[state.outroRewardIndex % OUTRO_REWARD_POOL.length];
       const customV = state.outroCustomVoucher.trim();
@@ -3776,7 +3595,7 @@
         saveState();
         var payload = {
           app: 'focus-recovery-notebook',
-          version: 17,
+          version: 18,
           exportedAt: new Date().toISOString(),
           storageKey: STORAGE_KEY,
           state: state
@@ -3809,7 +3628,7 @@
           if (parsed && parsed.state && typeof parsed.state === 'object') {
             incomingState = parsed.state;
           } else if (parsed && parsed.data && typeof parsed.data === 'object') {
-            var rawStr = parsed.data[STORAGE_KEY] || parsed.data['focus_recovery_notebook_pwa_v16'] || Object.values(parsed.data)[0];
+            var rawStr = parsed.data[STORAGE_KEY] || parsed.data['focus_recovery_notebook_pwa_v17'] || Object.values(parsed.data)[0];
             incomingState = typeof rawStr === 'string' ? JSON.parse(rawStr) : rawStr;
           } else if (parsed && typeof parsed === 'object' && ('currentPage' in parsed || 'tasks' in parsed)) {
             incomingState = parsed;
