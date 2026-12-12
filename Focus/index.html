@@ -806,7 +806,7 @@
           if (!Array.isArray(merged.subTasksByTaskId[t.id])) {
             merged.subTasksByTaskId[t.id] = merged.id === t.id && Array.isArray(merged.microSteps)
               ? merged.microSteps.slice()
-              : [{ id: Date.now() + t.id, text: 'الخطوة الأولى لـ ' + t.text, done: false }];
+              : [];
           }
         });
         const activeT = merged.tasks.find(t => t.id === merged.selectedTaskId) || merged.tasks[0];
@@ -1007,12 +1007,142 @@
       renderCurrentPage();
     }
 
+    let subStepInterval = null;
+    let activeSubStepKey = null; // `${taskId}:${subId}`
+    let subStepLastTickMs = 0;
+
+    function getSubStepDurationMins(step) {
+      return Math.max(1, Math.min(240, Number(step && step.durationMinutes) || 10));
+    }
+
+    function getSubStepRemainingSec(step) {
+      const mins = getSubStepDurationMins(step);
+      if (typeof step.secondsLeft === 'number' && step.secondsLeft >= 0) {
+        return step.secondsLeft;
+      }
+      step.secondsLeft = mins * 60;
+      return step.secondsLeft;
+    }
+
+    function syncSubStepTimerDisplay(taskId, subId) {
+      const steps = getTaskSubSteps(taskId);
+      const step = steps.find(s => s.id === subId);
+      if (!step) return;
+      const el = document.getElementById(`subStepTimer_${taskId}_${subId}`);
+      if (el) el.textContent = formatTime(getSubStepRemainingSec(step));
+    }
+
+    function stepSubStepTimer() {
+      if (!activeSubStepKey) return;
+      const parts = activeSubStepKey.split(':');
+      const taskId = Number(parts[0]);
+      const subId = Number(parts[1]);
+      const steps = getTaskSubSteps(taskId);
+      const step = steps.find(s => s.id === subId);
+      if (!step) {
+        clearInterval(subStepInterval);
+        subStepInterval = null;
+        activeSubStepKey = null;
+        subStepLastTickMs = 0;
+        return;
+      }
+
+      const now = Date.now();
+      const elapsedSec = subStepLastTickMs ? Math.max(1, Math.floor((now - subStepLastTickMs) / 1000)) : 1;
+      subStepLastTickMs = now;
+
+      const curSec = getSubStepRemainingSec(step);
+      if (curSec > elapsedSec) {
+        step.secondsLeft = curSec - elapsedSec;
+        saveState();
+        syncSubStepTimerDisplay(taskId, subId);
+      } else {
+        clearInterval(subStepInterval);
+        subStepInterval = null;
+        activeSubStepKey = null;
+        subStepLastTickMs = 0;
+        step.secondsLeft = getSubStepDurationMins(step) * 60;
+        saveState();
+        triggerCompletionAlert(
+          'انتهى مؤقت الخطوة الصغيرة!',
+          'انتهى وقت الخطوة: «' + step.text + '» (' + getSubStepDurationMins(step) + ' دقيقة).'
+        );
+        renderCurrentPage();
+      }
+    }
+
+    function toggleSubStepTimer(taskId, subId) {
+      playSound('click');
+      const key = `${taskId}:${subId}`;
+      const steps = getTaskSubSteps(taskId);
+      const step = steps.find(s => s.id === subId);
+      if (!step) return;
+
+      if (subStepInterval && activeSubStepKey === key) {
+        clearInterval(subStepInterval);
+        subStepInterval = null;
+        activeSubStepKey = null;
+        subStepLastTickMs = 0;
+        saveState();
+        renderCurrentPage();
+        return;
+      }
+
+      if (subStepInterval) {
+        clearInterval(subStepInterval);
+        subStepInterval = null;
+      }
+
+      if (!step.secondsLeft || step.secondsLeft <= 0) {
+        step.secondsLeft = getSubStepDurationMins(step) * 60;
+      }
+      activeSubStepKey = key;
+      subStepLastTickMs = Date.now();
+      subStepInterval = setInterval(stepSubStepTimer, 500);
+      saveState();
+      renderCurrentPage();
+    }
+
+    function setSubStepDuration(taskId, subId, minsVal) {
+      const safe = Math.max(1, Math.min(240, parseInt(minsVal, 10) || 1));
+      const steps = getTaskSubSteps(taskId);
+      const step = steps.find(s => s.id === subId);
+      if (!step) return;
+      if (activeSubStepKey === `${taskId}:${subId}`) {
+        clearInterval(subStepInterval);
+        subStepInterval = null;
+        activeSubStepKey = null;
+        subStepLastTickMs = 0;
+      }
+      step.durationMinutes = safe;
+      step.secondsLeft = safe * 60;
+      saveState();
+      playSound('click');
+      renderCurrentPage();
+    }
+
+    function resetSubStepTimer(taskId, subId) {
+      playSound('click');
+      const steps = getTaskSubSteps(taskId);
+      const step = steps.find(s => s.id === subId);
+      if (!step) return;
+      if (activeSubStepKey === `${taskId}:${subId}`) {
+        clearInterval(subStepInterval);
+        subStepInterval = null;
+        activeSubStepKey = null;
+        subStepLastTickMs = 0;
+      }
+      step.secondsLeft = getSubStepDurationMins(step) * 60;
+      saveState();
+      renderCurrentPage();
+    }
+
     function activateTaskById(taskId, fromDrag = false) {
       const task = state.tasks.find(t => t.id === taskId);
       if (!task) return;
       state.selectedTaskId = task.id;
       if (!Array.isArray(state.subTasksByTaskId[task.id])) {
-        state.subTasksByTaskId[task.id] = [{ id: Date.now(), text: 'الخطوة الأولى لـ ' + task.text, done: false }];
+        state.subTasksByTaskId[task.id] = [];
       }
       if (taskInterval) { clearInterval(taskInterval); taskInterval = null; taskLastTickMs = 0; }
       const mins = Math.max(1, Math.min(240, Number(task.durationMinutes) || 25));
@@ -1766,73 +1896,79 @@
       const subSteps = activeTask ? getTaskSubSteps(activeTask.id) : [];
       const doneCount = subSteps.filter(s => s.done).length;
       const pct = subSteps.length ? Math.round((doneCount / subSteps.length) * 100) : 0;
-      const isTaskTimerRunning = Boolean(taskInterval);
-      const taskMinsVal = Math.max(1, Number(state.taskTimerDurationMins) || (activeTask ? activeTask.durationMinutes : 25) || 25);
 
       return `
         <div class="notebook-page rounded-2xl p-4 sm:p-6 min-h-[550px] sm:min-h-[590px] flex flex-col justify-between gap-3">
           ${renderBinderRings()}
           ${renderPageHeader('04', 'مهمتي الآن')}
 
-          <!-- إضافة مهمة جديدة -->
-          <form onsubmit="addNewTask(event)" class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2.5 flex flex-wrap items-center gap-2">
-            <input id="newTaskInput" type="text" placeholder="اكتب مهمتك الحالية..."
-              class="flex-1 min-w-[150px] bg-white border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold focus:outline-none" />
-            <div class="flex items-center gap-1 bg-white border border-[#CBB089] rounded-xl px-2 py-1 text-xs font-bold text-[#4A2E20]">
-              <input id="newTaskMinutesInput" type="number" min="1" max="240" value="25"
-                class="w-11 text-center font-extrabold bg-transparent focus:outline-none" />
-              <span>د</span>
-            </div>
-            <button type="submit" class="btn-cozy bg-[#6E2835] text-white px-4 py-1.5 rounded-xl text-xs font-extrabold">+ إضافة</button>
+          <!-- إضافة عنوان المهمة -->
+          <form onsubmit="addNewTask(event)" class="bg-[#EFE2C9] border border-[#CBB089] rounded-2xl p-2.5 flex items-center gap-2">
+            <input id="newTaskInput" type="text" placeholder="اكتب عنوان المهمة..."
+              class="flex-1 bg-white border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold focus:outline-none" />
+            <button type="submit" class="btn-cozy bg-[#6E2835] text-white px-4 py-1.5 rounded-xl text-xs font-extrabold">+ إضافة مهمة</button>
           </form>
 
-          <!-- المهمة النشطة + مؤقت بسيط -->
+          <!-- عنوان المهمة الحالية + الخطوات الصغيرة ومؤقت كل خطوة -->
           <div class="bg-[#FFFDF8] border-2 border-[#6E2835] rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5D3B5] pb-2">
-              <div>
-                <div class="text-[11px] font-bold text-[#6E2835]">المهمة الحالية</div>
-                <div class="font-extrabold text-sm sm:text-base text-[#3B2316]">
-                  ${activeTask ? escapeHtml(activeTask.text) : 'أضف مهمة لتبدأ'}
-                </div>
-              </div>
-
-              <div class="flex items-center gap-2 bg-[#293D52] text-[#FDF4E3] px-3 py-1.5 rounded-xl border border-[#C99B42]">
-                <span id="taskTimerDisplay" class="font-mono font-extrabold text-base sm:text-lg">${formatTime(state.taskTimerSecondsLeft)}</span>
-                <input id="customTaskTimerInput" type="number" min="1" max="240" value="${taskMinsVal}"
-                  onchange="setTaskTimerMinutes(this.value, true)"
-                  class="w-11 bg-[#1A2736] text-[#F8E396] rounded px-1 py-0.5 text-center text-xs font-extrabold focus:outline-none" />
-                <button type="button" onclick="toggleTaskTimer()"
-                  class="btn-cozy bg-[#9E3343] text-white px-2.5 py-0.5 rounded-lg text-xs font-extrabold">
-                  ${isTaskTimerRunning ? 'إيقاف' : 'بدء'}
-                </button>
-                <button type="button" onclick="resetTaskTimer()"
-                  class="bg-[#EFE2C9] text-[#3B2316] px-2 py-0.5 rounded-lg text-xs font-bold">↺</button>
+            <div class="border-b border-[#E5D3B5] pb-2">
+              <div class="text-[11px] font-bold text-[#6E2835]">عنوان المهمة الحالية</div>
+              <div class="font-extrabold text-sm sm:text-base text-[#3B2316]">
+                ${activeTask ? escapeHtml(activeTask.text) : 'أضف عنوان مهمة لتبدأ إضافة الخطوات الصغيرة'}
               </div>
             </div>
 
-            <!-- خطوات صغيرة للمهمة الحالية -->
-            <div class="space-y-1.5">
+            <div class="space-y-2">
               <div class="flex items-center justify-between text-xs font-bold text-[#5C3A28]">
-                <span>خطوات صغيرة</span>
+                <span>الخطوات الصغيرة ومؤقت كل خطوة</span>
                 <span>${doneCount}/${subSteps.length} (${pct}%)</span>
               </div>
-              <div class="space-y-1.5 max-h-36 overflow-y-auto">
-                ${activeTask && subSteps.length ? subSteps.map((step, idx) => `
-                  <div class="flex items-center gap-2 bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl px-2.5 py-1.5">
-                    <span class="text-xs font-extrabold text-[#7A543C]">${idx + 1}.</span>
-                    <input type="checkbox" ${step.done ? 'checked' : ''}
-                      onchange="toggleSubTaskDone(${activeTask.id}, ${step.id})"
-                      class="w-4 h-4 accent-[#647F5D] cursor-pointer" />
-                    <span class="text-xs flex-1 ${step.done ? 'line-through text-[#8C6E58]' : 'text-[#3D2618] font-bold'}">${escapeHtml(step.text)}</span>
-                    <button type="button" onclick="deleteSubTask(${activeTask.id}, ${step.id})" class="text-xs text-[#9C7853] hover:text-red-700">✕</button>
-                  </div>
-                `).join('') : `<div class="text-xs text-[#8C6E58] text-center py-2 bg-[#F9F4E8] rounded-xl">أضف خطوة صغيرة لتسهيل البداية</div>`}
+
+              <div class="space-y-2 max-h-56 overflow-y-auto">
+                ${activeTask && subSteps.length ? subSteps.map((step, idx) => {
+                  const key = `${activeTask.id}:${step.id}`;
+                  const isRunning = Boolean(subStepInterval && activeSubStepKey === key);
+                  const minsVal = getSubStepDurationMins(step);
+                  const secVal = getSubStepRemainingSec(step);
+                  return `
+                    <div class="bg-[#F9F4E8] border border-[#E0CCB0] rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 flex-1 min-w-[140px]">
+                        <span class="text-xs font-extrabold text-[#7A543C]">${idx + 1}.</span>
+                        <input type="checkbox" ${step.done ? 'checked' : ''}
+                          onchange="toggleSubTaskDone(${activeTask.id}, ${step.id})"
+                          class="w-4 h-4 accent-[#647F5D] cursor-pointer shrink-0" />
+                        <span class="text-xs sm:text-sm ${step.done ? 'line-through text-[#8C6E58]' : 'text-[#3D2618] font-bold'}">${escapeHtml(step.text)}</span>
+                      </div>
+
+                      <div class="flex items-center gap-1.5 bg-[#293D52] text-[#FDF4E3] px-2.5 py-1 rounded-xl border border-[#C99B42]">
+                        <span id="subStepTimer_${activeTask.id}_${step.id}" class="font-mono font-extrabold text-xs sm:text-sm">${formatTime(secVal)}</span>
+                        <input type="number" min="1" max="240" value="${minsVal}" title="مدة الخطوة بالدقائق"
+                          onchange="setSubStepDuration(${activeTask.id}, ${step.id}, this.value)"
+                          class="w-10 bg-[#1A2736] text-[#F8E396] rounded px-1 py-0.5 text-center text-[11px] font-extrabold focus:outline-none" />
+                        <span class="text-[10px] text-[#F4DFB6]">د</span>
+                        <button type="button" onclick="toggleSubStepTimer(${activeTask.id}, ${step.id})"
+                          class="btn-cozy bg-[#9E3343] text-white px-2 py-0.5 rounded-lg text-[11px] font-extrabold">
+                          ${isRunning ? 'إيقاف' : 'بدء'}
+                        </button>
+                        <button type="button" onclick="resetSubStepTimer(${activeTask.id}, ${step.id})"
+                          class="bg-[#EFE2C9] text-[#3B2316] px-1.5 py-0.5 rounded-lg text-[11px] font-bold">↺</button>
+                      </div>
+
+                      <button type="button" onclick="deleteSubTask(${activeTask.id}, ${step.id})" class="text-xs text-[#9C7853] hover:text-red-700 px-1">✕</button>
+                    </div>
+                  `;
+                }).join('') : `<div class="text-xs text-[#8C6E58] text-center py-3 bg-[#F9F4E8] rounded-xl">لا توجد خطوات صغيرة بعد — أضف خطوتك الأولى بالأسفل</div>`}
               </div>
 
               ${activeTask ? `
-                <form onsubmit="addSubTaskForActive(event)" class="flex gap-1.5 pt-1">
+                <form onsubmit="addSubTaskForActive(event)" class="flex flex-wrap items-center gap-1.5 pt-1">
                   <input id="newSubTaskInput" type="text" placeholder="أضف خطوة صغيرة..."
-                    class="flex-1 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs focus:outline-none" />
+                    class="flex-1 min-w-[140px] bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-3 py-1.5 text-xs focus:outline-none" />
+                  <div class="flex items-center gap-1 bg-[#F9F4E8] border border-[#CBB089] rounded-xl px-2 py-1 text-xs font-bold text-[#4A2E20]">
+                    <input id="newSubTaskMinutesInput" type="number" min="1" max="240" value="10"
+                      class="w-11 text-center font-extrabold bg-transparent focus:outline-none" />
+                    <span>د</span>
+                  </div>
                   <button type="submit" class="btn-cozy bg-[#647F5D] text-white px-3 py-1.5 rounded-xl text-xs font-bold">+ خطوة</button>
                 </form>
               ` : ''}
@@ -1843,7 +1979,7 @@
           <div class="bg-[#F5EBD6] border border-[#CBB089] rounded-2xl p-2.5 space-y-1.5">
             <div class="text-xs font-extrabold text-[#4A2E20] px-1">المهام (${state.tasks.length})</div>
             ${state.tasks.length ? `
-              <div class="space-y-1.5 max-h-36 overflow-y-auto">
+              <div class="space-y-1.5 max-h-32 overflow-y-auto">
                 ${state.tasks.map(t => {
                   const isCur = activeTask && t.id === activeTask.id;
                   return `
@@ -1857,10 +1993,7 @@
                           class="w-4 h-4 accent-[#4E1D26] cursor-pointer" />
                         <span class="text-xs sm:text-sm font-bold text-[#3B2316] truncate ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.text)}</span>
                       </div>
-                      <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation();">
-                        <span class="text-[11px] font-bold text-[#4A2E20]">${t.durationMinutes || 25} د</span>
-                        <button type="button" onclick="deleteTask(${t.id})" class="text-xs text-[#7A3B3B] hover:text-red-700 font-bold">✕</button>
-                      </div>
+                      <button type="button" onclick="event.stopPropagation(); deleteTask(${t.id})" class="text-xs text-[#7A3B3B] hover:text-red-700 font-bold">✕</button>
                     </div>
                   `;
                 }).join('')}
@@ -1993,26 +2126,18 @@
     function addNewTask(e) {
       e.preventDefault();
       const inp = document.getElementById('newTaskInput');
-      const minsInp = document.getElementById('newTaskMinutesInput');
       if (!inp || !inp.value.trim()) return;
-      const mins = Math.max(1, Math.min(240, parseInt(minsInp && minsInp.value, 10) || 20));
       const colors = ['bg-[#F8E396]', 'bg-[#CDE2B8]', 'bg-[#F5C6CB]', 'bg-[#C5DFEA]'];
       const newId = Date.now();
       const obj = {
         id: newId,
         text: inp.value.trim(),
-        durationMinutes: mins,
         color: colors[state.tasks.length % colors.length],
         done: false
       };
       state.tasks.push(obj);
-      state.subTasksByTaskId[newId] = [
-        { id: newId + 1, text: 'الخطوة الأولى لـ ' + obj.text, done: false }
-      ];
+      state.subTasksByTaskId[newId] = [];
       state.selectedTaskId = newId;
-      if (taskInterval) { clearInterval(taskInterval); taskInterval = null; taskLastTickMs = 0; }
-      state.taskTimerDurationMins = mins;
-      state.taskTimerSecondsLeft = mins * 60;
       saveState(); playSound('click'); renderCurrentPage();
     }
 
@@ -2032,9 +2157,17 @@
       const activeTask = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0];
       if (!activeTask) return;
       const inp = document.getElementById('newSubTaskInput');
+      const minsInp = document.getElementById('newSubTaskMinutesInput');
       if (!inp || !inp.value.trim()) return;
+      const mins = Math.max(1, Math.min(240, parseInt(minsInp && minsInp.value, 10) || 10));
       const list = getTaskSubSteps(activeTask.id);
-      list.push({ id: Date.now(), text: inp.value.trim(), done: false });
+      list.push({
+        id: Date.now() + Math.floor(Math.random() * 100),
+        text: inp.value.trim(),
+        durationMinutes: mins,
+        secondsLeft: mins * 60,
+        done: false
+      });
       saveState(); playSound('click'); renderCurrentPage();
     }
 
