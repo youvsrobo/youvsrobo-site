@@ -150,6 +150,11 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    input:focus, textarea:focus, select:focus {
+      outline: 2px solid rgba(201, 155, 66, 0.55);
+      outline-offset: 1px;
+    }
+
     @media print {
       body { background: #FFF !important; }
       header, footer, .binder-spine, button { display: none !important; }
@@ -160,7 +165,7 @@
 <body class="flex flex-col items-center justify-between min-h-screen py-2 px-2 sm:px-4 md:py-3">
 
   <!-- Top Navigation & Status Bar -->
-  <header class="w-full max-w-4xl lg:max-w-5xl flex flex-wrap items-center justify-between gap-2 mb-2 px-1 z-30">
+  <header class="w-full max-w-4xl lg:max-w-5xl flex flex-wrap items-center justify-between gap-2.5 mb-2.5 px-1 z-30">
     <div class="flex items-center gap-2 bg-[#4E1D26] border-2 border-[#D5AB63] text-[#FDF4E3] px-3 py-1 rounded-full shadow-lg">
       <h1 class="font-extrabold text-xs sm:text-sm tracking-wide">دفتر استعادة التركيز • زاهي | تفاصيل تزهو بك</h1>
       <span id="pwaStatusBadge" class="hidden sm:inline-flex items-center gap-1 bg-white/15 text-[#F8E396] text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -310,7 +315,7 @@
         const isLocalFile = window.location.protocol === 'file:' || window.location.href.startsWith('blob:');
         if ('serviceWorker' in navigator && window.isSecureContext && !isLocalFile) {
           const swScript = [
-            "const CACHE_NAME = 'focus-recovery-notebook-pwa-v19';",
+            "const CACHE_NAME = 'focus-recovery-notebook-pwa-v20';",
             "self.addEventListener('install', (event) => {",
             "  event.waitUntil(",
             "    caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href])).catch(() => {})",
@@ -491,7 +496,7 @@
     /*************************************************************************
      * 3. STATE & FULL LOCALSTORAGE PERSISTENCE (Exact 16 Pages)
      *************************************************************************/
-    const STORAGE_KEY = 'focus_recovery_notebook_pwa_v19';
+    const STORAGE_KEY = 'focus_recovery_notebook_pwa_v20';
     const WEEK_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
     const PAGES_META = [
@@ -1372,7 +1377,7 @@
           <div class="flex flex-wrap items-center gap-1.5">
             ${STICKER_PALETTE.map(em => `
               <button type="button" onclick="addStickerToCurrentPage('${em}')" title="أضف ملصق ${em}"
-                class="w-7 h-7 rounded-lg bg-[#FFFDF8] hover:bg-white border border-[#CBB089] flex items-center justify-center text-base shadow-sm transition hover:scale-110">
+                class="w-8 h-8 rounded-lg bg-[#FFFDF8] hover:bg-white border border-[#CBB089] flex items-center justify-center text-base shadow-sm transition hover:scale-105">
                 ${em}
               </button>
             `).join('')}
@@ -2019,7 +2024,7 @@
       state.editingTaskId = null;
       saveState();
       playSound('stamp');
-      showToast('✏️ تم حفظ التعديل بنجاح');
+      showToast('✏️ تم حفظ التعديل');
       renderCurrentPage();
     }
 
@@ -2120,7 +2125,7 @@
       goToPage(5);
     }
 
-    /* ---------------- PAGE 08: البلانر الأسبوعي (الخطوة ١ في التسلسل: أسبوعي ← يومي ← مهمة) ---------------- */
+    /* ---------------- PAGE 08: البلانر الأسبوعي ---------------- */
     function renderPage08WeeklyPlanner() {
       const stickyColors = ['bg-[#F8E396]', 'bg-[#F5C6CB]', 'bg-[#CDE2B8]', 'bg-[#C5DFEA]', 'bg-[#F8E396]', 'bg-[#E3D2F2]', 'bg-[#CDE2B8]'];
       const totalWeeklyTasks = state.tasks.length;
@@ -2194,7 +2199,7 @@
       `;
     }
 
-    /* ---------------- PAGE 04: البلانر اليومي (الخطوة ٢: هادئ ومباشر بعد الأسبوعي وقبل المهام) ---------------- */
+    /* ---------------- PAGE 04: البلانر اليومي ---------------- */
     function renderPage04DailyPlanner() {
       const currentDay = WEEK_DAYS.includes(state.selectedDay) ? state.selectedDay : 'الأحد';
       const dayTasks = state.tasks.filter(t => (t.day || 'الأحد') === currentDay);
@@ -2343,7 +2348,7 @@
       `;
     }
 
-    /* ---------------- PAGE 05: مهمتي الآن (الخطوة ٣: تنفيذ مباشر وواضح) ---------------- */
+    /* ---------------- PAGE 05: مهمتي الآن ---------------- */
     function renderPage05MyTaskNow() {
       const activeTask = state.tasks.find(t => t.id === state.selectedTaskId) || state.tasks[0] || null;
       const subSteps = activeTask ? getTaskSubSteps(activeTask.id) : [];
@@ -2541,7 +2546,7 @@
             ${activeItems.length === 0 ? `
               <div class="col-span-full bg-[#E4EEDC] border-2 border-[#8AA87D] rounded-2xl p-5 text-center flex flex-col items-center justify-center">
                 <div class="text-3xl mb-1">🌿✨</div>
-                <div class="font-extrabold text-[#354A30] text-sm">تم تفريغ جميع المشتتات بنجاح!</div>
+                <div class="font-extrabold text-[#354A30] text-sm">تم تفريغ جميع المشتتات.</div>
                 <button onclick="restoreDistractions()" class="mt-2 text-xs text-[#6E2835] underline font-bold">إعادة المشتتات للأعلى ↺</button>
               </div>
             ` : activeItems.map(item => `
@@ -3348,7 +3353,7 @@
           const ctx = canvas.getContext('2d');
           ctx.clearRect(0, 0, canvas.width, canvas.height);
         }
-        showToast('✨ تم تمزيق الورقة وتفريغ التوتر بنجاح!');
+        showToast('✨ تم تمزيق الورقة وتفريغ التوتر.');
       }, 750);
     }
 
@@ -3513,7 +3518,7 @@
       state.giftScratched = false;
       state.envelopeOpened = false;
       saveState();
-      showToast('تمت إعادة ضبط محطات لوحة التقدم بنجاح');
+      showToast('تمت إعادة ضبط محطات لوحة التقدم');
       renderCurrentPage();
     }
 
@@ -3787,7 +3792,7 @@
 
       ctx.fillStyle = '#4A2E20';
       ctx.font = '20px sans-serif';
-      ctx.fillText('قد أتم رحلة استعادة التركيز وتنظيم الذهن بنجاح وهدوء', 400, 325);
+      ctx.fillText('قد أتم رحلة استعادة التركيز وتنظيم الذهن بهدوء', 400, 325);
 
       ctx.fillStyle = '#647F5D';
       ctx.font = 'bold 20px sans-serif';
@@ -3862,7 +3867,7 @@
         saveState();
         var payload = {
           app: 'focus-recovery-notebook',
-          version: 19,
+          version: 20,
           exportedAt: new Date().toISOString(),
           storageKey: STORAGE_KEY,
           state: state
@@ -3876,7 +3881,7 @@
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        showToast('💾 تم تصدير النسخة الاحتياطية بنجاح');
+        showToast('💾 تم تصدير النسخة الاحتياطية');
       } catch (e) {
         showToast('تعذر تصدير النسخة الاحتياطية');
       }
@@ -3895,7 +3900,7 @@
           if (parsed && parsed.state && typeof parsed.state === 'object') {
             incomingState = parsed.state;
           } else if (parsed && parsed.data && typeof parsed.data === 'object') {
-            var rawStr = parsed.data[STORAGE_KEY] || parsed.data['focus_recovery_notebook_pwa_v18'] || Object.values(parsed.data)[0];
+            var rawStr = parsed.data[STORAGE_KEY] || parsed.data['focus_recovery_notebook_pwa_v19'] || Object.values(parsed.data)[0];
             incomingState = typeof rawStr === 'string' ? JSON.parse(rawStr) : rawStr;
           } else if (parsed && typeof parsed === 'object' && ('currentPage' in parsed || 'tasks' in parsed)) {
             incomingState = parsed;
@@ -3914,7 +3919,7 @@
           saveState();
           renderCurrentPage();
           updateNavStrip();
-          showToast('📂 تمت استعادة النسخة الاحتياطية وتحديث الصفحات بنجاح');
+          showToast('📂 تمت استعادة النسخة الاحتياطية وتحديث الصفحات');
         } catch (err) {
           showToast('ملف النسخة الاحتياطية غير صالح أو تالف');
         }
@@ -3948,7 +3953,7 @@
       saveState();
       closeModal();
       goToPage(1);
-      showToast('✨ تمت إعادة الضبط الشاملة بنجاح');
+      showToast('✨ تمت إعادة الضبط الشاملة');
     }
 
     function escapeHtml(str) {
