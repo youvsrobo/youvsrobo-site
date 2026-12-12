@@ -198,11 +198,11 @@
 
   <!-- Main Notebook Viewport -->
   <main class="w-full max-w-4xl lg:max-w-5xl flex-1 flex items-center justify-center relative my-1 px-1 sm:px-10 lg:px-12">
-    <button onclick="prevPage()" aria-label="الصفحة السابقة" title="السابق" class="hidden sm:flex btn-cozy absolute -right-3 lg:-right-11 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-[#F9F4E8] hover:bg-white border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-xl font-extrabold">
-      ›
+    <button onclick="prevPage()" aria-label="الصفحة السابقة" title="السابق" class="hidden sm:flex btn-cozy absolute -right-3 lg:-right-11 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-[#F9F4E8] hover:bg-white border-2 border-[#C6A678] text-[#4A2E20] items-center justify-center text-xl font-extrabold" dir="ltr">
+      &gt;
     </button>
-    <button onclick="nextPage()" aria-label="الصفحة التالية" title="التالي" class="hidden sm:flex btn-cozy absolute -left-3 lg:-left-11 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-[#6E2835] hover:bg-[#571D28] border-2 border-[#D5AB63] text-[#FDF4E3] items-center justify-center text-xl font-extrabold">
-      ‹
+    <button onclick="nextPage()" aria-label="الصفحة التالية" title="التالي" class="hidden sm:flex btn-cozy absolute -left-3 lg:-left-11 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-[#6E2835] hover:bg-[#571D28] border-2 border-[#D5AB63] text-[#FDF4E3] items-center justify-center text-xl font-extrabold" dir="ltr">
+      &lt;
     </button>
 
     <div class="leather-frame w-full rounded-2xl sm:rounded-3xl relative p-1.5 sm:p-2.5">
@@ -214,15 +214,15 @@
   <footer class="w-full max-w-4xl lg:max-w-5xl mt-2 px-1 z-30">
     <div class="bg-[#2B170D]/90 backdrop-blur-md border border-[#8C6249]/50 rounded-2xl p-2 flex items-center justify-between gap-2 shadow-xl">
       <button onclick="prevPage()" class="btn-cozy bg-[#F9F4E8] text-[#4A2E20] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 shrink-0">
+        <span dir="ltr">&gt;</span>
         <span>السابق</span>
-        <span>❯</span>
       </button>
 
       <div id="pageStrip" class="flex items-center gap-1 overflow-x-auto py-1 px-1 no-scrollbar"></div>
 
       <button onclick="nextPage()" class="btn-cozy bg-[#6E2835] text-[#FDF4E3] border border-[#D5AB63] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1 shrink-0">
-        <span>❮</span>
         <span>التالي</span>
+        <span dir="ltr">&lt;</span>
       </button>
     </div>
   </footer>
@@ -1245,8 +1245,8 @@
 
     document.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-      if (e.key === 'ArrowRight') nextPage();
-      if (e.key === 'ArrowLeft') prevPage();
+      if (e.key === 'ArrowLeft') nextPage();
+      if (e.key === 'ArrowRight') prevPage();
     });
 
     let swipeStartX = 0, swipeStartY = 0;
@@ -1412,12 +1412,12 @@
     function renderPageHeader(numStr, titleStr) {
       return `
         <div class="flex items-center justify-between gap-2 mb-3 sm:mb-4" dir="rtl">
-          <button type="button" onclick="prevPage()" aria-label="الصفحة السابقة" class="w-9 h-9 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-lg font-extrabold text-[#4A2E20]" title="السابق">›</button>
+          <button type="button" onclick="prevPage()" aria-label="الصفحة السابقة" class="w-9 h-9 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-lg font-extrabold text-[#4A2E20]" title="السابق" dir="ltr">&gt;</button>
           <div class="page-header-pill px-4 sm:px-6 py-1 rounded-full flex items-center gap-2">
             <span class="bg-[#D5AB63] text-[#3B1C10] text-xs font-extrabold px-2 py-0.5 rounded-full">${numStr}</span>
             <h2 class="font-extrabold text-sm sm:text-lg tracking-wide">${titleStr}</h2>
           </div>
-          <button type="button" onclick="nextPage()" aria-label="الصفحة التالية" class="w-9 h-9 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-lg font-extrabold text-[#4A2E20]" title="التالي">‹</button>
+          <button type="button" onclick="nextPage()" aria-label="الصفحة التالية" class="w-9 h-9 rounded-full bg-[#EFE2C9] hover:bg-[#E2CFAF] border border-[#C6A678] flex items-center justify-center text-lg font-extrabold text-[#4A2E20]" title="التالي" dir="ltr">&lt;</button>
         </div>
       `;
     }
@@ -1532,7 +1532,7 @@
                   </p>
                   <button onclick="goToPage(2)" class="btn-cozy bg-[#6E2835] hover:bg-[#571D28] text-[#FDF4E3] border border-[#D5AB63] px-6 py-2 rounded-full text-xs sm:text-sm font-extrabold inline-flex items-center gap-2">
                     <span>افتح الدفتر</span>
-                    <span>❮</span>
+                    <span dir="ltr">&lt;</span>
                   </button>
                 </div>
 
@@ -1781,7 +1781,7 @@
                     ${isRunning ? 'إيقاف ⏸' : 'تشغيل ▶'}
                   </button>
                   <button onclick="goToPage(6, { autoStartFocusTimer: true })" class="btn-cozy bg-[#F8E396] text-[#3B1C10] px-3 py-1 rounded-full text-xs font-extrabold">
-                    فتح المؤقت الكامل ❮
+                    فتح المؤقت الكامل <span dir="ltr">&lt;</span>
                   </button>
                 </div>
               </div>
@@ -3179,7 +3179,7 @@
               ${escapeHtml(activeReply)}
             </div>
             <button onclick="goToPage(4)" class="btn-cozy bg-[#647F5D] text-white px-5 py-1.5 rounded-full text-xs font-bold">
-              تجاوز العذر وابدأ الآن ❮
+              تجاوز العذر وابدأ الآن <span dir="ltr">&lt;</span>
             </button>
           </div>
         </div>
