@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090b17"><title>بطاقات الطاولة | You vs Robo</title><style>
+:root{color-scheme:dark;--bg:#090b17;--text:#f3f5ff;--muted:#a9adc5;--cyan:#53dfff;--purple:#cb72ff;--accent:var(--cyan);--accent2:var(--purple);--edge:#30334f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 10% 0%,#102a39 0,transparent 42%),radial-gradient(ellipse at 95% 9%,#261437 0,transparent 40%),var(--bg);color:var(--text);font-family:Tahoma,Arial,"Segoe UI",sans-serif;line-height:1.65}
+body[data-theme="questions"]{--accent:var(--purple);--accent2:var(--cyan)}
+[hidden]{display:none!important}
+.shell{width:min(100% - 36px,560px);margin:0 auto;padding:24px 0 36px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:19px;border-bottom:1px solid #ffffff19}
+.wordmark{direction:ltr;display:flex;align-items:center;gap:6px;font-family:Arial,sans-serif;font-size:17px;font-weight:900;letter-spacing:1.2px;white-space:nowrap}
+.wordmark .you{color:#5ddfff;text-shadow:0 0 14px #53dfff55}
+.wordmark .robo{color:#d981ff;text-shadow:0 0 14px #cb72ff55}
+.wordmark .vs{color:#b7b7cc;font-size:10px;letter-spacing:0;font-style:italic}
+.brand-caption{font-size:12px;color:var(--muted)}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#0b0d1a;border:1px solid var(--edge);border-radius:16px;margin:22px 0 27px}
+nav a{display:flex;justify-content:center;align-items:center;gap:8px;text-decoration:none;color:var(--muted);font-weight:700;font-size:15px;padding:10px 8px;min-height:46px;border-radius:11px;border:1px solid transparent}
+nav a[aria-current="page"]{color:var(--text);background:#20223a;border-color:#3b4162;box-shadow:0 3px 10px #0003}
+nav svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav a[aria-current="page"] svg{color:var(--accent)}
+.intro{margin-bottom:18px}
+h1{font-size:clamp(27px,7vw,38px);line-height:1.35;margin:0 0 4px;letter-spacing:-1px}
+.intro p{margin:0;color:var(--muted);font-size:15px}
+.card{position:relative;isolation:isolate;overflow:hidden;min-height:370px;border:1px solid #454560;border-radius:27px;background:linear-gradient(145deg,#191b32 0%,#111325 55%,#111222 100%);box-shadow:0 20px 45px #0004,inset 0 1px 0 #ffffff0c;display:flex;flex-direction:column;padding:22px}
+.card:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 55%)}
+.card:after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(#a0a8dd20 1px,transparent 1px),linear-gradient(90deg,#a0a8dd20 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(#000,transparent 75%)}
+.card-meta{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;gap:8px}
+.badge{color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:30px;padding:3px 10px;background:#101222aa;font-weight:700}
+.index{font-variant-numeric:tabular-nums}
+.card-body{flex:1;min-height:224px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 5px 15px}
+.art{width:150px;height:128px;color:var(--accent);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--accent) 36%,transparent));margin-bottom:10px}
+.card h2{font-size:clamp(22px,5.5vw,29px);line-height:1.55;margin:0;color:var(--text);font-weight:700;text-wrap:balance}
+.card .hint{font-size:14px;color:var(--muted);margin:5px 0 0}
+.card.revealed .art{width:54px;height:54px;margin-bottom:14px}
+.card.revealed h2{font-size:clamp(22px,5.7vw,30px)}
+.card.revealed .hint{display:none}
+.primary{width:100%;min-height:54px;border:0;border-radius:15px;background:linear-gradient(105deg,var(--accent),var(--accent2));color:#101224;font:700 17px Tahoma,Arial,sans-serif;cursor:pointer;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 18%,transparent);transition:filter .15s,transform .15s}
+.primary:hover{filter:brightness(1.08)}
+.primary:active{transform:scale(.985)}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+footer{text-align:center;color:#888ca5;font-size:12px;margin-top:18px}
+@media(min-width:700px){.shell{padding-top:54px}.card{min-height:410px;padding:26px}.card-body{min-height:250px}}
+@media(max-width:360px){.shell{width:calc(100% - 24px)}.card{padding:16px}.wordmark{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+
+.shell{padding-bottom:32px}
+.intro{margin-top:26px;margin-bottom:18px}
+.card{min-height:345px}
+.card-body{min-height:220px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.actions button{min-height:56px;border-radius:15px;font:700 17px Tahoma,Arial,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:filter .15s,transform .15s}
+.actions button:hover{filter:brightness(1.12)}
+.actions button:active{transform:scale(.98)}
+.actions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#challenge{border:0;color:#101224;background:linear-gradient(105deg,#53dfff,#72b8ff);box-shadow:0 5px 20px #53dfff22}
+#question{border:1px solid #a46acb;color:#e6beff;background:linear-gradient(120deg,#261a37,#1d1830)}
+#question[aria-pressed="true"]{border-color:#dd9dff;box-shadow:0 0 18px #cb72ff35}
+#challenge[aria-pressed="true"]{box-shadow:0 0 18px #53dfff55}
+.card[data-kind="questions"]{--accent:var(--purple);--accent2:var(--cyan)}
+.card[data-kind="challenges"]{--accent:var(--cyan);--accent2:var(--purple)}
+.card[data-kind="challenges"] [data-symbol="question"],.card[data-kind="questions"] [data-symbol="challenge"]{display:none}
+.card[data-kind="questions"] .art{color:var(--purple)}
+@media(max-width:360px){.actions{gap:7px}.actions button{font-size:15px}}
+</style></head>
+<body><main class="shell">
+<header><span class="brand-caption">بطاقات الطاولة</span><div class="wordmark" aria-label="You vs Robo"><span class="you">YOU</span><span class="vs">vs</span><span class="robo">ROBO</span></div></header>
+<div class="intro"><h1>بطاقات الطاولة</h1><p>اضغطوا «ابدأ» لتحدٍّ أو «سؤال» لفتح سؤال.</p></div>
+<div class="card" data-card data-kind="challenges">
+<div class="card-meta"><span class="badge" data-badge>بطاقة الطاولة</span><span class="index" data-index>جاهزة</span></div>
+<div class="card-body"><svg class="art" viewBox="0 0 160 136" aria-hidden="true" fill="none">
+<g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="80" cy="69" rx="68" ry="49" stroke-width="1" opacity=".22"/>
+<ellipse cx="80" cy="69" rx="57" ry="40" stroke-width="1" opacity=".32" stroke-dasharray="3 5"/>
+<rect x="43" y="30" width="58" height="76" rx="9" transform="rotate(-15 72 68)" stroke-width="2" opacity=".5"/>
+<rect x="57" y="25" width="58" height="76" rx="9" transform="rotate(10 86 63)" fill="#17192d" stroke-width="2.6"/>
+<rect x="64" y="32" width="44" height="62" rx="5" transform="rotate(10 86 63)" stroke-width="1" opacity=".5"/>
+<g data-symbol="challenge" stroke-width="2.8"><path d="M88 45 73 65h12l-3 16 17-23H87z"/></g>
+<g style="display:none" data-symbol="question" stroke-width="2.8"><path d="M78 53c0-8 15-11 18-2 3 8-10 11-10 19"/><path d="M86 77h.1"/></g>
+<path d="M22 41v9m-4-4h8M130 85v8m-4-4h8M119 23v6m-3-3h6" stroke-width="1.8" opacity=".8"/>
+<circle cx="30" cy="90" r="2" fill="currentColor" stroke="none"/><circle cx="137" cy="57" r="2" fill="currentColor" stroke="none"/>
+</g></svg>
+<div aria-live="polite" aria-atomic="true"><h2 data-message>وش نختار اليوم؟</h2></div>
+</div></div>
+<div class="actions" role="group" aria-label="اختيار البطاقة">
+<button type="button" id="challenge" aria-label="ابدأ، أظهر تحديًا" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></svg>ابدأ</button>
+<button type="button" id="question" aria-label="أظهر سؤالًا" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.5 8a3.5 3.5 0 1 1 5.5 3c-2 1.2-2 2.5-2 4M12 19h.01"/></svg>سؤال</button>
+</div>
+<footer>اضغطوا مرة ثانية لبطاقة جديدة</footer>
+</main><script>
+const data={"challenges":["صفوا الطبق بثلاث كلمات، وممنوع استخدام كلمة «لذيذ».","اختاروا واحدًا منكم يقدّم الطبق بصوت مذيع لمدة ١٠ ثوانٍ.","كل شخص يختار اسمًا جديدًا للطبق، ثم صوّتوا للاسم الأفضل.","حاولوا وصف مشروبكم من غير ذكر لونه أو اسمه.","اختاروا مكوّنًا في الطبق وتخيّلوا شعارًا إعلانيًا له.","كل واحد يذكر وصفًا مختلفًا للطبق من غير تكرار.","اختاروا طبقًا من المنيو وقدّموه كأنه بطل فيلم.","تخيّلوا أن الطبق له شخصية. اتفقوا على صفتين لها.","رتّبوا ثلاثة أطباق من المنيو لتكوين وجبة من اختياركم.","كل شخص يختار مكوّنًا يضيفه لطبق مبتكر، ثم سمّوا الطبق.","اعرضوا فكرة طبق جديد باستخدام خمس كلمات فقط.","اختاروا مشروبًا وتخيّلوا له اسمًا يناسب مناسبة خاصة.","تحدّثوا عن الوجبة لمدة ١٥ ثانية من غير استخدام كلمة «يعني».","كل واحد يصف أول لقمة بكلمة واحدة، ثم اجمعوا الكلمات في جملة.","تخيّلوا إعلانًا قصيرًا للطبق، واكتبوا له عنوانًا من أربع كلمات.","اختاروا طبقًا مألوفًا واقترحوا له تقديمًا جديدًا.","مثّلوا صوتيًا طريقة تحضير مشروب، وخمّنوا اسمه.","اختاروا حرفًا، واذكروا ثلاثة أطعمة تبدأ به.","كل شخص يرشّح صنفًا للمشاركة، ثم اختاروا واحدًا بالتصويت.","صفوا المنيو كأنه كتاب، واختاروا له عنوانًا جديدًا.","اختاروا طبقًا وابتكروا له اسمًا مستوحى من مدينة.","تخيّلوا أنكم تفتتحون مطعمًا. اتفقوا على اسمه في ١٥ ثانية.","اختاروا طبقًا، ثم قدّموا له مراجعة قصيرة في جملة واحدة.","اختاروا مكوّنين مختلفين واقترحوا وصفة تجمعهما.","خمّنوا اسم طبق يصفه أحدكم بثلاث إشارات من دون ذكر اسمه.","كل شخص يكمل الجملة «وجبتنا اليوم تشبه…» بطريقته.","ابتكروا طبقًا باسم يبدأ بحرف اسم أحدكم.","اختاروا صنفًا في المنيو، ثم اقترحوا له اسمًا من كلمتين.","اختاروا طبقًا واصنعوا له عنوان خبر طريفًا.","كل واحد يختار كلمة تصف أجواء الطاولة، ثم ركّبوا منها عنوانًا."],"questions":["لو تعطون زيارتكم اليوم اسمًا، وش بيكون؟","وش أكثر شيء فاجأكم في الزيارة اليوم؟","أي صنف في المنيو تتوقعون أنه الأكثر طلبًا؟","وش الطبق اللي تفضلون مشاركته مع الآخرين؟","لو ترجعون مرة ثانية، وش أول صنف بتطلبونه؟","هل تفضلون تجربة صنف جديد أو اختيار طبقكم المعتاد؟ وليش؟","وش وجبتكم المفضلة في يوم طويل؟","أي مدينة تذكّركم أجواؤها بهذا المكان؟","لو تضيفون صنفًا واحدًا للمنيو، وش بيكون؟","وش أحلى ذكرى مرتبطة بوجبة تتذكرونها؟","وش يفرق معكم أكثر في المطعم، الطعم أو التقديم؟","لو تختارون مشروبًا يناسب أجواء اليوم، وش تختارون؟","وش صنف تحسون أنه يستحق شهرة أكثر؟","لو كانت زيارتكم اليوم فيلمًا، وش عنوانه؟","وش أغرب خليط أطعمة تحبونه؟","أي وجبة تتفقون عليها غالبًا من أول مرة؟","وش أكثر شيء يخليكم ترجعون لمطعم؟","لو تختارون وجبة واحدة لمناسبة سعيدة، وش بتكون؟","وش طبق تعرفون مكانًا يقدّمه بطريقة مختلفة؟","هل تحبون منيو كبير أو خيارات قليلة ومتقنة؟","وش أول شيء تلفتكم له صورة الطبق؟","لو تبدّلون اسم طبق واحد، أي طبق تختارون وش تسمّونه؟","وش صنف تحبونه رغم أن غيركم ما يفضّله؟","وش أكثر وقت تحبون فيه زيارة المطاعم؟","لو صممتم وجبة مثالية من ثلاثة أصناف، وش تختارون؟","وش الأكلة اللي تحسّن مزاجكم في يوم مزدحم؟","ما الشيء البسيط اللي يجعل جلسة المطعم أجمل؟","لو كل واحد يقترح حلى للمشاركة، وش تختارون؟","أي طبق تحبون معرفة قصته أو طريقة ابتكاره؟","لو تختارون لونًا يعبّر عن زيارتكم اليوم، وش هو؟"]};
+const decks={challenges:{remaining:[],last:null,count:0},questions:{remaining:[],last:null,count:0}};
+function shuffle(items){
+ const a=[...items];
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+ return a;
+}
+function draw(kind){
+ const deck=decks[kind];
+ if(!deck.remaining.length){
+  deck.remaining=shuffle(data[kind]);
+  if(deck.remaining[deck.remaining.length-1]===deck.last){
+   const i=deck.remaining.length-2;
+   [deck.remaining[i],deck.remaining[i+1]]=[deck.remaining[i+1],deck.remaining[i]];
+  }
+ }
+ const item=deck.remaining.pop();
+ deck.last=item;deck.count++;
+ const card=document.querySelector('[data-card]');
+ card.dataset.kind=kind;card.classList.add('revealed');
+ document.querySelector('[data-message]').textContent=item;
+ document.querySelector('[data-badge]').textContent=kind==='challenges'?'بطاقة تحدٍّ':'بطاقة سؤال';
+ document.querySelector('[data-index]').textContent=new Intl.NumberFormat('ar-SA').format(deck.count);
+ document.querySelector('#challenge').setAttribute('aria-pressed',String(kind==='challenges'));
+ document.querySelector('#question').setAttribute('aria-pressed',String(kind==='questions'));
+}
+document.querySelector('#challenge').addEventListener('click',()=>draw('challenges'));
+document.querySelector('#question').addEventListener('click',()=>draw('questions'));
+</script></body></html>
