@@ -107,11 +107,6 @@ input{display:block;width:100%;background:none;border:0;border-bottom:3px solid 
 input::placeholder{color:#6b2a1b;opacity:1}
 form .btn{justify-self:start;grid-column:1/-1}
 
-.brands{background:var(--basil)}
-.brands h2{max-width:20ch}
-.offers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,5vw,5rem);margin:2.2rem 0 2.6rem;max-width:62rem}
-.offers strong{display:block;font-family:var(--display);font-weight:400;font-size:1.7rem}
-
 footer{background:var(--ink);color:#e6e8e9;padding:4rem var(--pad) 3rem;display:grid;gap:1.6rem;justify-items:start}
 footer .mark{font-size:clamp(2.6rem,9vw,6rem)}
 footer nav{display:flex;flex-wrap:wrap;gap:.6rem 1.8rem}
@@ -131,7 +126,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:.6rem 1.8rem}
   .robot{height:min(36svh,320px)}
   .sufra{padding-inline:.7rem}
   .sufra svg{margin-top:-.8rem}
-  .show,.zero,.invite,.offers{grid-template-columns:1fr}
+  .show,.zero,.invite{grid-template-columns:1fr}
   .dallah{width:190px;justify-self:start}
   .reel p{padding:.8rem .6rem 0}
   .stamps{gap:1rem}
